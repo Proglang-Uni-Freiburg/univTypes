@@ -40,6 +40,21 @@ This project formalises a type theory with universe levels in Agda and
 proves subject reduction for it (see `SubjectReduction/`), aiming at a
 treatment of level-dependent sorts for which the property holds.
 
+## Layout and checking
+
+- `SubjectReduction/Specification/`: the specification (syntax,
+  substitution, values, reduction, level equality, conversion, typing);
+  `SubjectReduction/Specification.agda` re-exports all of it.
+- `SubjectReduction/`: the proofs, and the level normaliser
+  (`LevelNormalForm.agda`).
+- `Tests/`: example derivations and computational tests. A test passes if
+  its file typechecks.
+
+Modules are named `univTypes.…`, so the library root is the directory
+*containing* this repository (with an `.agda-lib` there that includes `.`
+and depends on `standard-library`). Check a file with e.g.
+`agda Tests/LevelNormalForm.agda`.
+
 ## Design: universe hierarchy
 
 Two towers of universes, both indexed by level terms `l : Level`:
@@ -142,6 +157,31 @@ oriented reduction rules for `⊔`), and keeps `_↪_` itself free of
 non-left-linear rules. The price is that conversion is no longer plain
 "common reduct", so the confluence argument must be lifted to confluence
 modulo `~` (see `TODO.md`).
+
+### Level normal form
+
+`SubjectReduction/LevelNormalForm.agda` defines `nf : Term n → Term n`,
+which normalises every level expression inside a term. A level expression
+is a tree of `lzero`, `lsuc` and `_⊔_` over *atoms* (all other terms); it
+denotes `max(c, a₁ + k₁, …, aₘ + kₘ)` and is brought into a canonical shape:
+
+1. atoms are normalised first, so `~`-equal atoms become identical terms;
+2. each atom appears once, with its largest offset
+   (`x ⊔ lsuc x` becomes `lsuc x`);
+3. atoms are sorted by a fixed total order on terms (`compare`:
+   head constructor first, then the arguments from left to right);
+4. the constant `c` is dropped if some offset `kᵢ ≥ c`, since
+   `aᵢ + kᵢ ≥ kᵢ` (`lsuc x ⊔ lsuc lzero` becomes `lsuc x`);
+5. the result is read back as a right-nested join
+   `lsucᵏ¹ a₁ ⊔ (… ⊔ (lsucᵏᵐ aₘ ⊔ lsucᶜ lzero))`, with `lsucᶜ lzero`
+   present only if it was not dropped; a lone atom with offset 0 is just
+   the atom.
+
+All other constructors are normalised componentwise, so e.g.
+`nf (∀[x⦂ A ] B) = ∀[x⦂ nf A ] nf B`. The intended theorem is
+`u ~ u' ⇔ nf u ≡ nf u'`. It gives decidability of `~` (compare normal
+forms) and injectivity of type formers through `~` directly from injectivity
+of constructors.
 
 Alternatives considered: oriented reduction rules for `⊔` (simple but
 incomplete; idempotence as a rule is non-left-linear and breaks confluence

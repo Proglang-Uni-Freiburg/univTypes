@@ -1,0 +1,47 @@
+module univTypes.Tests.Typing where
+
+-- Example derivations for the typing rules (universe hierarchy, cumulativity,
+-- level-dependent ∀/∃, ≡) and for Value. Checked by typechecking this file.
+
+open import Relation.Binary.PropositionalEquality using (refl)
+open import univTypes.Util.Fin using (zero; suc)
+open import univTypes.SubjectReduction.Specification
+
+⊢Set : ∀ {n} {Γ : Context n} → Γ ⊢ `Set ⦂ `Setn (`lsuc `lzero)
+⊢Set = ⊢-Setn ⊢-lzero
+
+-- ∀ (l : Level) → Set l  :  Setω lzero
+level-poly : ∅ ⊢ ∀[x⦂ `Level ] `Setn (` zero) ⦂ `Setω `lzero
+level-poly = ⊢-∀-dep (⊢-Set≤Setω ⊢-Level) (⊢-Setn (⊢-` zero refl))
+
+-- ∀ (A : Set) → A  :  Set (lsuc lzero ⊔ lzero)
+poly-type : ∅ ⊢ ∀[x⦂ `Set ] (` zero) ⦂ `Setn (`lsuc `lzero `⊔ `lzero)
+poly-type = ⊢-∀ ⊢Set (⊢-` zero refl)
+
+-- Set ≤ Setω lzero ≤ Setω (lsuc lzero)
+set-in-setω₁ : ∅ ⊢ `Set ⦂ `Setω (`lsuc `lzero)
+set-in-setω₁ = ⊢-Setω≤ (⊢-Set≤Setω ⊢Set)
+
+-- ∀ (A : Setω lzero) → A
+large : ∅ ⊢ ∀[x⦂ `Setω `lzero ] (` zero) ⦂ `Setω (`lsuc `lzero `⊔ `lzero)
+large = ⊢-∀ω (⊢-Setω ⊢-lzero) (⊢-` zero refl)
+
+-- λ A. λ x. x  :  ∀ (A : Set) → A → A     (⊢-λ with domains lifted to Setω)
+poly-id : ∅ ⊢ `λ `λ (` zero) ⦂ ∀[x⦂ `Set ] ∀[x⦂ ` zero ] (` suc zero)
+poly-id = ⊢-λ (⊢-Set≤Setω ⊢Set)
+            (⊢-λ (⊢-Set≤Setω {l = `lzero} (⊢-` zero refl)) (⊢-` zero refl))
+
+-- Σ (l : Level) (Set l)  :  Setω lzero     (level-dependent ∃)
+level-sigma : ∅ ⊢ ∃[x⦂ `Level ] `Setn (` zero) ⦂ `Setω `lzero
+level-sigma = ⊢-∃-dep (⊢-Set≤Setω ⊢-Level) (⊢-Setn (⊢-` zero refl))
+
+-- lzero ≡ lzero  :  Set     (Level : Set lzero)
+level-eq : ∅ ⊢ `lzero `≡ `lzero ⦂ `Set
+level-eq = ⊢-≡ ⊢-Level ⊢-lzero ⊢-lzero
+
+-- Values
+⊔-value : Value {n = 0} (`lzero `⊔ `lsuc `lzero)
+⊔-value = val-⊔ val-lzero (val-lsuc val-lzero)
+
+setω-value : Value {n = 0} (`Setω (`lzero `⊔ `lzero))
+setω-value = val-Setω (val-⊔ val-lzero val-lzero)
