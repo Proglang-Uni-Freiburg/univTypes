@@ -38,11 +38,26 @@ data _⊢_⦂_ : ∀ {n} → Context n → Term n → Term n → Set where
       -----------------------
     → Γ ⊢ e₁ · e₂ ⦂ t₂ [ e₂ ]
 
-  ⊢-∀ : ∀ {n} {Γ : Context n} {t₁ l₁ l₃ : Term n} {t₂ l₂  : Term (suc n)}
+  -- The codomain level is a weakened outer level, so it cannot mention x.
+  ⊢-∀ : ∀ {n} {Γ : Context n} {t₁ l₁ l₂ : Term n} {t₂ : Term (suc n)}
     → Γ ⊢ t₁ ⦂ `Setn l₁
+    → Γ , t₁ ⊢ t₂ ⦂ `Setn (ren wk l₂)
+      ------------------------------------
+    → Γ ⊢ ∀[x⦂ t₁ ] t₂ ⦂ `Setn (l₁ `⊔ l₂)
+
+  ⊢-∀ω : ∀ {n} {Γ : Context n} {t₁ l₁ l₂ : Term n} {t₂ : Term (suc n)}
+    → Γ ⊢ t₁ ⦂ `Setω l₁
+    → Γ , t₁ ⊢ t₂ ⦂ `Setω (ren wk l₂)
+      ------------------------------------
+    → Γ ⊢ ∀[x⦂ t₁ ] t₂ ⦂ `Setω (l₁ `⊔ l₂)
+
+  -- The codomain level may mention x (e.g. ∀ l → Set l). Overlaps with
+  -- ⊢-∀ when it does not, which is harmless because of ⊢-Set≤Setω.
+  ⊢-∀-dep : ∀ {n} {Γ : Context n} {t₁ l₁ : Term n} {t₂ l₂ : Term (suc n)}
+    → Γ ⊢ t₁ ⦂ `Setω l₁
     → Γ , t₁ ⊢ t₂ ⦂ `Setn l₂
-      -----------------------
-    → Γ ⊢ ∀[x⦂ t₁ ] t₂ ⦂ `Setn l₃
+      ------------------------------
+    → Γ ⊢ ∀[x⦂ t₁ ] t₂ ⦂ `Setω l₁
 
   ⊢-≈ : ∀ {n} {Γ : Context n} {e : Term n} {t t' : Term n}
     → t ≈ t'
@@ -112,3 +127,14 @@ data _⊢_⦂_ : ∀ {n} → Context n → Term n → Term n → Set where
 
   ⊢-Level : ∀ {n} {Γ : Context n}
     → Γ ⊢ `Level ⦂ `Set
+
+-- Cumulativity
+  ⊢-Set≤Setω : ∀ {n} {Γ : Context n} {A l : Term n}
+    → Γ ⊢ A ⦂ `Setn l
+      -------------------
+    → Γ ⊢ A ⦂ `Setω `lzero
+
+  ⊢-Setω≤ : ∀ {n} {Γ : Context n} {A l : Term n}
+    → Γ ⊢ A ⦂ `Setω l
+      ----------------------
+    → Γ ⊢ A ⦂ `Setω (`lsuc l)
