@@ -46,33 +46,32 @@ Steps in dependency order. `~` is level equality lifted to whole terms;
       by the premises; level-dependent codomains only in `Set`, so
       `∀ (l : Level) → Setω l` is rejected). Checked with example
       derivations, e.g. `∀ (l : Level) → Set l : Setω lzero`.
+- [x] `⊢-Setn` and `⊢-Setω` require `Γ ⊢ l ⦂ Level`.
+- [x] `⊢-λ` requires the domain to be a type: `Γ ⊢ t₁ ⦂ Setω l` (small
+      domains reach `Setω lzero` via `⊢-Set≤Setω`).
+- [x] `⊢-∃` mirrors `⊢-∀`: `⊢-∃`, `⊢-∃ω`, `⊢-∃-dep`.
+- [x] `⊢-≡` requires `Γ ⊢ t ⦂ Set l` and lives in `Set l`; the motive of
+      `⊢-subst` is in `Set (ren wk l)`.
 - [ ] **Repair proofs for the new rules** (currently fail, starting with a
       missing case in `ConversionProperties.agda`):
   - `≈-Γ-⊢` in `ConversionProperties.agda` and `⊢ren` / `⊢sub` in
     `SubstitutionPreservesTyping.agda`: cases for `⊢-∀ω`, `⊢-∀-dep`,
-    `⊢-Set≤Setω`, `⊢-Setω≤`. For `⊢-∀` / `⊢-∀ω` under renaming and
-    substitution this needs `ren (extᵣ ρ) (ren wk l) ≡ ren wk (ren ρ l)`
-    and `sub (extₛ σ) (ren wk l) ≡ ren wk (sub σ l)` (check
-    `Composition.agda` for existing lemmas).
+    `⊢-∃ω`, `⊢-∃-dep`, `⊢-Set≤Setω`, `⊢-Setω≤`, and the new premises of
+    `⊢-λ`, `⊢-∃`, `⊢-≡`, `⊢-subst`, `⊢-Setn`, `⊢-Setω`. Rules with a
+    weakened level (`⊢-∀`, `⊢-∀ω`, `⊢-∃`, `⊢-∃ω`, `⊢-subst`) need
+    `ren (extᵣ ρ) (ren wk l) ≡ ren wk (ren ρ l)` and
+    `sub (extₛ σ) (ren wk l) ≡ ren wk (sub σ l)` (check `Composition.agda`
+    for existing lemmas).
   - `Inversion.agda`, `SubjectReduction.agda`: inversion lemmas must step
-    through the two lifting rules as they do through `⊢-≈`.
-- [ ] `⊢-Setn` and `⊢-Setω` have no premise `Γ ⊢ l ⦂ Level`, so e.g.
-      `` `Setn (`λ e) `` is typeable. Add the premise.
-- [ ] `⊢-λ` asks for `Γ ⊢ t₁ ⦂ T₁` with arbitrary `T₁`, so the domain does
-      not have to be a type. Require a sort (`Set l` or `Setω l`).
-- [ ] `⊢-∃`, `⊢-≡` and `⊢-subst` are fixed to `Set` (= `Set lzero`).
-      Generalise to `Set l` (and possibly `Setω l`) like `⊢-∀`.
+    through the two lifting rules as they do through `⊢-≈`, and
+    `invert-⊢λ` now returns a `Setω l` typing for the domain.
 
 ## Values
 
-- [ ] `val-Setω` has no premise, but `ξ-Setω` lets the level reduce, so
-      `` `Setω l `` can be a value and reducible at once. Add a `Value l`
-      premise, as in `val-Setn`.
-- [ ] Rename `val-l` to `val-lzero`.
-- [ ] `_⊔_` terms are never values: `` `lzero `⊔ `lzero `` is well typed,
-      irreducible and not a value. With level equality in conversion `⊔`
-      still does not reduce, so add `⊔` to `Value` (e.g.
-      `Value l₁ → Value l₂ → Value (l₁ `⊔ l₂)`).
+- [x] `val-Setω` requires `Value l`, as `val-Setn` does.
+- [x] `val-l` renamed to `val-lzero`.
+- [x] `val-⊔`: `_⊔_` of values is a value (`⊔` does not reduce; level
+      equality is handled by conversion).
 - [ ] `Value` requires values under binders (`val-λ`), so it describes
       normal forms rather than call-by-value values. `Value`/`Neutral` are
       not used anywhere yet; they are only needed for a progress theorem.

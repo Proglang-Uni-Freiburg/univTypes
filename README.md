@@ -98,6 +98,16 @@ Function types get one of three rules:
 - A level-dependent codomain in `Setω` (`∀ (l : Level) → Setω l`) is
   rejected: it has no upper bound in the hierarchy.
 
+`∃` follows the same three rules (`⊢-∃`, `⊢-∃ω`, `⊢-∃-dep`), so e.g.
+`Σ (l : Level) (Set l) : Setω lzero`. The other rules fit in as follows:
+
+- `⊢-λ` requires `Γ ⊢ A ⦂ Setω l` for its domain. Every type has such a
+  typing (small types via `⊢-Set≤Setω`), so this only rules out domains
+  that are not types.
+- `Set l` and `Setω l` require `Γ ⊢ l ⦂ Level`.
+- Equality is small, as in Agda: `e₁ ≡ e₂ : Set l` for `t : Set l`, and
+  the motive of `subst` is in `Set (ren wk l)`.
+
 An alternative formulation with an explicit `Bad` predicate is described in
 `IDEAS.md`.
 

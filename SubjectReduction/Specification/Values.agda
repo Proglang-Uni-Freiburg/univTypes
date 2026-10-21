@@ -17,6 +17,7 @@ mutual
         --------------------
       → Value (∀[x⦂ e₁ ] e₂)
     val-Setω : ∀ {n l}
+      → Value l
       → Value {n = n} (`Setω l)
     val-Setn : ∀ {n l}
       → Value l
@@ -25,12 +26,19 @@ mutual
     val-Level : ∀ {n}
       → Value {n = n} `Level
 
-    val-l : ∀ {n}
+    val-lzero : ∀ {n}
       → Value {n = n} (`lzero)
 
     val-lsuc : ∀ {n l}
       → Value l
       → Value {n = n} (`lsuc l)
+
+    -- _⊔_ does not reduce; level equality is handled by conversion.
+    val-⊔ : ∀ {n} {l₁ l₂ : Term n}
+      → Value l₁
+      → Value l₂
+        -----------------
+      → Value (l₁ `⊔ l₂)
 
     val-neu : ∀ {n} {e : Term n}
       → Neutral e

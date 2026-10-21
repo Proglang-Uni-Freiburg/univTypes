@@ -26,8 +26,9 @@ data _⊢_⦂_ : ∀ {n} → Context n → Term n → Term n → Set where
       --------------
     → Γ ⊢ ` x ⦂ t
 
-  ⊢-λ : ∀ {n} {Γ : Context n} {e : Term (suc n)} {t₁ T₁ : Term n} {t₂ : Term (suc n)}
-    → Γ ⊢ t₁ ⦂ T₁
+  -- Every type is in some Setω l (small types via ⊢-Set≤Setω).
+  ⊢-λ : ∀ {n} {Γ : Context n} {e : Term (suc n)} {t₁ l : Term n} {t₂ : Term (suc n)}
+    → Γ ⊢ t₁ ⦂ `Setω l
     → Γ , t₁ ⊢ e ⦂ t₂
       -----------------------
     → Γ ⊢ `λ e ⦂ ∀[x⦂ t₁ ] t₂
@@ -65,11 +66,24 @@ data _⊢_⦂_ : ∀ {n} → Context n → Term n → Term n → Set where
     ------------
     → Γ ⊢ e ⦂ t'
 
-  ⊢-∃ : ∀ {n} {Γ : Context n} {t₁ : Term n} {t₂ : Term (suc n)}
-    → Γ ⊢ t₁ ⦂ `Set
-    → Γ , t₁ ⊢ t₂ ⦂ `Set
-      -----------------------
-    → Γ ⊢ ∃[x⦂ t₁ ] t₂ ⦂ `Set
+  -- ∃ mirrors ∀: ⊢-∃, ⊢-∃ω and ⊢-∃-dep.
+  ⊢-∃ : ∀ {n} {Γ : Context n} {t₁ l₁ l₂ : Term n} {t₂ : Term (suc n)}
+    → Γ ⊢ t₁ ⦂ `Setn l₁
+    → Γ , t₁ ⊢ t₂ ⦂ `Setn (ren wk l₂)
+      ------------------------------------
+    → Γ ⊢ ∃[x⦂ t₁ ] t₂ ⦂ `Setn (l₁ `⊔ l₂)
+
+  ⊢-∃ω : ∀ {n} {Γ : Context n} {t₁ l₁ l₂ : Term n} {t₂ : Term (suc n)}
+    → Γ ⊢ t₁ ⦂ `Setω l₁
+    → Γ , t₁ ⊢ t₂ ⦂ `Setω (ren wk l₂)
+      ------------------------------------
+    → Γ ⊢ ∃[x⦂ t₁ ] t₂ ⦂ `Setω (l₁ `⊔ l₂)
+
+  ⊢-∃-dep : ∀ {n} {Γ : Context n} {t₁ l₁ : Term n} {t₂ l₂ : Term (suc n)}
+    → Γ ⊢ t₁ ⦂ `Setω l₁
+    → Γ , t₁ ⊢ t₂ ⦂ `Setn l₂
+      ------------------------------
+    → Γ ⊢ ∃[x⦂ t₁ ] t₂ ⦂ `Setω l₁
 
   ⊢-, : ∀ {n} {Γ : Context n} {e₁ e₂ : Term n} {t₁ : Term n} {t₂ : Term (suc n)}
     → Γ ⊢ e₁ ⦂ t₁
@@ -85,19 +99,20 @@ data _⊢_⦂_ : ∀ {n} → Context n → Term n → Term n → Set where
     → Γ ⊢ e ⦂ ∃[x⦂ t₁ ] t₂
     → Γ ⊢ `proj₂ e ⦂ t₂ [ `proj₁ e ]
 
-  ⊢-≡ : ∀ {n} {Γ : Context n} {e₁ e₂ t : Term n}
+  ⊢-≡ : ∀ {n} {Γ : Context n} {e₁ e₂ t l : Term n}
+    → Γ ⊢ t ⦂ `Setn l
     → Γ ⊢ e₁ ⦂ t
     → Γ ⊢ e₂ ⦂ t
-      -----------------------
-    → Γ ⊢ (e₁ `≡ e₂) ⦂ `Set
+      ----------------------------
+    → Γ ⊢ (e₁ `≡ e₂) ⦂ `Setn l
 
   ⊢-refl : ∀ {n} {Γ : Context n} {e t : Term n}
     → Γ ⊢ e ⦂ t
       ------------------
     → Γ ⊢ `refl ⦂ e `≡ e
 
-  ⊢-subst : ∀ {n} {Γ : Context n} {e₁ e₂ u₁ u₂ : Term n} {t' : Term n} {t : Term (suc n)}
-    → Γ , t' ⊢ t ⦂ `Set
+  ⊢-subst : ∀ {n} {Γ : Context n} {e₁ e₂ u₁ u₂ l : Term n} {t' : Term n} {t : Term (suc n)}
+    → Γ , t' ⊢ t ⦂ `Setn (ren wk l)
     → Γ ⊢ u₁ ⦂ t'
     → Γ ⊢ u₂ ⦂ t'
     → Γ ⊢ e₁ ⦂ (u₁ `≡ u₂)
@@ -108,9 +123,11 @@ data _⊢_⦂_ : ∀ {n} → Context n → Term n → Term n → Set where
 
 -- Extension
   ⊢-Setn : ∀ {n} {Γ : Context n} {l}
+    → Γ ⊢ l ⦂ `Level
     → Γ ⊢ `Setn l ⦂ (`Setn (`lsuc l))
 
   ⊢-Setω : ∀ {n} {Γ : Context n} {l}
+    → Γ ⊢ l ⦂ `Level
     → Γ ⊢ `Setω l ⦂ (`Setω (`lsuc l))
 
   ⊢-lzero : ∀ {n} {Γ : Context n}
