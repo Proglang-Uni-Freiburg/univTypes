@@ -46,7 +46,8 @@ treatment of level-dependent sorts for which the property holds.
   substitution, values, reduction, level equality, conversion, typing);
   `SubjectReduction/Specification.agda` re-exports all of it.
 - `SubjectReduction/`: the proofs, and the level normaliser
-  (`LevelNormalForm.agda`).
+  (`LevelNormalForm.agda`, its correctness proofs in `LevelNormalForm/`,
+  and the consequences in `LevelEqualityProperties.agda`).
 - `Tests/`: example derivations and computational tests. A test passes if
   its file typechecks.
 
@@ -169,7 +170,8 @@ denotes `max(c, a₁ + k₁, …, aₘ + kₘ)` and is brought into a canonical 
 2. each atom appears once, with its largest offset
    (`x ⊔ lsuc x` becomes `lsuc x`);
 3. atoms are sorted by a fixed total order on terms (`compare`:
-   head constructor first, then the arguments from left to right);
+   variables by index first, then head constructor, then the arguments
+   from left to right);
 4. the constant `c` is dropped if some offset `kᵢ ≥ c`, since
    `aᵢ + kᵢ ≥ kᵢ` (`lsuc x ⊔ lsuc lzero` becomes `lsuc x`);
 5. the result is read back as a right-nested join
@@ -178,10 +180,38 @@ denotes `max(c, a₁ + k₁, …, aₘ + kₘ)` and is brought into a canonical 
    the atom.
 
 All other constructors are normalised componentwise, so e.g.
-`nf (∀[x⦂ A ] B) = ∀[x⦂ nf A ] nf B`. The intended theorem is
-`u ~ u' ⇔ nf u ≡ nf u'`. It gives decidability of `~` (compare normal
-forms) and injectivity of type formers through `~` directly from injectivity
-of constructors.
+`nf (∀[x⦂ A ] B) = ∀[x⦂ nf A ] nf B`. The theorem is
+`u ~ u' ⇔ nf u ≡ nf u'`, proven in two halves:
+
+- **Soundness**, `sound : u ~ nf u` (`LevelNormalForm/Soundness.agda`).
+  A normal form `(c, [(a₁,k₁), …])` denotes the term
+  `a₁+k₁ ⊔ (… ⊔ c)`; `flatten l` denotes a term `~`-equal to `l`,
+  `shift` and `join` denote `lsuc` and `⊔`, and `readback` produces a term
+  `~`-equal to the denotation (dropping `c` uses
+  `c ≤ k → lsucᶜ lzero ⊔ lsucᵏ a ~ lsucᵏ a`).
+- **Completeness**, `complete : u ~ u' → nf u ≡ nf u'`
+  (`LevelNormalForm/Completeness.agda`), one case per equation and
+  congruence. The level normal forms built by `flatten` are *well formed*:
+  sorted, every offset at most the constant `c` (an atom starts at
+  `c = 0`, offset 0; `shift` raises both, `join` takes maxima), and every
+  atom is an atom in normal form. On well-formed normal forms
+  `flatten (readback L) ≡ L`, so `flatten l` is determined by `nf l`;
+  this is what the congruences for `lsuc` and `⊔` need. It also gives
+  idempotence `nf (nf u) ≡ nf u`.
+
+The order on terms is defined by encoding terms as trees
+(`encode : Term n → Tree`, injective since it has a left inverse) and
+comparing trees lexicographically, so the order laws (`LevelNormalForm/Order.agda`)
+are proven once for trees instead of for every pair of constructors.
+`merge` is commutative and idempotent on all lists; associativity holds on
+sorted lists and is proven through lookup: two sorted lists with the same
+lookup function are equal (`LevelNormalForm/Merge.agda`).
+
+`LevelEqualityProperties.agda` draws the consequences: `_~?_` decides `~`,
+and every constructor except `lsuc` and `⊔` is injective up to `~`
+(`~-∀-inj`, `~-Setn-inj`, …). Different such constructors are never
+`~`-equal: `complete` turns `∀[x⦂ A ] B ~ Setn l` into an equation between
+different constructors, which is absurd.
 
 Alternatives considered: oriented reduction rules for `⊔` (simple but
 incomplete; idempotence as a rule is non-left-linear and breaks confluence

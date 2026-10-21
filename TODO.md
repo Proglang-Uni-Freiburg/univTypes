@@ -16,28 +16,28 @@ Steps in dependency order. `~` is level equality lifted to whole terms;
       `SubjectReduction/LevelNormalForm.agda` (syntactic normal form, atoms
       sorted by `compare`; see README). Tested by computation on all six
       equations and on canonical shapes.
-- [ ] **Properties of `compare`.** `compare a b ≡ equal` iff `a ≡ b`;
-      `compare` is a strict total order (antisymmetric, transitive). Needed
-      so that `merge` produces sorted lists without duplicates; also gives
-      decidable equality on `Term`.
-- [ ] **Soundness of `nf`.** `u ~ nf u` (every term is level-equal to its
-      normal form). Needs derived laws such as
-      `lsucᵏ lzero ⊔ lsucᵏ a ~ lsucᵏ a` for dropping the constant.
-- [ ] **Completeness of `nf`.** `u ~ u' → nf u ≡ nf u'`: each of the six
-      equations and each congruence rule preserves `nf`. Needs `nf`
-      idempotent and invariants of `merge` (sorted, no duplicates,
-      associative, commutative, idempotent on sorted lists).
-- [ ] **Decidability.** `Dec (u ~ u')` from soundness, completeness and
-      decidable equality on `Term`. Reference for the algebra:
-      Bezem & Coquand, *Loop-checking and the uniform word problem for
-      join-semilattices with an inflationary endomorphism* (TCS 2022).
-- [ ] **Injectivity through `~`.** E.g. `∀[x⦂ A ] B ~ ∀[x⦂ A' ] B'` implies
-      `A ~ A'` and `B ~ B'`; also that `~` never relates different type
-      formers. Not provable by naive induction on `~` (transitivity can pass
-      through `⊔`-terms, e.g. `t ⊔ lzero ~ t`), so prove it via `nf`:
-      `nf (∀[x⦂ A ] B) = ∀[x⦂ nf A ] nf B`, so completeness plus
-      constructor injectivity gives `nf A ≡ nf A'`, and soundness turns
-      that back into `A ~ A'`.
+- [x] **Properties of `compare`.** `compare a b ≡ equal` iff `a ≡ b`,
+      swapping flips the result, `less` is transitive
+      (`LevelNormalForm/Order.agda`, via the tree encoding); decidable
+      equality `_≟_` on `Term`.
+- [x] **Soundness of `nf`.** `sound : u ~ nf u`
+      (`LevelNormalForm/Soundness.agda`).
+- [x] **Completeness of `nf`.** `complete : u ~ u' → nf u ≡ nf u'`, with
+      idempotence `nf-idem` and the key lemma `flatten-readback`
+      (`LevelNormalForm/Completeness.agda`); `merge` laws in
+      `LevelNormalForm/Merge.agda`.
+- [x] **Decidability.** `_~?_ : Dec (u ~ u')` in
+      `LevelEqualityProperties.agda`, tested by computation. Reference for
+      the algebra: Bezem & Coquand, *Loop-checking and the uniform word
+      problem for join-semilattices with an inflationary endomorphism*
+      (TCS 2022).
+- [x] **Injectivity through `~`.** `~-∀-inj`, `~-∃-inj`, `~-Setn-inj`,
+      `~-Setω-inj`, `~-≡-inj`, … for every constructor except `lsuc` and
+      `⊔`, via `nf` (`LevelEqualityProperties.agda`). Different
+      constructors: `complete` gives an absurd equation (match on it with
+      `()`).
+- [ ] **Injectivity of `lsuc`** (`lsuc l ~ lsuc l' → l ~ l'`), if needed:
+      true, but needs `shift` injective on well-formed normal forms.
 - [ ] **Commutation.** If `u ~ u'` and `u ↪ₚ v` then `u' ↪ₚ v'` with
       `v ~ v'`. Use parallel reduction: idempotence `l ⊔ l ~ l` duplicates
       subterms, so both copies have to be reduced in one step.

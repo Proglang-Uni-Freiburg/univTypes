@@ -56,3 +56,17 @@ s1 = refl
 idem-nf : let t = `lsuc (x `⊔ `lsuc y) `⊔ (`lsuc (`lsuc `lzero) `⊔ (z · x))
           in nf (nf t) ≡ nf t
 idem-nf = refl
+
+-- The decision procedure for level equality computes
+open import Data.Bool using (true; false)
+open import Relation.Nullary using (does)
+open import univTypes.SubjectReduction.LevelEqualityProperties using (_~?_)
+
+d1 : does ((x `⊔ `lsuc y) ~? (`lsuc y `⊔ (x `⊔ x))) ≡ true
+d1 = refl
+d2 : does (`Setn (`lsuc (x `⊔ y)) ~? `Setn (`lsuc x `⊔ `lsuc y `⊔ `lzero)) ≡ true
+d2 = refl
+d3 : does (x ~? y) ≡ false
+d3 = refl
+d4 : does (`lsuc x ~? x `⊔ `lsuc `lzero) ≡ false                 -- x + 1 ≠ max(x, 1)
+d4 = refl

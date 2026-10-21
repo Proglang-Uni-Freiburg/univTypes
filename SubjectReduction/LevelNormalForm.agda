@@ -3,14 +3,15 @@ module univTypes.SubjectReduction.LevelNormalForm where
 open import Data.Bool using (if_then_else_)
 open import Data.List using (List; []; _∷_; [_]; _++_; map)
 open import Data.Nat using (ℕ; zero; suc; _⊔_; _≤ᵇ_)
-open import Data.Product using (_×_; _,_; proj₁)
+open import Data.Product using (_×_; _,_; proj₁; proj₂; map₂)
 
 open import univTypes.Util.Fin using (Fin; zero; suc)
 open import univTypes.SubjectReduction.Specification hiding (_,_)
 
 -- A normal form for level equality _~_: `nf` normalises every level
 -- expression inside a term to a canonical representative, so that
--- (to be proven) u ~ u' iff nf u ≡ nf u'.
+-- u ~ u' iff nf u ≡ nf u' (proven in LevelNormalForm/Soundness and
+-- LevelNormalForm/Completeness).
 --
 -- A level expression is a tree of `lzero, `lsuc and `⊔ over *atoms*: all
 -- other terms (variables, neutral terms, ...). It denotes
@@ -23,6 +24,14 @@ open import univTypes.SubjectReduction.Specification hiding (_,_)
 
 -- Total order on terms --------------------------------------------------------
 
+-- Terms are compared through an encoding as trees: a variable is a leaf with
+-- its index, any other term is a node whose children are the position of its
+-- head constructor (as a leaf) followed by its arguments. Trees are ordered
+-- lexicographically, leaves before nodes. On terms this compares variables by
+-- index, then head constructors, then arguments from left to right. The order
+-- laws are proven once for trees (LevelNormalForm/Order), instead of for
+-- every pair of term constructors.
+
 data Ordering : Set where
   less equal greater : Ordering
 
@@ -31,59 +40,62 @@ less    then _ = less
 equal   then o = o
 greater then _ = greater
 
+-- Case distinction on an ordering (a function, not `with`, so that `merge`
+-- passes the termination checker).
+infix 0 case_less↦_equal↦_greater↦_
+case_less↦_equal↦_greater↦_ : {A : Set} → Ordering → A → A → A → A
+case less    less↦ a equal↦ _ greater↦ _ = a
+case equal   less↦ _ equal↦ b greater↦ _ = b
+case greater less↦ _ equal↦ _ greater↦ c = c
+
 compareℕ : ℕ → ℕ → Ordering
 compareℕ zero    zero    = equal
 compareℕ zero    (suc _) = less
 compareℕ (suc _) zero    = greater
 compareℕ (suc m) (suc n) = compareℕ m n
 
-compareFin : ∀ {n} → Fin n → Fin n → Ordering
-compareFin zero    zero    = equal
-compareFin zero    (suc _) = less
-compareFin (suc _) zero    = greater
-compareFin (suc x) (suc y) = compareFin x y
+data Tree : Set where
+  leaf : ℕ → Tree
+  node : List Tree → Tree
 
--- Position of the head constructor, used to order terms with different heads.
-tag : ∀ {n} → Term n → ℕ
-tag (` _)            = 0
-tag (`λ _)           = 1
-tag (_ · _)          = 2
-tag (∀[x⦂ _ ] _)     = 3
-tag (`Setω _)        = 4
-tag (`Setn _)        = 5
-tag `Level           = 6
-tag `lzero           = 7
-tag (`lsuc _)        = 8
-tag (_ `⊔ _)         = 9
-tag (∃[x⦂ _ ] _)     = 10
-tag (_ `, _)         = 11
-tag (`proj₁ _)       = 12
-tag (`proj₂ _)       = 13
-tag (_ `≡ _)         = 14
-tag `refl            = 15
-tag (`subst _ _ _)   = 16
+mutual
+  compareT : Tree → Tree → Ordering
+  compareT (leaf i)  (leaf j)  = compareℕ i j
+  compareT (leaf _)  (node _)  = less
+  compareT (node _)  (leaf _)  = greater
+  compareT (node ts) (node us) = compareTs ts us
 
--- Lexicographic: head constructor first, then the arguments from left to right.
+  compareTs : List Tree → List Tree → Ordering
+  compareTs []       []       = equal
+  compareTs []       (_ ∷ _)  = less
+  compareTs (_ ∷ _)  []       = greater
+  compareTs (t ∷ ts) (u ∷ us) = compareT t u then compareTs ts us
+
+toℕ : ∀ {n} → Fin n → ℕ
+toℕ zero    = zero
+toℕ (suc x) = suc (toℕ x)
+
+encode : ∀ {n} → Term n → Tree
+encode (` x)            = leaf (toℕ x)
+encode (`λ e)           = node (leaf 1 ∷ encode e ∷ [])
+encode (e₁ · e₂)        = node (leaf 2 ∷ encode e₁ ∷ encode e₂ ∷ [])
+encode (∀[x⦂ t₁ ] t₂)   = node (leaf 3 ∷ encode t₁ ∷ encode t₂ ∷ [])
+encode (`Setω l)        = node (leaf 4 ∷ encode l ∷ [])
+encode (`Setn l)        = node (leaf 5 ∷ encode l ∷ [])
+encode `Level           = node (leaf 6 ∷ [])
+encode `lzero           = node (leaf 7 ∷ [])
+encode (`lsuc l)        = node (leaf 8 ∷ encode l ∷ [])
+encode (l₁ `⊔ l₂)       = node (leaf 9 ∷ encode l₁ ∷ encode l₂ ∷ [])
+encode (∃[x⦂ t₁ ] t₂)   = node (leaf 10 ∷ encode t₁ ∷ encode t₂ ∷ [])
+encode (e₁ `, e₂)       = node (leaf 11 ∷ encode e₁ ∷ encode e₂ ∷ [])
+encode (`proj₁ e)       = node (leaf 12 ∷ encode e ∷ [])
+encode (`proj₂ e)       = node (leaf 13 ∷ encode e ∷ [])
+encode (e₁ `≡ e₂)       = node (leaf 14 ∷ encode e₁ ∷ encode e₂ ∷ [])
+encode `refl            = node (leaf 15 ∷ [])
+encode (`subst t e₁ e₂) = node (leaf 16 ∷ encode t ∷ encode e₁ ∷ encode e₂ ∷ [])
+
 compare : ∀ {n} → Term n → Term n → Ordering
-compare (` x)              (` y)                 = compareFin x y
-compare (`λ e)             (`λ e')               = compare e e'
-compare (e₁ · e₂)          (e₁' · e₂')           = compare e₁ e₁' then compare e₂ e₂'
-compare (∀[x⦂ t₁ ] t₂)     (∀[x⦂ t₁' ] t₂')      = compare t₁ t₁' then compare t₂ t₂'
-compare (`Setω l)          (`Setω l')            = compare l l'
-compare (`Setn l)          (`Setn l')            = compare l l'
-compare `Level             `Level                = equal
-compare `lzero             `lzero                = equal
-compare (`lsuc l)          (`lsuc l')            = compare l l'
-compare (l₁ `⊔ l₂)         (l₁' `⊔ l₂')          = compare l₁ l₁' then compare l₂ l₂'
-compare (∃[x⦂ t₁ ] t₂)     (∃[x⦂ t₁' ] t₂')      = compare t₁ t₁' then compare t₂ t₂'
-compare (e₁ `, e₂)         (e₁' `, e₂')          = compare e₁ e₁' then compare e₂ e₂'
-compare (`proj₁ e)         (`proj₁ e')           = compare e e'
-compare (`proj₂ e)         (`proj₂ e')           = compare e e'
-compare (e₁ `≡ e₂)         (e₁' `≡ e₂')          = compare e₁ e₁' then compare e₂ e₂'
-compare `refl              `refl                 = equal
-compare (`subst t e₁ e₂)   (`subst t' e₁' e₂')   =
-  compare t t' then (compare e₁ e₁' then compare e₂ e₂')
-compare e                  e'                    = compareℕ (tag e) (tag e')
+compare e e' = compareT (encode e) (encode e')
 
 -- Level normal forms ----------------------------------------------------------
 
@@ -94,15 +106,13 @@ LNF n = ℕ × List (Term n × ℕ)
 
 -- Merge two sorted atom lists, keeping the larger offset for shared atoms.
 merge : ∀ {n} → List (Term n × ℕ) → List (Term n × ℕ) → List (Term n × ℕ)
-merge []             ys = ys
-merge ((a , k) ∷ xs) ys = go ys
-  where
-  go : List _ → List _
-  go []             = (a , k) ∷ xs
-  go ((b , j) ∷ ys) with compare a b
-  ... | less    = (a , k) ∷ merge xs ((b , j) ∷ ys)
-  ... | equal   = (a , k ⊔ j) ∷ merge xs ys
-  ... | greater = (b , j) ∷ go ys
+merge []            ys            = ys
+merge xxs@(_ ∷ _)   []            = xxs
+merge xxs@(x ∷ xs) yys@(y ∷ ys) =
+  case compare (proj₁ x) (proj₁ y)
+    less↦    x ∷ merge xs yys
+    equal↦   (proj₁ x , proj₂ x ⊔ proj₂ y) ∷ merge xs ys
+    greater↦ y ∷ merge xxs ys
 
 -- l₁ ⊔ l₂
 join : ∀ {n} → LNF n → LNF n → LNF n
@@ -110,7 +120,7 @@ join (c , as) (d , bs) = (c ⊔ d , merge as bs)
 
 -- lsuc l
 shift : ∀ {n} → LNF n → LNF n
-shift (c , as) = (suc c , map (λ { (a , k) → (a , suc k) }) as)
+shift (c , as) = (suc c , map (map₂ suc) as)
 
 -- Read back --------------------------------------------------------------------
 
@@ -119,8 +129,12 @@ lsucⁿ zero    t = t
 lsucⁿ (suc k) t = `lsuc (lsucⁿ k t)
 
 maxOffset : ∀ {n} → List (Term n × ℕ) → ℕ
-maxOffset []             = 0
-maxOffset ((_ , k) ∷ as) = k ⊔ maxOffset as
+maxOffset []       = 0
+maxOffset (x ∷ as) = proj₂ x ⊔ maxOffset as
+
+-- a + k
+atomTerm : ∀ {n} → Term n × ℕ → Term n
+atomTerm (a , k) = lsucⁿ k a
 
 -- t₁ ⊔ (t₂ ⊔ (… ⊔ tₘ)), right-nested.
 ⨆ : ∀ {n} → Term n → List (Term n) → Term n
@@ -129,12 +143,10 @@ maxOffset ((_ , k) ∷ as) = k ⊔ maxOffset as
 
 readback : ∀ {n} → LNF n → Term n
 readback (c , [])           = lsucⁿ c `lzero
-readback (c , (a , k) ∷ as) =
-  if c ≤ᵇ maxOffset ((a , k) ∷ as)
-  then ⨆ (lsucⁿ k a) atoms
-  else ⨆ (lsucⁿ k a) (atoms ++ [ lsucⁿ c `lzero ])
-  where
-  atoms = map (λ { (b , j) → lsucⁿ j b }) as
+readback (c , x ∷ as) =
+  if c ≤ᵇ maxOffset (x ∷ as)
+  then ⨆ (atomTerm x) (map atomTerm as)
+  else ⨆ (atomTerm x) (map atomTerm as ++ [ lsucⁿ c `lzero ])
 
 -- Normalisation ---------------------------------------------------------------
 
