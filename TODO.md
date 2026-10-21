@@ -7,7 +7,7 @@ Design decisions are in `README.md`; this file tracks the work.
 Steps in dependency order. `~` is level equality lifted to whole terms;
 `≈` is conversion.
 
-- [ ] **Equational theory.** Define `_~_ : Term n → Term n → Set` as the
+- [x] **Equational theory.** Define `_~_ : Term n → Term n → Set` as the
       congruence closure of the level equations from the README (refl, sym,
       trans, one congruence rule per term constructor, plus the six
       axioms). This is the specification; everything else is checked
@@ -32,9 +32,12 @@ Steps in dependency order. `~` is level equality lifted to whole terms;
 - [ ] **Confluence modulo `~`.** From the existing confluence of `↪ₚ` plus
       commutation: if `u₁ ~ u₂`, `u₁ ↪* v₁` and `u₂ ↪* v₂` then `v₁` and `v₂`
       reduce to `~`-equal terms.
-- [ ] **New conversion.** Redefine `_≈_` in `Specification/Conversion.agda`
-      as `e₁ ↪* u₁`, `e₂ ↪* u₂`, `u₁ ~ u₂`. Re-prove transitivity (needs
-      confluence modulo `~`) and the lemmas in `ConversionProperties.agda`.
+- [x] **New conversion (definition).** `_≈_` in
+      `Specification/Conversion.agda` is now `e₁ ↪* u₁`, `e₂ ↪* u₂`,
+      `u₁ ~ u₂` (`_~_` lives in `Specification/LevelEquality.agda`).
+- [ ] **New conversion (proofs).** Re-prove transitivity of `≈` (needs
+      confluence modulo `~`) and the lemmas in `ConversionProperties.agda`,
+      which still use the old record with a single common reduct.
 - [ ] **Repair downstream proofs.** `Inversion.agda`,
       `SubstitutionPreservesTyping.agda` (needs: `~` is stable under
       renaming and substitution), `SubjectReduction.agda`.
