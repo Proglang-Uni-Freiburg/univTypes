@@ -5,7 +5,7 @@ open import Data.Nat using (ℕ; suc)
 open import univTypes.Util.Fin using (Fin; zero; suc)
 open import univTypes.SubjectReduction.Specification.Syntax
 
-infixl 9 _[_]
+infixl 12 _[_]
 
 -- Renamings
 
