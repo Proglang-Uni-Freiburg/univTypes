@@ -1,0 +1,78 @@
+module univTypes.SubjectReduction.Specification.Values where
+
+open import Data.Nat using (suc)
+
+open import univTypes.Util.Fin using (Fin)
+open import univTypes.SubjectReduction.Specification.Syntax
+
+mutual
+  data Value : ∀ {n} → Term n → Set where
+    val-λ : ∀ {n} {e : Term (suc n)}
+      → Value e
+        ------------
+      → Value (`λ e)
+    val-∀ : ∀ {n} {e₁ : Term n} {e₂ : Term (suc n)}
+      → Value e₁
+      → Value e₂
+        --------------------
+      → Value (∀[x⦂ e₁ ] e₂)
+    val-Setω : ∀ {n l}
+      → Value {n = n} (`Setω l)
+    val-Setn : ∀ {n l}
+      → Value l
+      → Value {n = n} (`Setn l)
+
+    val-Level : ∀ {n}
+      → Value {n = n} `Level
+
+    val-l : ∀ {n}
+      → Value {n = n} (`lzero)
+
+    val-lsuc : ∀ {n l}
+      → Value l
+      → Value {n = n} (`lsuc l)
+
+    val-neu : ∀ {n} {e : Term n}
+      → Neutral e
+        ---------
+      → Value e
+    val-∃ : ∀ {n} {e₁ : Term n} {e₂ : Term (suc n)}
+      → Value e₁
+      → Value e₂
+        --------------------
+      → Value (∃[x⦂ e₁ ] e₂)
+    val-, : ∀ {n} {e₁ e₂ : Term n}
+      → Value e₁
+      → Value e₂
+        ---------
+      → Value (e₁ `, e₂)
+    val-≡ : ∀ {n} {e₁ : Term n} {e₂ : Term n}
+      → Value e₁
+      → Value e₂
+        --------------------
+      → Value (e₁ `≡ e₂)
+    val-refl : ∀ {n}
+      → Value {n = n} `refl
+
+  data Neutral : ∀ {n} → Term n → Set where
+    neu-` : ∀ {n} {x : Fin n}
+      → Neutral (` x)
+    neu-· : ∀ {n} {e₁ e₂ : Term n}
+      → Neutral e₁
+      → Value e₂
+        -----------------
+      → Neutral (e₁ · e₂)
+    neu-proj₁ : ∀ {n} {e : Term n}
+      → Neutral e
+        -----------------
+      → Neutral (`proj₁ e)
+    neu-proj₂ : ∀ {n} {e : Term n}
+      → Neutral e
+        -----------------
+      → Neutral (`proj₂ e)
+    neu-subst : ∀ {n} {t : Term (suc n)} {e₁ e₂ : Term n}
+      → Value t
+      → Neutral e₁
+      → Value e₂
+        ------------------------
+      → Neutral (`subst t e₁ e₂)
