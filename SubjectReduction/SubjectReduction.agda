@@ -11,7 +11,7 @@ open import Data.Empty using (⊥; ⊥-elim)
 
 open import univTypes.Util.Fin using (zero; suc)
 open import univTypes.SubjectReduction.Specification
-open import univTypes.SubjectReduction.Inversion using (invert-⊢λ; invert-⊢,; invert-⊢refl)
+open import univTypes.SubjectReduction.Inversion using (invert-⊢λ; invert-⊢,; invert-⊢refl; invert-⊢lvl)
 open import univTypes.SubjectReduction.SubstitutionPreservesTyping using (⊢sub; ⊢sub₁)
 open import univTypes.SubjectReduction.ConversionProperties using (≈-sym; ≈σ-sub; ≈σ-sub₁; ≈→≈σ; ↪→≈; ≈-Γ-⊢₁; ≈-trans; ≈-sub; ≈-ren; ≈-refl)
 
@@ -27,25 +27,37 @@ subject-reduction : ∀ {n} {Γ : Context n} {e e' t : Term n}
   → e ↪ e'
     ----------
   → Γ ⊢ e' ⦂ t
+
+subject-reductionₗ : ∀ {n} {Γ : Context n} {l l' : Lvl n}
+  → Γ ⊢ₗ l
+  → l ↪ l'
+    ----------
+  → Γ ⊢ₗ l'
+
 subject-reduction (⊢-≈ t≈t ⊢e) e↪e' = ⊢-≈ t≈t (subject-reduction ⊢e e↪e')
 subject-reduction (⊢-λ ⊢e₁ ⊢e₂) (ξ-λ e₁↪e₁')  = ⊢-λ ⊢e₁ (subject-reduction ⊢e₂ e₁↪e₁')
 subject-reduction (⊢-· ⊢e₁ ⊢e₂) (ξ-·₁ e₁↪e₁') = ⊢-· (subject-reduction ⊢e₁ e₁↪e₁') ⊢e₂
-subject-reduction (⊢-· ⊢e₁ ⊢e₂) (ξ-·₂ e₂↪e₂') = 
+subject-reduction (⊢-· ⊢e₁ ⊢e₂) (ξ-·₂ e₂↪e₂') =
     ⊢-≈ (≈-sym (≈σ-sub {e = type-two ⊢e₁} (≈→≈σ (↪→≈ e₂↪e₂')))) (⊢-· ⊢e₁ (subject-reduction ⊢e₂ e₂↪e₂'))
-subject-reduction (⊢-∀ ⊢t ⊢e) (ξ-∀₁ t↪t')     = 
-    ⊢-∀ (subject-reduction ⊢t t↪t') (≈-Γ-⊢₁ (↪→≈ t↪t') ⊢e)
-subject-reduction (⊢-∀ ⊢e₁ ⊢e₂) (ξ-∀₂ e₁↪e₁') = ⊢-∀ ⊢e₁ (subject-reduction ⊢e₂ e₁↪e₁')
 subject-reduction (⊢-· ⊢e₁ ⊢e₂) β-λ with invert-⊢λ ⊢e₁
 ... | ⟨ t₁' , ⟨ t₂' , ⟨ lvl , ⟨ t₁≈t₁' , ⟨ t₂≈t₂' , ⟨ ⊢t₁' , Γ,t₁'⊢e₁⦂t₂' ⟩ ⟩ ⟩ ⟩ ⟩ ⟩
       = ⊢sub (⊢sub₁ (⊢-≈ t₁≈t₁' ⊢e₂)) ⊢e₁⦂t₂
   where
     ⊢e₁⦂t₂ = ⊢-≈ (≈-sym t₂≈t₂') Γ,t₁'⊢e₁⦂t₂'
-subject-reduction (⊢-` x x₁) ()
-subject-reduction (⊢-∃ ⊢t₁ t₁⊢t₂) (ξ-∃₁ t₁↪t₁') 
-  = ⊢-∃ (subject-reduction ⊢t₁ t₁↪t₁') (≈-Γ-⊢₁ (↪→≈ t₁↪t₁') t₁⊢t₂)
-subject-reduction (⊢-∃ ⊢e ⊢e₁) (ξ-∃₂ e↪e') = ⊢-∃ ⊢e (subject-reduction ⊢e₁ e↪e')
-subject-reduction (⊢-, {t₂ = t₂} ⊢l ⊢r) (ξ-,₁ l↪l') 
-  = ⊢-, (subject-reduction ⊢l l↪l') 
+subject-reduction (⊢-∀ ⊢t ⊢e) (ξ-∀₁ t↪t') = ⊢-∀ (subject-reduction ⊢t t↪t') (≈-Γ-⊢₁ (↪→≈ t↪t') ⊢e)
+subject-reduction (⊢-∀ ⊢t ⊢e) (ξ-∀₂ e↪e') = ⊢-∀ ⊢t (subject-reduction ⊢e e↪e')
+subject-reduction (⊢-∀ω ⊢t ⊢e) (ξ-∀₁ t↪t') = ⊢-∀ω (subject-reduction ⊢t t↪t') (≈-Γ-⊢₁ (↪→≈ t↪t') ⊢e)
+subject-reduction (⊢-∀ω ⊢t ⊢e) (ξ-∀₂ e↪e') = ⊢-∀ω ⊢t (subject-reduction ⊢e e↪e')
+subject-reduction (⊢-∀-dep ⊢t ⊢e) (ξ-∀₁ t↪t') = ⊢-∀-dep (subject-reduction ⊢t t↪t') (≈-Γ-⊢₁ (↪→≈ t↪t') ⊢e)
+subject-reduction (⊢-∀-dep ⊢t ⊢e) (ξ-∀₂ e↪e') = ⊢-∀-dep ⊢t (subject-reduction ⊢e e↪e')
+subject-reduction (⊢-∃ ⊢t ⊢e) (ξ-∃₁ t↪t') = ⊢-∃ (subject-reduction ⊢t t↪t') (≈-Γ-⊢₁ (↪→≈ t↪t') ⊢e)
+subject-reduction (⊢-∃ ⊢t ⊢e) (ξ-∃₂ e↪e') = ⊢-∃ ⊢t (subject-reduction ⊢e e↪e')
+subject-reduction (⊢-∃ω ⊢t ⊢e) (ξ-∃₁ t↪t') = ⊢-∃ω (subject-reduction ⊢t t↪t') (≈-Γ-⊢₁ (↪→≈ t↪t') ⊢e)
+subject-reduction (⊢-∃ω ⊢t ⊢e) (ξ-∃₂ e↪e') = ⊢-∃ω ⊢t (subject-reduction ⊢e e↪e')
+subject-reduction (⊢-∃-dep ⊢t ⊢e) (ξ-∃₁ t↪t') = ⊢-∃-dep (subject-reduction ⊢t t↪t') (≈-Γ-⊢₁ (↪→≈ t↪t') ⊢e)
+subject-reduction (⊢-∃-dep ⊢t ⊢e) (ξ-∃₂ e↪e') = ⊢-∃-dep ⊢t (subject-reduction ⊢e e↪e')
+subject-reduction (⊢-, {t₂ = t₂} ⊢l ⊢r) (ξ-,₁ l↪l')
+  = ⊢-, (subject-reduction ⊢l l↪l')
     (⊢-≈ (≈σ-sub₁ {e = t₂} (↪→≈ l↪l')) ⊢r)
 -- t₂ [ e₁ ] ≈ t₂ [ e₁' ]
 subject-reduction (⊢-, ⊢l ⊢r) (ξ-,₂ r↪r') = ⊢-, ⊢l (subject-reduction ⊢r r↪r')
@@ -55,21 +67,29 @@ subject-reduction (⊢-proj₁ ⊢e) β-proj₁ with invert-⊢, ⊢e
 subject-reduction (⊢-proj₁ ⊢e) (ξ-proj₁ e↪e') = ⊢-proj₁ (subject-reduction ⊢e e↪e')
 subject-reduction (⊢-proj₂ {t₂ = t'} ⊢e) β-proj₂ with invert-⊢, ⊢e
 ... | ⟨ t₁ , ⟨ t₂ , ⟨ t≈t₁ , ⟨ t₃≈t₂ , ⟨ ⊢e' , ⊢e₂ ⟩ ⟩ ⟩ ⟩ ⟩
-  = ⊢-≈ (≈σ-sub₁ {e = t'} (mk-≈ _ ↪*-refl (↪*-step β-proj₁ ↪*-refl))) ⊢e₂
+  = ⊢-≈ (≈σ-sub₁ {e = t'} (≈-sym (↪→≈ β-proj₁))) ⊢e₂
 subject-reduction (⊢-proj₂ {e = e} {t₂ = t₂} ⊢e) (ξ-proj₂ e↪e')
-  = ⊢-≈ (≈-sym (≈σ-sub {e = t₂} (≈→≈σ (↪→≈ (ξ-proj₁ e↪e'))))) (⊢-proj₂ (subject-reduction ⊢e e↪e')) 
-subject-reduction (⊢-≡ ⊢e ⊢e₁) (ξ-≡₁ e↪e') = ⊢-≡ (subject-reduction ⊢e e↪e') ⊢e₁
-subject-reduction (⊢-≡ ⊢e ⊢e₁) (ξ-≡₂ e↪e') = ⊢-≡ ⊢e (subject-reduction ⊢e₁ e↪e')
-subject-reduction (⊢-refl ⊢e) ()
-subject-reduction (⊢-subst {t = t} ⊢t ⊢u₁ ⊢u₂ ⊢≈ ⊢t[u₁]) β-subst with invert-⊢refl ⊢≈ 
+  = ⊢-≈ (≈-sym (≈σ-sub {e = t₂} (≈→≈σ (↪→≈ (ξ-proj₁ e↪e'))))) (⊢-proj₂ (subject-reduction ⊢e e↪e'))
+subject-reduction (⊢-≡ ⊢t ⊢e ⊢e₁) (ξ-≡₁ e↪e') = ⊢-≡ ⊢t (subject-reduction ⊢e e↪e') ⊢e₁
+subject-reduction (⊢-≡ ⊢t ⊢e ⊢e₁) (ξ-≡₂ e↪e') = ⊢-≡ ⊢t ⊢e (subject-reduction ⊢e₁ e↪e')
+subject-reduction (⊢-subst {t = t} ⊢t ⊢u₁ ⊢u₂ ⊢≈ ⊢t[u₁]) β-subst with invert-⊢refl ⊢≈
 ... | u₁≈u₂
     = ⊢-≈ (≈σ-sub₁ {e = t} u₁≈u₂) ⊢t[u₁]
-subject-reduction (⊢-subst {u₁ = u₁} {u₂ = u₂} ⊢t ⊢u₁ ⊢u₂ ⊢≈ ⊢t[u₁]) (ξ-subst₁ t↪t') 
+subject-reduction (⊢-subst {u₁ = u₁} {u₂ = u₂} ⊢t ⊢u₁ ⊢u₂ ⊢≈ ⊢t[u₁]) (ξ-subst₁ t↪t')
   = ⊢-≈ (≈-sym (≈-sub (0↦ u₂) (↪→≈ t↪t'))) (⊢-subst (subject-reduction ⊢t t↪t') ⊢u₁ ⊢u₂ ⊢≈ (⊢-≈ (≈-sub (0↦ u₁) (↪→≈ t↪t')) ⊢t[u₁]))
 subject-reduction (⊢-subst ⊢e ⊢e₁ ⊢e₂ ⊢e₃ ⊢e₄) (ξ-subst₂ e↪e') = ⊢-subst ⊢e ⊢e₁ ⊢e₂ (subject-reduction ⊢e₃ e↪e') ⊢e₄
 subject-reduction (⊢-subst ⊢e ⊢e₁ ⊢e₂ ⊢e₃ ⊢e₄) (ξ-subst₃ e↪e') = ⊢-subst ⊢e ⊢e₁ ⊢e₂ ⊢e₃ (subject-reduction ⊢e₄ e↪e')
-subject-reduction (⊢-lsuc a) (ξ-lsuc l↪l') = ⊢-lsuc (subject-reduction a l↪l')
-subject-reduction (⊢-⊔ a a₁) (ξ-⊔₁ l↪l') = ⊢-⊔ (subject-reduction a l↪l') a₁
-subject-reduction (⊢-⊔ a a₁) (ξ-⊔₂ l↪l') = ⊢-⊔ a (subject-reduction a₁ l↪l')
-subject-reduction ⊢-Setn (ξ-Setn l↪l') = ⊢-≈ (mk-≈ (`Setn `lsuc _)   ↪*-refl (↪*-step (ξ-Setn (ξ-lsuc l↪l')) ↪*-refl) ) ⊢-Setn
-subject-reduction ⊢-Setω (ξ-Setω l↪l') = ⊢-≈ (mk-≈ (`Setω `lsuc _)   ↪*-refl (↪*-step (ξ-Setω (ξ-lsuc l↪l')) ↪*-refl) ) ⊢-Setω
+-- New
+subject-reduction (⊢-Setn ⊢l) (ξ-Setn l↪l')
+  = ⊢-≈ (≈-sym (↪→≈ (ξ-Setn (ξ-lsuc l↪l')))) (⊢-Setn (subject-reductionₗ ⊢l l↪l'))
+subject-reduction (⊢-Setω ⊢l) (ξ-Setω l↪l')
+  = ⊢-≈ (≈-sym (↪→≈ (ξ-Setω (ξ-lsuc l↪l')))) (⊢-Setω (subject-reductionₗ ⊢l l↪l'))
+subject-reduction (⊢-lvl ⊢l) (ξ-lvl l↪l') = ⊢-lvl (subject-reductionₗ ⊢l l↪l')
+subject-reduction (⊢-Set≤Setω ⊢A) A↪A' = ⊢-Set≤Setω (subject-reduction ⊢A A↪A')
+subject-reduction (⊢-Setω≤ ⊢A) A↪A' = ⊢-Setω≤ (subject-reduction ⊢A A↪A')
+
+subject-reductionₗ (⊢-latom ⊢e) (ξ-latom e↪e') = ⊢-latom (subject-reduction ⊢e e↪e')
+subject-reductionₗ (⊢-latom ⊢e) β-latom = invert-⊢lvl ⊢e
+subject-reductionₗ (⊢-lsuc ⊢l) (ξ-lsuc l↪l') = ⊢-lsuc (subject-reductionₗ ⊢l l↪l')
+subject-reductionₗ (⊢-⊔ ⊢l₁ ⊢l₂) (ξ-⊔₁ l↪l') = ⊢-⊔ (subject-reductionₗ ⊢l₁ l↪l') ⊢l₂
+subject-reductionₗ (⊢-⊔ ⊢l₁ ⊢l₂) (ξ-⊔₂ l↪l') = ⊢-⊔ ⊢l₁ (subject-reductionₗ ⊢l₂ l↪l')
