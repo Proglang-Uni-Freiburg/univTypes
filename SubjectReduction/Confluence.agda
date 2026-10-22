@@ -129,35 +129,47 @@ open import univTypes.Util.Fin using (Fin; zero; suc)
 ξ*-subst₃ ↪*-refl = ↪*-refl
 ξ*-subst₃ (↪*-step ↪ ↪*) = ↪*-step (ξ-subst₃ ↪) (ξ*-subst₃ ↪* )
 -- New
-ξ*-lsuc : ∀ {n} {x x' : Term n}
+ξ*-lvl : ∀ {n} {x x' : Lvl n}
+    → x ↪* x'
+    → `lvl x ↪* `lvl x'
+ξ*-lvl ↪*-refl = ↪*-refl
+ξ*-lvl (↪*-step ↪ ↪*) = ↪*-step (ξ-lvl ↪) (ξ*-lvl ↪*)
+
+ξ*-latom : ∀ {n} {x x' : Term n}
+    → x ↪* x'
+    → `latom x ↪* `latom x'
+ξ*-latom ↪*-refl = ↪*-refl
+ξ*-latom (↪*-step ↪ ↪*) = ↪*-step (ξ-latom ↪) (ξ*-latom ↪*)
+
+ξ*-lsuc : ∀ {n} {x x' : Lvl n}
     → x ↪* x'
   -------------------------------
     → `lsuc x ↪* `lsuc x'
 ξ*-lsuc ↪*-refl = ↪*-refl
 ξ*-lsuc (↪*-step ↪ ↪*) = ↪*-step (ξ-lsuc ↪) (ξ*-lsuc ↪*)
 
-ξ*-Setω : ∀ {n} {x x' : Term n}
+ξ*-Setω : ∀ {n} {x x' : Lvl n}
     → x ↪* x'
   -------------------------------
     → `Setω x ↪* `Setω x'
 ξ*-Setω ↪*-refl = ↪*-refl
 ξ*-Setω (↪*-step ↪ ↪*) = ↪*-step (ξ-Setω ↪) (ξ*-Setω ↪*)
 
-ξ*-Setn : ∀ {n} {x x' : Term n}
+ξ*-Setn : ∀ {n} {x x' : Lvl n}
     → x ↪* x'
   -------------------------------
     → `Setn x ↪* `Setn x'
 ξ*-Setn ↪*-refl = ↪*-refl
 ξ*-Setn (↪*-step ↪ ↪*) = ↪*-step (ξ-Setn ↪) (ξ*-Setn ↪*)
 
-ξ*-⊔₁ : ∀ {n} {l l' r : Term n}
+ξ*-⊔₁ : ∀ {n} {l l' r : Lvl n}
     → l ↪* l'
   -------------------------------
     → l `⊔ r  ↪* l' `⊔ r
 ξ*-⊔₁ ↪*-refl = ↪*-refl
 ξ*-⊔₁ (↪*-step x l↪l') = ↪*-step (ξ-⊔₁ x) (ξ*-⊔₁ l↪l')
 
-ξ*-⊔₂ : ∀ {n} {l r r' : Term n}
+ξ*-⊔₂ : ∀ {n} {l r r' : Lvl n}
     → r ↪* r'
   -------------------------------
     → l `⊔ r  ↪* l `⊔ r'
@@ -167,7 +179,7 @@ open import univTypes.Util.Fin using (Fin; zero; suc)
 -- Parallel Reduction
 
 infix   3  _↪ₚ_
-data _↪ₚ_ : ∀ {n} → Term n → Term n → Set where
+data _↪ₚ_ : ∀ {s n} → Tm s n → Tm s n → Set where
   ξ-` : ∀ {n} {x : Fin n} →
     ` x ↪ₚ ` x
   β-proj₁ : ∀ {n} {x x' a : Term n} →
@@ -220,43 +232,52 @@ data _↪ₚ_ : ∀ {n} → Term n → Term n → Set where
   ξ-refl : ∀ {n} →
     `refl ↪ₚ (`refl {n = n})
 -- New:
-  ξ-Setω : ∀ {n} {x x' : Term n} →
+  ξ-Setω : ∀ {n} {x x' : Lvl n} →
     x ↪ₚ x' →
     `Setω x ↪ₚ (`Setω x')
-  ξ-Setn : ∀ {n} {x x' : Term n} →
+  ξ-Setn : ∀ {n} {x x' : Lvl n} →
     x ↪ₚ x' →
     `Setn x ↪ₚ (`Setn x')
   ξ-Level : ∀ {n} →
     `Level ↪ₚ `Level {n = n}
   ξ-lzero : ∀ {n} →
     `lzero ↪ₚ `lzero {n = n}
-  ξ-lsuc : ∀ {n} {x x' : Term n} →
+  ξ-lsuc : ∀ {n} {x x' : Lvl n} →
     x ↪ₚ x' →
     `lsuc x ↪ₚ `lsuc x'
-  ξ-⊔ : ∀ {n} {e₁ e₁' e₂ e₂' : Term n} →
+  ξ-lvl : ∀ {n} {x x' : Lvl n} →
+    x ↪ₚ x' →
+    `lvl x ↪ₚ `lvl x'
+  ξ-latom : ∀ {n} {x x' : Term n} →
+    x ↪ₚ x' →
+    `latom x ↪ₚ `latom x'
+  β-latom : ∀ {n} {x x' : Lvl n} →
+    x ↪ₚ x' →
+    `latom (`lvl x) ↪ₚ x'
+  ξ-⊔ : ∀ {n} {e₁ e₁' e₂ e₂' : Lvl n} →
     e₁ ↪ₚ e₁' →
     e₂ ↪ₚ e₂' →
     e₁ `⊔ e₂ ↪ₚ e₁' `⊔ e₂'
 
-↪ₚ₁ : ∀ {n} {fst snd : Term n} → (fst ↪ₚ snd) → Term n
-↪ₚ₁ {n} {fst} {snd} _ = fst
+↪ₚ₁ : ∀ {s n} {fst snd : Tm s n} → (fst ↪ₚ snd) → Tm s n
+↪ₚ₁ {fst = fst} _ = fst
 
-↪ₚ₂ : ∀ {n} {fst snd : Term n} → (fst ↪ₚ snd) → Term n
-↪ₚ₂ {n} {fst} {snd} _ = snd
+↪ₚ₂ : ∀ {s n} {fst snd : Tm s n} → (fst ↪ₚ snd) → Tm s n
+↪ₚ₂ {snd = snd} _ = snd
 --------------------------------------------------------------------------------
 
 -- Reflexive, transitive closure of parallel reduction
 
 infix   3  _↪ₚ*_
-data _↪ₚ*_ : ∀ {n} → Term n → Term n → Set where
-  ↪ₚ*-refl : ∀ {n} {e : Term n}
+data _↪ₚ*_ : ∀ {s n} → Tm s n → Tm s n → Set where
+  ↪ₚ*-refl : ∀ {s n} {e : Tm s n}
     → e ↪ₚ* e
-  ↪ₚ*-step : ∀ {n} {e₁ e₂ e₃ : Term n}
+  ↪ₚ*-step : ∀ {s n} {e₁ e₂ e₃ : Tm s n}
     → e₁ ↪ₚ  e₂
     → e₂ ↪ₚ* e₃
     → e₁ ↪ₚ* e₃
 
-↪ₚ*-trans : ∀ {n} {e₁ e₂ e₃ : Term n}
+↪ₚ*-trans : ∀ {s n} {e₁ e₂ e₃ : Tm s n}
   → e₁ ↪ₚ* e₂
   → e₂ ↪ₚ* e₃
   → e₁ ↪ₚ* e₃
@@ -268,53 +289,55 @@ module ↪ₚ*-Reasoning where
   infixr 2 _↪ₚ⟨_⟩_ _↪ₚ*⟨_⟩_ _≡⟨_⟩_ _≡⟨⟩_
   infix 3 _∎
 
-  begin_ : ∀ {n} {e₁ e₂ : Term n} → e₁ ↪ₚ* e₂ → e₁ ↪ₚ* e₂
+  begin_ : ∀ {s n} {e₁ e₂ : Tm s n} → e₁ ↪ₚ* e₂ → e₁ ↪ₚ* e₂
   begin p = p
 
-  _↪ₚ⟨_⟩_ : ∀ {n} (e₁ {e₂} {e₃} : Term n) → e₁ ↪ₚ e₂ → e₂ ↪ₚ* e₃ → e₁ ↪ₚ* e₃
+  _↪ₚ⟨_⟩_ : ∀ {s n} (e₁ {e₂} {e₃} : Tm s n) → e₁ ↪ₚ e₂ → e₂ ↪ₚ* e₃ → e₁ ↪ₚ* e₃
   _ ↪ₚ⟨ p ⟩ q = ↪ₚ*-step p q
 
-  _↪ₚ*⟨_⟩_ : ∀ {n} (e₁ {e₂} {e₃} : Term n) → e₁ ↪ₚ* e₂ → e₂ ↪ₚ* e₃ → e₁ ↪ₚ* e₃
+  _↪ₚ*⟨_⟩_ : ∀ {s n} (e₁ {e₂} {e₃} : Tm s n) → e₁ ↪ₚ* e₂ → e₂ ↪ₚ* e₃ → e₁ ↪ₚ* e₃
   _ ↪ₚ*⟨ p ⟩ q = ↪ₚ*-trans p q
 
-  _≡⟨_⟩_ : ∀ {n} (e₁ {e₂} {e₃} : Term n) → e₁ ≡ e₂ → e₂ ↪ₚ* e₃ → e₁ ↪ₚ* e₃
+  _≡⟨_⟩_ : ∀ {s n} (e₁ {e₂} {e₃} : Tm s n) → e₁ ≡ e₂ → e₂ ↪ₚ* e₃ → e₁ ↪ₚ* e₃
   _ ≡⟨ refl ⟩ q = q
 
-  _≡⟨⟩_ : ∀ {n} (e₁ {e₂} {e₃} : Term n) → e₁ ↪ₚ* e₂ → e₁ ↪ₚ* e₂
+  _≡⟨⟩_ : ∀ {s n} (e₁ {e₂} {e₃} : Tm s n) → e₁ ↪ₚ* e₂ → e₁ ↪ₚ* e₂
   _ ≡⟨⟩ q = q
 
-  _∎ : ∀ {n} (e : Term n) → e ↪ₚ* e
+  _∎ : ∀ {s n} (e : Tm s n) → e ↪ₚ* e
   _ ∎ = ↪ₚ*-refl
 
 --------------------------------------------------------------------------------
 
 -- Parallel reduction is reflexive
 
-↪ₚ-refl : ∀ {n} {t : Term n}
+↪ₚ-refl : ∀ {s n} {t : Tm s n}
   → t ↪ₚ t
-↪ₚ-refl {n} {`refl} = ξ-refl
-↪ₚ-refl {n} {` x} = ξ-`
-↪ₚ-refl {n} {`proj₁ t} = ξ-proj₁ ↪ₚ-refl
-↪ₚ-refl {n} {`proj₂ t} = ξ-proj₂ ↪ₚ-refl 
-↪ₚ-refl {n} {`λ t} = ξ-λ ↪ₚ-refl
-↪ₚ-refl {n} {t · t₁} = ξ-· ↪ₚ-refl ↪ₚ-refl
-↪ₚ-refl {n} {∀[x⦂ t ] t₁} = ξ-∀ ↪ₚ-refl ↪ₚ-refl
-↪ₚ-refl {n} {∃[x⦂ t ] t₁} = ξ-∃ ↪ₚ-refl ↪ₚ-refl
-↪ₚ-refl {n} {t `, t₁} = ξ-, ↪ₚ-refl ↪ₚ-refl
-↪ₚ-refl {n} {t `≡ t₁} = ξ-≡ ↪ₚ-refl ↪ₚ-refl
-↪ₚ-refl {n} {`subst t t₁ t₂} = ξ-subst ↪ₚ-refl ↪ₚ-refl ↪ₚ-refl
-↪ₚ-refl {n} {`Setω x} = ξ-Setω ↪ₚ-refl
-↪ₚ-refl {n} {`Setn x} = ξ-Setn ↪ₚ-refl
-↪ₚ-refl {n} {`Level} = ξ-Level
-↪ₚ-refl {n} {`lzero} = ξ-lzero
-↪ₚ-refl {n} {`lsuc x} = ξ-lsuc ↪ₚ-refl
-↪ₚ-refl {n} {x `⊔ x₁} = ξ-⊔ ↪ₚ-refl ↪ₚ-refl
+↪ₚ-refl {n = n} {`refl} = ξ-refl
+↪ₚ-refl {n = n} {` x} = ξ-`
+↪ₚ-refl {n = n} {`proj₁ t} = ξ-proj₁ ↪ₚ-refl
+↪ₚ-refl {n = n} {`proj₂ t} = ξ-proj₂ ↪ₚ-refl 
+↪ₚ-refl {n = n} {`λ t} = ξ-λ ↪ₚ-refl
+↪ₚ-refl {n = n} {t · t₁} = ξ-· ↪ₚ-refl ↪ₚ-refl
+↪ₚ-refl {n = n} {∀[x⦂ t ] t₁} = ξ-∀ ↪ₚ-refl ↪ₚ-refl
+↪ₚ-refl {n = n} {∃[x⦂ t ] t₁} = ξ-∃ ↪ₚ-refl ↪ₚ-refl
+↪ₚ-refl {n = n} {t `, t₁} = ξ-, ↪ₚ-refl ↪ₚ-refl
+↪ₚ-refl {n = n} {t `≡ t₁} = ξ-≡ ↪ₚ-refl ↪ₚ-refl
+↪ₚ-refl {n = n} {`subst t t₁ t₂} = ξ-subst ↪ₚ-refl ↪ₚ-refl ↪ₚ-refl
+↪ₚ-refl {n = n} {`Setω x} = ξ-Setω ↪ₚ-refl
+↪ₚ-refl {n = n} {`Setn x} = ξ-Setn ↪ₚ-refl
+↪ₚ-refl {n = n} {`Level} = ξ-Level
+↪ₚ-refl {n = n} {`lvl x} = ξ-lvl ↪ₚ-refl
+↪ₚ-refl {n = n} {`latom x} = ξ-latom ↪ₚ-refl
+↪ₚ-refl {n = n} {`lzero} = ξ-lzero
+↪ₚ-refl {n = n} {`lsuc x} = ξ-lsuc ↪ₚ-refl
+↪ₚ-refl {n = n} {x `⊔ x₁} = ξ-⊔ ↪ₚ-refl ↪ₚ-refl
 
 --------------------------------------------------------------------------------
 
 -- Regular reduction implies parallel reduction
 
-↪→↪ₚ : ∀ {n} {t t' : Term n}
+↪→↪ₚ : ∀ {s n} {t t' : Tm s n}
   → t ↪ t'
   → t ↪ₚ t'
 ↪→↪ₚ β-λ          = β-λ ↪ₚ-refl ↪ₚ-refl
@@ -343,8 +366,11 @@ module ↪ₚ*-Reasoning where
 ↪→↪ₚ (ξ-Setn x) = ξ-Setn (↪→↪ₚ x)
 ↪→↪ₚ (ξ-Setω x) = ξ-Setω (↪→↪ₚ x)
 ↪→↪ₚ (ξ-lsuc x) = ξ-lsuc (↪→↪ₚ x)
+↪→↪ₚ β-latom = β-latom ↪ₚ-refl
+↪→↪ₚ (ξ-lvl x) = ξ-lvl (↪→↪ₚ x)
+↪→↪ₚ (ξ-latom x) = ξ-latom (↪→↪ₚ x)
 
-↪*→↪ₚ* : ∀ {n} {t t' : Term n}
+↪*→↪ₚ* : ∀ {s n} {t t' : Tm s n}
   → t ↪* t'
   → t ↪ₚ* t'
 ↪*→↪ₚ* ↪*-refl = ↪ₚ*-refl
@@ -353,7 +379,7 @@ module ↪ₚ*-Reasoning where
 --------------------------------------------------------------------------------
 
 -- Parallel reduction implies regular reduction
-↪ₚ→↪* : ∀ {n} {t t' : Term n}
+↪ₚ→↪* : ∀ {s n} {t t' : Tm s n}
   → t ↪ₚ t'
   → t ↪* t'
 ↪ₚ→↪* ξ-` = ↪*-refl
@@ -402,12 +428,15 @@ module ↪ₚ*-Reasoning where
 ↪ₚ→↪* ξ-Level = ↪*-refl
 ↪ₚ→↪* ξ-lzero = ↪*-refl
 ↪ₚ→↪* (ξ-lsuc x↪x') = ξ*-lsuc (↪ₚ→↪* x↪x')
+↪ₚ→↪* (ξ-lvl x↪x') = ξ*-lvl (↪ₚ→↪* x↪x')
+↪ₚ→↪* (ξ-latom x↪x') = ξ*-latom (↪ₚ→↪* x↪x')
+↪ₚ→↪* (β-latom x↪x') = ↪*-step β-latom (↪ₚ→↪* x↪x')
 ↪ₚ→↪* (ξ-⊔ l↪l' r↪r') = ↪*-trans a b
   where
     a = ξ*-⊔₁ (↪ₚ→↪* l↪l') 
     b = ξ*-⊔₂ (↪ₚ→↪* r↪r') 
 
-↪ₚ*→↪* : ∀ {n} {t t' : Term n}
+↪ₚ*→↪* : ∀ {s n} {t t' : Tm s n}
   → t ↪ₚ* t'
   → t ↪* t'
 ↪ₚ*→↪* ↪ₚ*-refl = ↪*-refl
@@ -415,12 +444,12 @@ module ↪ₚ*-Reasoning where
 
 --------------------------------------------------------------------------------
 
-↪ₚ-≡ : ∀ {m} {a b b' : Term m} → a ↪ₚ b → b ≡ b' → a ↪ₚ b'
+↪ₚ-≡ : ∀ {s m} {a b b' : Tm s m} → a ↪ₚ b → b ≡ b' → a ↪ₚ b'
 ↪ₚ-≡ a↪ₚb b≡b' rewrite b≡b' = a↪ₚb
 
 -- Parallel reduction is preserved under renaming
 ↪ₚ-ren :
-  ∀ {m n} {t t' : Term m} (ρ : Ren m n) →
+  ∀ {s m n} {t t' : Tm s m} (ρ : Ren m n) →
   t ↪ₚ t' →
   ren ρ t ↪ₚ ren ρ t'
 ↪ₚ-ren ρ ξ-` = ξ-`
@@ -446,6 +475,9 @@ module ↪ₚ*-Reasoning where
 ↪ₚ-ren ρ ξ-Level = ξ-Level
 ↪ₚ-ren ρ ξ-lzero = ξ-lzero
 ↪ₚ-ren ρ (ξ-lsuc x) = ξ-lsuc (↪ₚ-ren ρ x)
+↪ₚ-ren ρ (ξ-lvl x) = ξ-lvl (↪ₚ-ren ρ x)
+↪ₚ-ren ρ (ξ-latom x) = ξ-latom (↪ₚ-ren ρ x)
+↪ₚ-ren ρ (β-latom x) = β-latom (↪ₚ-ren ρ x)
 ↪ₚ-ren ρ (ξ-⊔ l r) = ξ-⊔ (↪ₚ-ren ρ l) (↪ₚ-ren ρ r)
 
 ------------------------------------------------------------------------------
@@ -465,7 +497,7 @@ _↪ₚσ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
 ↪ₚσ-ext ↪σ zero = ξ-`
 ↪ₚσ-ext ↪σ (suc x) = ↪ₚ-ren wk (↪σ x)
 
-↪ₚσ-sub : ∀ {m n} {e e' : Term m} {σ σ' : Sub m n} →
+↪ₚσ-sub : ∀ {s m n} {e e' : Tm s m} {σ σ' : Sub m n} →
   σ ↪ₚσ σ' →
   e ↪ₚ e' →
   sub σ e ↪ₚ sub σ' e'
@@ -490,6 +522,9 @@ _↪ₚσ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
 ↪ₚσ-sub ↪σ ξ-Level = ξ-Level
 ↪ₚσ-sub ↪σ ξ-lzero = ξ-lzero
 ↪ₚσ-sub ↪σ (ξ-lsuc x) = ξ-lsuc (↪ₚσ-sub ↪σ x)
+↪ₚσ-sub ↪σ (ξ-lvl x) = ξ-lvl (↪ₚσ-sub ↪σ x)
+↪ₚσ-sub ↪σ (ξ-latom x) = ξ-latom (↪ₚσ-sub ↪σ x)
+↪ₚσ-sub ↪σ (β-latom x) = β-latom (↪ₚσ-sub ↪σ x)
 ↪ₚσ-sub ↪σ (ξ-⊔ x x₁) = ξ-⊔ (↪ₚσ-sub ↪σ x) (↪ₚσ-sub ↪σ x₁)
 
 ↪ₚσ-0↦ : ∀ {n} {e₁ e₂ : Term n} →
@@ -498,7 +533,7 @@ _↪ₚσ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
 ↪ₚσ-0↦ ↪ₚ zero = ↪ₚ
 ↪ₚσ-0↦ _ (suc x) = ξ-`
 
-↪ₚσ-[] : ∀ {n} {e₁ e₁' : Term (suc n)}  {e₂ e₂' : Term n} →
+↪ₚσ-[] : ∀ {s n} {e₁ e₁' : Tm s (suc n)}  {e₂ e₂' : Term n} →
   e₁ ↪ₚ e₁' →
   e₂ ↪ₚ e₂' →
   e₁ [ e₂ ] ↪ₚ e₁' [ e₂' ]
@@ -506,7 +541,7 @@ _↪ₚσ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
 
 --------------------------------------------------------------------------------
 
-_⁺ : ∀ {n} → Term n → Term n
+_⁺ : ∀ {s n} → Tm s n → Tm s n
 (` x) ⁺               = ` x
 (`λ e) ⁺              = `λ (e ⁺)
 ((`λ e₁) · e₂) ⁺      = e₁ ⁺ [ e₂ ⁺ ]
@@ -525,6 +560,9 @@ _⁺ : ∀ {n} → Term n → Term n
 (`Setω x) ⁺ = `Setω (x ⁺)
 (`Setn x) ⁺ = `Setn (x ⁺)
 `Level ⁺ = `Level
+`lvl x ⁺ = `lvl (x ⁺)
+`latom (`lvl x) ⁺ = x ⁺
+`latom x ⁺ = `latom (x ⁺)
 `lzero ⁺ = `lzero
 `lsuc x ⁺ = `lsuc (x ⁺)
 (x `⊔ x₁) ⁺ = (x ⁺) `⊔ (x₁ ⁺)
@@ -532,123 +570,136 @@ _⁺ : ∀ {n} → Term n → Term n
 -- Note, in part 4, this proof might have *many* cases. That's to be
 -- expected, and most of them are actually very similar.
 
-par-triangle : ∀ {n} {e e' : Term n}
+par-triangle : ∀ {s n} {e e' : Tm s n}
   → e ↪ₚ e'
-    -------
   → e' ↪ₚ (e ⁺)
 par-triangle ξ-` = ξ-`
 par-triangle ξ-refl = ξ-refl
+par-triangle ξ-Level = ξ-Level
+par-triangle ξ-lzero = ξ-lzero
 par-triangle (β-λ ₁↪ₚ ₂↪ₚ) = ↪ₚσ-[] (par-triangle ₁↪ₚ) (par-triangle ₂↪ₚ)
-par-triangle (ξ-λ x) = ξ-λ (par-triangle x)
-par-triangle (ξ-∀ x e) = ξ-∀ (par-triangle x) (par-triangle e)
-par-triangle (ξ-· (β-λ ll lr) r) = ξ-· (↪ₚσ-[] (par-triangle ll) (par-triangle lr)) (par-triangle r)
-par-triangle (ξ-· (ξ-∀ ll lr) r) = ξ-· (ξ-∀ (par-triangle ll) (par-triangle lr)) (par-triangle r)
-par-triangle (ξ-· ξ-` r) = ξ-· ξ-` (par-triangle r)
-par-triangle (ξ-· (ξ-λ l) r) = β-λ (par-triangle l) (par-triangle r)
-par-triangle (ξ-· (ξ-· ll lr) r) = ξ-· (par-triangle (ξ-· ll lr)) (par-triangle r)
-par-triangle (ξ-· p@(β-proj₁ l) r) = ξ-· (par-triangle p)   (par-triangle r)
-par-triangle (ξ-· p@(β-proj₂ l) r) = ξ-· (par-triangle p) (par-triangle r)
-par-triangle (ξ-· (ξ-proj₁ l) r) = ξ-· (par-triangle (ξ-proj₁ l)) (par-triangle r) 
-par-triangle (ξ-· (ξ-proj₂ l) r) = ξ-· (par-triangle (ξ-proj₂ l)) (par-triangle r) 
-par-triangle (ξ-· (ξ-∃ l l₁) r) = ξ-· (ξ-∃ (par-triangle l) (par-triangle l₁)) (par-triangle r)
-par-triangle (ξ-· (ξ-≡ l l₁) r) = ξ-· (ξ-≡ (par-triangle l) (par-triangle l₁)) (par-triangle r)
-par-triangle (ξ-· (ξ-, l l₁) r) = ξ-· (ξ-, (par-triangle l) (par-triangle l₁)) (par-triangle r)
-par-triangle (ξ-· (ξ-subst t e₁ e₂) r) = ξ-· (par-triangle (ξ-subst t e₁ e₂)) (par-triangle r)
-par-triangle (ξ-· s@(β-subst l) r) = ξ-· (par-triangle s) (par-triangle r)
-par-triangle (ξ-· ξ-refl r) = ξ-· ξ-refl (par-triangle r)
-par-triangle (ξ-· (ξ-Setω l) r) = ξ-· (ξ-Setω (par-triangle l)) (par-triangle r)
-par-triangle (ξ-· (ξ-Setn l) r) = ξ-· (ξ-Setn (par-triangle l)) (par-triangle r)
-par-triangle (ξ-· ξ-Level r) = ξ-· ξ-Level (par-triangle r)
-par-triangle (ξ-· ξ-lzero r) = ξ-· ξ-lzero (par-triangle r)
-par-triangle (ξ-· (ξ-lsuc l) r) = ξ-· (ξ-lsuc (par-triangle l)) (par-triangle r)
-par-triangle (ξ-· (ξ-⊔ l l₁) r) = ξ-· (ξ-⊔ (par-triangle l) (par-triangle l₁)) (par-triangle r)
 par-triangle (β-proj₁ e) = par-triangle e
 par-triangle (β-proj₂ e) = par-triangle e
-par-triangle (ξ-proj₁ ξ-`) = ξ-proj₁ ξ-`
-par-triangle (ξ-proj₁ (β-proj₁ e)) = ξ-proj₁ (par-triangle e)
-par-triangle (ξ-proj₁ (β-proj₂ e)) = ξ-proj₁ (par-triangle e)
-par-triangle (ξ-proj₁ (ξ-proj₁ e)) = ξ-proj₁ (par-triangle (ξ-proj₁ e))
-par-triangle (ξ-proj₁ (ξ-proj₂ e)) = ξ-proj₁ (par-triangle (ξ-proj₂ e))
-par-triangle (ξ-proj₁ `λ@(β-λ x e)) = ξ-proj₁ (par-triangle `λ)
-par-triangle (ξ-proj₁ (ξ-λ e)) = ξ-proj₁ (ξ-λ (par-triangle e))
-par-triangle (ξ-proj₁ (ξ-∀ e e₁)) = ξ-proj₁ (ξ-∀ (par-triangle e) (par-triangle e₁))
-par-triangle (ξ-proj₁ (ξ-∃ e e₁)) = ξ-proj₁ (ξ-∃ (par-triangle e) (par-triangle e₁))
-par-triangle (ξ-proj₁ (ξ-· e e₁)) = ξ-proj₁ (par-triangle (ξ-· e e₁))
-par-triangle (ξ-proj₁ (ξ-≡ e e₁)) = ξ-proj₁ (ξ-≡ (par-triangle e) (par-triangle e₁))
-par-triangle (ξ-proj₁ (ξ-, e e₁)) = β-proj₁ (par-triangle e)
-par-triangle (ξ-proj₁ (ξ-subst e e₁ e₂)) = ξ-proj₁ (par-triangle (ξ-subst e e₁ e₂))
-par-triangle (ξ-proj₁ (β-subst e)) = ξ-proj₁ (par-triangle e)
-par-triangle (ξ-proj₁ ξ-refl) = ξ-proj₁ ξ-refl
-par-triangle (ξ-proj₂ ξ-`) = ξ-proj₂ ξ-`
-par-triangle (ξ-proj₂ (β-proj₁ e)) = ξ-proj₂ (par-triangle e)
-par-triangle (ξ-proj₂ (β-proj₂ e)) = ξ-proj₂ (par-triangle e)
-par-triangle (ξ-proj₂ (ξ-proj₁ e)) = ξ-proj₂ (par-triangle (ξ-proj₁ e))
-par-triangle (ξ-proj₂ (ξ-proj₂ e)) = ξ-proj₂ (par-triangle (ξ-proj₂ e))
-par-triangle (ξ-proj₂ `λ@(β-λ e e₁)) = ξ-proj₂ (par-triangle `λ)
-par-triangle (ξ-proj₂ (ξ-λ e)) = ξ-proj₂ (ξ-λ (par-triangle e))
-par-triangle (ξ-proj₂ (ξ-∀ e e₁)) = ξ-proj₂ (ξ-∀ (par-triangle e) (par-triangle e₁))
-par-triangle (ξ-proj₂ (ξ-∃ e e₁)) = ξ-proj₂ (ξ-∃ (par-triangle e) (par-triangle e₁))
-par-triangle (ξ-proj₂ (ξ-· e e₁)) = ξ-proj₂ (par-triangle (ξ-· e e₁))
-par-triangle (ξ-proj₂ (ξ-≡ e e₁)) = ξ-proj₂ (ξ-≡ (par-triangle e) (par-triangle e₁))
-par-triangle (ξ-proj₂ (ξ-, e e₁)) = β-proj₂ (par-triangle e₁)
-par-triangle (ξ-proj₂ (ξ-subst e e₁ e₂)) = ξ-proj₂ (par-triangle (ξ-subst e e₁ e₂))
-par-triangle (ξ-proj₂ (β-subst e)) = ξ-proj₂ (par-triangle e)
-par-triangle (ξ-proj₂ ξ-refl) = ξ-proj₂ ξ-refl
+par-triangle (β-subst e) = par-triangle e
+par-triangle (β-latom e) = par-triangle e
+par-triangle (ξ-λ x) = ξ-λ (par-triangle x)
+par-triangle (ξ-∀ x e) = ξ-∀ (par-triangle x) (par-triangle e)
 par-triangle (ξ-∃ e e₁) = ξ-∃ (par-triangle e) (par-triangle e₁)
 par-triangle (ξ-≡ e e₁) = ξ-≡ (par-triangle e) (par-triangle e₁)
 par-triangle (ξ-, e e₁) = ξ-, (par-triangle e) (par-triangle e₁)
-par-triangle (β-subst e) = par-triangle e     
-par-triangle (ξ-subst e ξ-` e₂) = ξ-subst (par-triangle e) ξ-` (par-triangle e₂)
-par-triangle (ξ-subst e (β-proj₁ e₁) e₂) = ξ-subst (par-triangle e) (par-triangle e₁) (par-triangle e₂)
-par-triangle (ξ-subst e (β-proj₂ e₁) e₂) = ξ-subst (par-triangle e) (par-triangle e₁) (par-triangle e₂)
-par-triangle (ξ-subst e (ξ-proj₁ e₁) e₂) = ξ-subst (par-triangle e) (par-triangle (ξ-proj₁ e₁)) (par-triangle e₂)
-par-triangle (ξ-subst e (ξ-proj₂ e₁) e₂) = ξ-subst (par-triangle e) (par-triangle (ξ-proj₂ e₁)) (par-triangle e₂)
-par-triangle (ξ-subst e `λ@(β-λ e₁ e₃) e₂) = ξ-subst (par-triangle e) (par-triangle `λ) (par-triangle e₂)
-par-triangle (ξ-subst e (ξ-λ e₁) e₂) = ξ-subst (par-triangle e) (ξ-λ (par-triangle e₁)) (par-triangle e₂)
-par-triangle (ξ-subst e (ξ-∀ e₁ e₃) e₂) = ξ-subst (par-triangle e) (ξ-∀ (par-triangle e₁) (par-triangle e₃)) (par-triangle e₂)
-par-triangle (ξ-subst e (ξ-∃ e₁ e₃) e₂) = ξ-subst (par-triangle e) (ξ-∃ (par-triangle e₁) (par-triangle e₃)) (par-triangle e₂)
-par-triangle (ξ-subst e (ξ-· e₁ e₃) e₂) = ξ-subst (par-triangle e) (par-triangle (ξ-· e₁ e₃)) (par-triangle e₂)
-par-triangle (ξ-subst e (ξ-≡ e₁ e₃) e₂) = ξ-subst (par-triangle e) (ξ-≡ (par-triangle e₁) (par-triangle e₃)) (par-triangle e₂)
-par-triangle (ξ-subst e (ξ-, e₁ e₃) e₂) = ξ-subst (par-triangle e) (ξ-, (par-triangle e₁) (par-triangle e₃)) (par-triangle e₂)
-par-triangle (ξ-subst e (ξ-subst e₁ e₃ e₄) e₂) = ξ-subst (par-triangle e) (par-triangle (ξ-subst e₁ e₃ e₄)) (par-triangle e₂)
-par-triangle (ξ-subst e (β-subst e₁) e₂) = ξ-subst (par-triangle e) (par-triangle e₁) (par-triangle e₂)
-par-triangle (ξ-subst e ξ-refl e₂) = β-subst (par-triangle e₂)
-par-triangle (ξ-subst e (ξ-Setω e₁) e₂) = ξ-subst (par-triangle e) (ξ-Setω (par-triangle e₁)) (par-triangle e₂)
-par-triangle (ξ-subst e (ξ-Setn e₁) e₂) = ξ-subst (par-triangle e) (ξ-Setn (par-triangle e₁)) (par-triangle e₂)
-par-triangle (ξ-subst e ξ-Level e₂) = ξ-subst (par-triangle e) ξ-Level (par-triangle e₂)
-par-triangle (ξ-subst e ξ-lzero e₂) = ξ-subst (par-triangle e) ξ-lzero (par-triangle e₂)
-par-triangle (ξ-subst e (ξ-lsuc e₁) e₂) = ξ-subst (par-triangle e) (ξ-lsuc (par-triangle e₁)) (par-triangle e₂)
-par-triangle (ξ-subst e (ξ-⊔ e₁ e₃) e₂) = ξ-subst (par-triangle e) (ξ-⊔ (par-triangle e₁) (par-triangle e₃)) (par-triangle e₂)
-par-triangle (ξ-proj₁ (ξ-Setω x)) = ξ-proj₁ (ξ-Setω (par-triangle x))
-par-triangle (ξ-proj₁ (ξ-Setn x)) = ξ-proj₁ (ξ-Setn (par-triangle x))
-par-triangle (ξ-proj₁ ξ-Level) = ξ-proj₁ ξ-Level
-par-triangle (ξ-proj₁ ξ-lzero) = ξ-proj₁ (par-triangle ξ-lzero)
-par-triangle (ξ-proj₁ (ξ-lsuc x)) = ξ-proj₁ (ξ-lsuc (par-triangle x))
-par-triangle (ξ-proj₁ (ξ-⊔ x x₁)) = ξ-proj₁ (ξ-⊔ (par-triangle x) (par-triangle x₁))
-par-triangle (ξ-proj₂ (ξ-Setω x)) = ξ-proj₂ (ξ-Setω (par-triangle x))
-par-triangle (ξ-proj₂ (ξ-Setn x)) = ξ-proj₂ (ξ-Setn (par-triangle x))
-par-triangle (ξ-proj₂ ξ-Level) = ξ-proj₂ ξ-Level
-par-triangle (ξ-proj₂ ξ-lzero) = ξ-proj₂ (par-triangle ξ-lzero)
-par-triangle (ξ-proj₂ (ξ-lsuc x)) = ξ-proj₂ (ξ-lsuc (par-triangle x))
-par-triangle (ξ-proj₂ (ξ-⊔ x x₁)) = ξ-proj₂ (ξ-⊔ (par-triangle x) (par-triangle x₁))
--- New
 par-triangle (ξ-Setω x) = ξ-Setω (par-triangle x)
 par-triangle (ξ-Setn x) = ξ-Setn (par-triangle x)
-par-triangle ξ-Level = ξ-Level
-par-triangle ξ-lzero = ξ-lzero
+par-triangle (ξ-lvl x) = ξ-lvl (par-triangle x)
 par-triangle (ξ-lsuc x) = ξ-lsuc (par-triangle x)
 par-triangle (ξ-⊔ x x₁) = ξ-⊔ (par-triangle x) (par-triangle x₁)
+-- The remaining constructors have a redex position; the contractum of the
+-- complete development depends on the shape of the term in that position.
+par-triangle (ξ-· (ξ-λ l) r) = β-λ (par-triangle l) (par-triangle r)
+par-triangle (ξ-proj₁ (ξ-, e e₁)) = β-proj₁ (par-triangle e)
+par-triangle (ξ-proj₂ (ξ-, e e₁)) = β-proj₂ (par-triangle e₁)
+par-triangle (ξ-subst t ξ-refl e) = β-subst (par-triangle e)
+par-triangle (ξ-latom (ξ-lvl l)) = β-latom (par-triangle l)
+par-triangle (ξ-· d@ξ-` r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@(β-proj₁ _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@(β-proj₂ _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@(ξ-proj₁ _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@(ξ-proj₂ _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@(β-λ _ _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@(ξ-∀ _ _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@(ξ-∃ _ _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@(ξ-· _ _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@(ξ-≡ _ _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@(ξ-, _ _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@(ξ-subst _ _ _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@(β-subst _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@ξ-refl r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@(ξ-Setω _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@(ξ-Setn _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@ξ-Level r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@(ξ-lvl _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-proj₁ d@ξ-`) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@(β-proj₁ _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@(β-proj₂ _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@(ξ-proj₁ _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@(ξ-proj₂ _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@(β-λ _ _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@(ξ-λ _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@(ξ-∀ _ _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@(ξ-∃ _ _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@(ξ-· _ _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@(ξ-≡ _ _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@(ξ-subst _ _ _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@(β-subst _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@ξ-refl) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@(ξ-Setω _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@(ξ-Setn _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@ξ-Level) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@(ξ-lvl _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₂ d@ξ-`) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@(β-proj₁ _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@(β-proj₂ _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@(ξ-proj₁ _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@(ξ-proj₂ _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@(β-λ _ _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@(ξ-λ _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@(ξ-∀ _ _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@(ξ-∃ _ _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@(ξ-· _ _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@(ξ-≡ _ _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@(ξ-subst _ _ _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@(β-subst _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@ξ-refl) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@(ξ-Setω _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@(ξ-Setn _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@ξ-Level) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@(ξ-lvl _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-subst t d@ξ-` e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@(β-proj₁ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@(β-proj₂ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@(ξ-proj₁ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@(ξ-proj₂ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@(β-λ _ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@(ξ-λ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@(ξ-∀ _ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@(ξ-∃ _ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@(ξ-· _ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@(ξ-≡ _ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@(ξ-, _ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@(ξ-subst _ _ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@(β-subst _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@(ξ-Setω _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@(ξ-Setn _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@ξ-Level e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@(ξ-lvl _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-latom d@ξ-`) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@(β-proj₁ _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@(β-proj₂ _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@(ξ-proj₁ _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@(ξ-proj₂ _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@(β-λ _ _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@(ξ-λ _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@(ξ-∀ _ _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@(ξ-∃ _ _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@(ξ-· _ _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@(ξ-≡ _ _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@(ξ-, _ _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@(ξ-subst _ _ _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@(β-subst _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@ξ-refl) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@(ξ-Setω _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@(ξ-Setn _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@ξ-Level) = ξ-latom (par-triangle d)
 
-1→* : ∀ {m} {e e' : Term m} → e ↪ₚ e' → (e ↪ₚ* e')
+1→* : ∀ {s m} {e e' : Tm s m} → e ↪ₚ e' → (e ↪ₚ* e')
 1→* e↪ₚe' = ↪ₚ*-step e↪ₚe' ↪ₚ*-refl 
 
-strip' : ∀ {n} {e e₁ e₂ : Term n}
+strip' : ∀ {s n} {e e₁ e₂ : Tm s n}
   → e ↪ₚ e₁
   → e ↪ₚ e₂
   → ∃[ e' ] (e₁ ↪ₚ e') × (e₂ ↪ₚ e')
 strip' e↪ₚe₁ e↪ₚe₂ = ⟨ _ , ⟨ par-triangle e↪ₚe₁ , par-triangle e↪ₚe₂ ⟩ ⟩
 
-strip : ∀ {n} {e e₁ e₂ : Term n}
+strip : ∀ {s n} {e e₁ e₂ : Tm s n}
   → e ↪ₚ e₁
   → e ↪ₚ* e₂
   → ∃[ e' ] (e₁ ↪ₚ* e') × (e₂ ↪ₚ e')
@@ -659,7 +710,7 @@ strip e↪ₚe₁ (↪ₚ*-step e↪ₚe₃ e₃↪ₚ*e₂) with strip' e↪ₚ
 
 -- Confluence for parallel reduction.
 
-confluenceₚ : ∀ {n} {e e₁ e₂ : Term n}
+confluenceₚ : ∀ {s n} {e e₁ e₂ : Tm s n}
   → e ↪ₚ* e₁
   → e ↪ₚ* e₂
   → ∃[ e' ] (e₁ ↪ₚ* e') × (e₂ ↪ₚ* e')
@@ -670,7 +721,7 @@ confluenceₚ (↪ₚ*-step e↪ₚx x↪ₚ*e₁) e↪ₚ*e₂ with strip e↪�
 
 -- Confluence for our regular reduction. This is what we actually want.
 
-confluence : ∀ {n} {e e₁ e₂ : Term n}
+confluence : ∀ {s n} {e e₁ e₂ : Tm s n}
   → e ↪* e₁
   → e ↪* e₂
   → ∃[ e' ]

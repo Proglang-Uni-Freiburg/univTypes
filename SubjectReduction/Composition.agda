@@ -29,12 +29,14 @@ ext-dist-∘ᵣᵣ ρ₁ ρ₂ = fun-ext eq
     eq (suc x) = refl
 
 
-fusion-∘ᵣᵣ : ∀ {n₁ n₂ n₃} (ρ₁ : Ren n₂ n₃) (ρ₂ : Ren n₁ n₂) (e : Term n₁)
+fusion-∘ᵣᵣ : ∀ {s n₁ n₂ n₃} (ρ₁ : Ren n₂ n₃) (ρ₂ : Ren n₁ n₂) (e : Tm s n₁)
   → ren ρ₁ (ren ρ₂ e) ≡ ren (ρ₁ ∘ᵣᵣ ρ₂) e
 fusion-∘ᵣᵣ ρ₁ ρ₂ (` x) = refl
 fusion-∘ᵣᵣ ρ₁ ρ₂ (`Setω e) = cong `Setω_ (fusion-∘ᵣᵣ ρ₁ ρ₂ e)
 fusion-∘ᵣᵣ ρ₁ ρ₂ (`Setn e) = cong `Setn_  (fusion-∘ᵣᵣ ρ₁ ρ₂ e)
 fusion-∘ᵣᵣ ρ₁ ρ₂ `Level = refl
+fusion-∘ᵣᵣ ρ₁ ρ₂ (`lvl e) = cong `lvl (fusion-∘ᵣᵣ ρ₁ ρ₂ e)
+fusion-∘ᵣᵣ ρ₁ ρ₂ (`latom e) = cong `latom (fusion-∘ᵣᵣ ρ₁ ρ₂ e)
 fusion-∘ᵣᵣ ρ₁ ρ₂ `lzero = refl
 fusion-∘ᵣᵣ ρ₁ ρ₂ (`lsuc e) = cong `lsuc (fusion-∘ᵣᵣ ρ₁ ρ₂ e)
 fusion-∘ᵣᵣ ρ₁ ρ₂ (l `⊔ r) rewrite fusion-∘ᵣᵣ ρ₁ ρ₂ l | fusion-∘ᵣᵣ ρ₁ ρ₂ r = refl
@@ -57,7 +59,7 @@ wk-extᵣ : ∀ {m n} (ρ : Ren m n)
   → wk ∘ᵣᵣ ρ ≡ extᵣ ρ ∘ᵣᵣ wk
 wk-extᵣ ρ = refl
 open import Relation.Binary.PropositionalEquality using (trans)
-wk-extᵣ-fusion : ∀ {m n} (ρ : Ren m n) (e : Term m)
+wk-extᵣ-fusion : ∀ {s m n} (ρ : Ren m n) (e : Tm s m)
   → ren wk (ren ρ e) ≡ ren (extᵣ ρ) (ren wk e)
 wk-extᵣ-fusion ρ e = trans (fusion-∘ᵣᵣ wk ρ e) (trans (cong (λ x → ren x e ) (wk-extᵣ ρ))  (sym (fusion-∘ᵣᵣ (extᵣ ρ) wk e)))
 
@@ -72,12 +74,14 @@ ext-dist-∘ₛᵣ : ∀ {n₁ n₂ n₃} (σ₁ : Sub n₂ n₃) (ρ₂ : Ren n
   → extₛ (σ₁ ∘ₛᵣ ρ₂) ≡ (extₛ σ₁) ∘ₛᵣ (extᵣ ρ₂)
 ext-dist-∘ₛᵣ _ _ = fun-ext λ{zero → refl; (suc x) → refl }
 
-fusion-∘ₛᵣ : ∀ {n₁ n₂ n₃} (σ₁ : Sub n₂ n₃) (ρ₂ : Ren n₁ n₂) (e : Term n₁)
+fusion-∘ₛᵣ : ∀ {s n₁ n₂ n₃} (σ₁ : Sub n₂ n₃) (ρ₂ : Ren n₁ n₂) (e : Tm s n₁)
   → sub σ₁ (ren ρ₂ e) ≡ sub (σ₁ ∘ₛᵣ ρ₂) e
 fusion-∘ₛᵣ σ ρ (` x)                                                            = refl
 fusion-∘ₛᵣ σ ρ (`Setω e) rewrite fusion-∘ₛᵣ σ ρ e = refl
 fusion-∘ₛᵣ σ ρ (`Setn e) rewrite fusion-∘ₛᵣ σ ρ e = refl
 fusion-∘ₛᵣ σ ρ `Level = refl
+fusion-∘ₛᵣ σ ρ (`lvl e) rewrite fusion-∘ₛᵣ σ ρ e = refl
+fusion-∘ₛᵣ σ ρ (`latom e) rewrite fusion-∘ₛᵣ σ ρ e = refl
 fusion-∘ₛᵣ σ ρ `lzero = refl
 fusion-∘ₛᵣ σ ρ (`lsuc e) rewrite fusion-∘ₛᵣ σ ρ e = refl
 fusion-∘ₛᵣ σ ρ (l `⊔ r) rewrite fusion-∘ₛᵣ σ ρ l |  fusion-∘ₛᵣ σ ρ r             = refl
@@ -130,12 +134,14 @@ ext-dist-∘ᵣₛ : ∀ {n₁ n₂ n₃} (ρ₁ : Ren n₂ n₃) (σ₂ : Sub n
   → extₛ (ρ₁ ∘ᵣₛ σ₂) ≡ (extᵣ ρ₁) ∘ᵣₛ (extₛ σ₂)
 ext-dist-∘ᵣₛ ρ σ = fun-ext (fun-ext-aux₁ ρ σ) 
 
-fusion-∘ᵣₛ : ∀ {n₁ n₂ n₃} (ρ₁ : Ren n₂ n₃) (σ₂ : Sub n₁ n₂) (e : Term n₁)
+fusion-∘ᵣₛ : ∀ {s n₁ n₂ n₃} (ρ₁ : Ren n₂ n₃) (σ₂ : Sub n₁ n₂) (e : Tm s n₁)
   → ren ρ₁ (sub σ₂ e) ≡ sub (ρ₁ ∘ᵣₛ σ₂) e
 fusion-∘ᵣₛ ρ σ (` x)                                          = refl
 fusion-∘ᵣₛ ρ σ (`Setn e) rewrite fusion-∘ᵣₛ ρ σ e = refl
 fusion-∘ᵣₛ ρ σ (`Setω e) rewrite fusion-∘ᵣₛ ρ σ e = refl
 fusion-∘ᵣₛ ρ σ `Level = refl
+fusion-∘ᵣₛ ρ σ (`lvl e) rewrite fusion-∘ᵣₛ ρ σ e = refl
+fusion-∘ᵣₛ ρ σ (`latom e) rewrite fusion-∘ᵣₛ ρ σ e = refl
 fusion-∘ᵣₛ ρ σ `lzero = refl
 fusion-∘ᵣₛ ρ σ (`lsuc e) rewrite fusion-∘ᵣₛ ρ σ e = refl
 fusion-∘ᵣₛ ρ σ (l `⊔ r) rewrite fusion-∘ᵣₛ ρ σ l
@@ -165,7 +171,7 @@ wk-extₛ : ∀ {m n} (σ : Sub m n)
   → wk ∘ᵣₛ σ ≡ extₛ σ ∘ₛᵣ wk
 wk-extₛ σ = refl
 
-wk-extₛ-fusion : ∀ {m n} (σ : Sub m n) (e : Term m)
+wk-extₛ-fusion : ∀ {s m n} (σ : Sub m n) (e : Tm s m)
   → ren wk (sub σ e) ≡ sub (extₛ σ) (ren wk e)
 wk-extₛ-fusion σ e = trans (fusion-∘ᵣₛ wk σ e) (trans (cong (λ x → sub x e) (wk-extₛ σ)) (sym (fusion-∘ₛᵣ (extₛ σ) wk e))) 
 --------------------------------------------------------------------------------
@@ -194,12 +200,14 @@ ext-dist-∘ₛₛ : ∀ {n₁ n₂ n₃} (σ₁ : Sub n₂ n₃) (σ₂ : Sub n
   → extₛ (σ₁ ∘ₛₛ σ₂) ≡ (extₛ σ₁) ∘ₛₛ (extₛ σ₂)
 ext-dist-∘ₛₛ σ₁ σ₂ = fun-ext  (fun-ext-aux₂ σ₁ σ₂)
 
-fusion-∘ₛₛ : ∀ {n₁ n₂ n₃} (σ₁ : Sub n₂ n₃) (σ₂ : Sub n₁ n₂) (e : Term n₁)
+fusion-∘ₛₛ : ∀ {s n₁ n₂ n₃} (σ₁ : Sub n₂ n₃) (σ₂ : Sub n₁ n₂) (e : Tm s n₁)
   → sub σ₁ (sub σ₂ e) ≡ sub (σ₁ ∘ₛₛ σ₂) e
 fusion-∘ₛₛ σ₁ σ₂ (` x) = refl
 fusion-∘ₛₛ σ₁ σ₂ (`Setn e) rewrite fusion-∘ₛₛ σ₁ σ₂ e = refl
 fusion-∘ₛₛ σ₁ σ₂ (`Setω e) rewrite fusion-∘ₛₛ σ₁ σ₂ e = refl
 fusion-∘ₛₛ σ₁ σ₂ `Level = refl
+fusion-∘ₛₛ σ₁ σ₂ (`lvl e) rewrite fusion-∘ₛₛ σ₁ σ₂ e = refl
+fusion-∘ₛₛ σ₁ σ₂ (`latom e) rewrite fusion-∘ₛₛ σ₁ σ₂ e = refl
 fusion-∘ₛₛ σ₁ σ₂ `lzero = refl
 fusion-∘ₛₛ σ₁ σ₂ (`lsuc e) rewrite fusion-∘ₛₛ σ₁ σ₂ e = refl
 fusion-∘ₛₛ σ₁ σ₂ (l `⊔ r) rewrite fusion-∘ₛₛ σ₁ σ₂ l | fusion-∘ₛₛ σ₁ σ₂ r = refl
@@ -217,7 +225,7 @@ fusion-∘ₛₛ σ₁ σ₂ (`subst t e₁ e₂) rewrite fusion-∘ₛₛ (ext�
                                           | fusion-∘ₛₛ σ₁ σ₂ e₂
                                           | ext-dist-∘ₛₛ σ₁ σ₂ = refl
 
------{!   !}--------------------------------------------------------------------------
+-------------------------------------------------------------------------------
 
 -- Identity substitution does nothing
 
@@ -228,13 +236,15 @@ extₛ-idₛ : ∀ {n} →
   extₛ (idₛ {n}) ≡ idₛ {suc n}
 extₛ-idₛ {n} = fun-ext λ{zero → refl; (suc x) → refl}
 
-sub-id : ∀ {n} (e : Term n)
+sub-id : ∀ {s n} (e : Tm s n)
   → sub idₛ e ≡ e
 sub-id (` x) = refl
 sub-id (`Setn e) = cong (`Setn_) (trans (cong (λ a → sub a e) refl) (sub-id e))
 sub-id (`Setω e) = cong (`Setω_) (trans (cong (λ a → sub a e) refl) (sub-id e))
 sub-id (`lsuc e) = cong (`lsuc) (trans (cong (λ a → sub a e) refl) (sub-id e))
 sub-id `Level = refl
+sub-id (`lvl e) = cong `lvl (sub-id e)
+sub-id (`latom e) = cong `latom (sub-id e)
 sub-id `lzero = refl
 sub-id (l `⊔ r) rewrite sub-id l | sub-id r = refl
 sub-id `refl = refl
@@ -257,7 +267,7 @@ wk-0↦ : ∀ {n} (e : Term n)
   → 0↦ e ∘ₛᵣ wk ≡ idₛ
 wk-0↦ e = refl
 
-wk-0↦-fusion : ∀ {n} (e : Term n) (e' : Term n)
+wk-0↦-fusion : ∀ {s n} (e : Term n) (e' : Tm s n)
   → sub (0↦ e) (ren wk e') ≡ e'
 wk-0↦-fusion e e' = trans (fusion-∘ₛᵣ (0↦ e) wk e') (trans (cong (λ a → sub a e') (wk-0↦  e)) (sub-id e')) 
 
@@ -269,7 +279,7 @@ swap-0↦-extᵣ : ∀ {m n} (ρ : Ren m n) (e : Term m)
   → (0↦ (ren ρ e)) ∘ₛᵣ (extᵣ ρ)  ≡ ρ ∘ᵣₛ (0↦ e)
 swap-0↦-extᵣ ρ e = fun-ext λ{zero → refl; (suc x) → refl}
 
-swap-0↦-extᵣ-fusion : ∀ {m n} (ρ : Ren m n) (e : Term m) (e' : Term (suc m)) 
+swap-0↦-extᵣ-fusion : ∀ {s m n} (ρ : Ren m n) (e : Term m) (e' : Tm s (suc m))
   → sub (0↦ (ren ρ e)) (ren (extᵣ ρ) e') ≡ ren ρ (sub (0↦ e) e')
 swap-0↦-extᵣ-fusion ρ e e' = trans          (fusion-∘ₛᵣ (0↦ (ren ρ e)) (extᵣ ρ) e') 
                                     (trans  (cong (λ a → sub a e') (swap-0↦-extᵣ ρ e))
@@ -300,7 +310,7 @@ swap-0↦-extₛ : ∀ {m n} (σ : Sub m n) (e : Term m)
   → (0↦ (sub σ e)) ∘ₛₛ (extₛ σ)  ≡ σ ∘ₛₛ (0↦ e)
 swap-0↦-extₛ σ e = fun-ext (fun-ext-aux₃ σ e)
 
-swap-0↦-extₛ-fusion : ∀ {m n} (σ : Sub m n) (e : Term m) (e' : Term (suc m)) 
+swap-0↦-extₛ-fusion : ∀ {s m n} (σ : Sub m n) (e : Term m) (e' : Tm s (suc m))
   → sub (0↦ (sub σ e)) (sub (extₛ σ) e') ≡ sub σ (sub (0↦ e) e')
 swap-0↦-extₛ-fusion σ e e' = 
                       sub (0↦ (sub σ e)) (sub (extₛ σ) e')   
