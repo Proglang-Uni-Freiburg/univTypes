@@ -267,6 +267,11 @@ are proven once for trees instead of for every pair of constructors.
 sorted lists and is proven through lookup: two sorted lists with the same
 lookup function are equal (`LevelNormalForm/Merge.agda`).
 
-`LevelEqualityDecision.agda` concludes that `_~?_` decides `~`.
+`LevelEqualityDecision.agda` concludes that `_~?_` decides `~`, and proves
+injectivity of `lsuc` (`~-lsuc-inj : lsuc l ~ lsuc l' → l ~ l'`): `lsuc`
+takes part in the level equations, so this does not follow from the
+one-layer structure of `~`; instead `nf (lsuc l) = readback (shift
+(flatten l))`, `readback` is injective on well-formed normal forms and
+`shift` is injective.
 
 Alternatives considered are described in `IDEAS.md`.

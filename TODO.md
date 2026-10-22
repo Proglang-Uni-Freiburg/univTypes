@@ -34,12 +34,22 @@ Design decisions are in `README.md`; this file tracks the work.
       the algebra: Bezem & Coquand, *Loop-checking and the uniform word
       problem for join-semilattices with an inflationary endomorphism*
       (TCS 2022).
-- [ ] **Injectivity of `lsuc`** (`lsuc l ~ lsuc l' → l ~ l'`), if needed:
-      true, but needs `shift` injective on well-formed normal forms.
-- [ ] **η for the coercions**, if needed: `` `lvl (`latom e) `` and `e` are
-      not convertible (only `` `latom (`lvl l) ↪ l `` holds). Both have type
-      `Level`, so this only matters when level-typed terms are compared as
-      terms, e.g. in `≡`.
+- [x] **Injectivity of `lsuc`**: `~-lsuc-inj : lsuc l ~ lsuc l' → l ~ l'`
+      via the normaliser (`LevelEqualityDecision.agda`).
+- [ ] **η for the coercions** (optional, only if an example needs it):
+      `` `lvl (`latom e) `` and `e` are not convertible (only
+      `` `latom (`lvl l) ↪ l `` holds). This matters when level-typed terms
+      are compared as terms, e.g. `F (lvl (latom x ⊔ lzero))` vs `F x` for
+      `F : Level → Set`, or in `≡`.
+      - As a reduction rule `` `lvl (`latom e) ↪ e ``: left-linear, its
+        only overlap with `β-latom` is trivial, and subject reduction
+        needs only `T ≈ Level` from inverting `⊢-lvl` (plus `Level≉Setn`).
+      - Cost: `~` hides η-redexes (`` `lvl (`latom e `⊔ `latom e) ~
+        `lvl (`latom e) ↪ e ``), so `~-⁺` fails. `⁺` would have to contract
+        `` `lvl l `` whenever `nf l ≡ `latom e`, making `ConfluenceModulo`
+        depend on the normaliser's soundness and completeness.
+      - As an equation in `~` instead: breaks `~→≋` (different heads become
+        `~`-equal), so not recommended.
 
 ## Universe hierarchy (typing)
 
