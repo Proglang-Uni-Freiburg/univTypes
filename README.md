@@ -49,7 +49,8 @@ treatment of level-dependent sorts for which the property holds.
   `LevelEqualityProperties` (injectivity, stability under substitution),
   `Confluence` (Takahashi), `ConfluenceModulo` (Church–Rosser modulo level
   equality), `ConversionProperties`, `Inversion`,
-  `SubstitutionPreservesTyping` and `SubjectReduction`. The level
+  `SubstitutionPreservesTyping` and `SubjectReduction`; `Progress`
+  builds on `ConfluenceModulo` and `ConversionProperties`. The level
   normaliser (`LevelNormalForm.agda`, correctness proofs in
   `LevelNormalForm/`) gives decidability of level equality
   (`LevelEqualityDecision.agda`); subject reduction does not depend on it.
@@ -275,3 +276,27 @@ one-layer structure of `~`; instead `nf (lsuc l) = readback (shift
 `shift` is injective.
 
 Alternatives considered are described in `IDEAS.md`.
+
+## Progress
+
+Reduction is full (ξ rules under every constructor, including binders), so
+`Value` describes *normal forms* and `Neutral` the stuck terms: a variable
+under applications, projections and `subst`, with normal arguments.
+`Progress.agda` proves progress for open terms:
+
+```agda
+progress  : Γ ⊢ e ⦂ t → Value e ⊎ ∃[ e' ] e ↪ e'
+progressₗ : Γ ⊢ₗ l   → Value l ⊎ ∃[ l' ] l ↪ l'
+```
+
+and `value-normal : Value e → e ↪ e' → ⊥`, so a well-typed term is a
+`Value` exactly when it does not reduce. (For closed terms, `Neutral` is
+empty, so normal forms are introduction forms.)
+
+The key lemma is canonical forms: a normal form whose type has head `h`
+(∀, ∃, ≡, `Level`, or a universe) is neutral or the introduction form for
+`h` (`λ`, `,`, `refl`, `` `lvl ``, or a type former). It rests on a
+generic head lemma, `≈-head`: reduction and level equality preserve the
+outermost constructor of a type former, so convertible type formers have
+the same head (`Setn` and `Setω` share one, since the cumulativity rules
+move between them).

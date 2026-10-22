@@ -77,6 +77,8 @@ Design decisions are in `README.md`; this file tracks the work.
 - [x] `val-⊔`: `_⊔_` of values is a value (`⊔` does not reduce; level
       equality is handled by conversion).
 - [x] `val-lvl`, `val-latom` (`` `latom e `` is a value if `e` is neutral).
-- [ ] `Value` requires values under binders (`val-λ`), so it describes
-      normal forms rather than call-by-value values. `Value`/`Neutral` are
-      not used anywhere yet; they are only needed for a progress theorem.
+- [x] `Value` describes normal forms (values under binders), matching the
+      full reduction relation; `Neutral` the stuck terms.
+- [x] **Progress** for open terms: `progress : Γ ⊢ e ⦂ t → Value e ⊎
+      ∃[ e' ] e ↪ e'` (with `progressₗ` for levels), and
+      `value-normal : Value e → ¬ (e ↪ e')` (`Progress.agda`).

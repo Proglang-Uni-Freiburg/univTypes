@@ -52,3 +52,20 @@ setω-value = val-Setω (val-⊔ val-lzero val-lzero)
 
 atom-value : Value {n = 1} (`latom (` zero) `⊔ `lzero)
 atom-value = val-⊔ (val-latom neu-`) val-lzero
+
+-- Progress
+open import Data.Product using () renaming (_,_ to ⟨_,_⟩)
+open import Data.Sum using (inj₁; inj₂)
+open import Relation.Binary.PropositionalEquality using (_≡_)
+open import univTypes.SubjectReduction.Progress using (progress)
+
+-- (λ l. Set l) · lzero  :  Set (lsuc lzero), and it β-reduces
+app : ∅ ⊢ (`λ `Setn (`latom (` zero))) · `lvl `lzero ⦂ `Setn (`lsuc (`latom (`lvl `lzero)))
+app = ⊢-· (⊢-λ (⊢-Set≤Setω ⊢-Level) (⊢-Setn (⊢-latom (⊢-` zero refl)))) (⊢-lvl ⊢-lzero)
+
+app-steps : progress app ≡ inj₂ ⟨ _ , β-λ ⟩
+app-steps = refl
+
+-- ∀ (l : Level) → Set l is in normal form
+level-poly-normal : progress level-poly ≡ inj₁ (val-∀ val-Level (val-Setn (val-latom neu-`)))
+level-poly-normal = refl

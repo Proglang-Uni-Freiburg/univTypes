@@ -4,7 +4,7 @@ module univTypes.SubjectReduction.Specification where
 --   Axioms        postulates (functional extensionality only)
 --   Syntax        terms
 --   Substitution  renaming, substitution, single substitution _[_]
---   Values        values and neutral terms
+--   Values        normal forms (values) and neutral terms
 --   Reduction     one-step reduction, its reflexive-transitive closure
 --   LevelEquality level equality _~_ (congruence closure of the level laws)
 --   Conversion    convertibility _≈_ (reduction, then _~_)
