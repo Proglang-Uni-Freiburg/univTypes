@@ -16,54 +16,54 @@ open import univTypes.SubjectReduction.LevelNormalForm.Merge using (Entries; shi
 
 -- Soundness of the normaliser: e ~ nf e.
 --
--- A level normal form (c , [(a₁ , k₁), …, (aₘ , kₘ)]) denotes the term
+-- A level normal form (c , [(a₁ , k₁), …, (aₘ , kₘ)]) denotes the level
 --   ⟦ (c , as) ⟧ = a₁+k₁ ⊔ (… ⊔ (aₘ+kₘ ⊔ c)).
 -- `flatten l` denotes a term ~-equal to l, `shift` and `join` denote `lsuc
 -- and `⊔, and `readback` builds a term ~-equal to the denotation.
 
 infixr 5 _⨾_
-_⨾_ : ∀ {n} {e₁ e₂ e₃ : Term n} → e₁ ~ e₂ → e₂ ~ e₃ → e₁ ~ e₃
+_⨾_ : ∀ {s n} {e₁ e₂ e₃ : Tm s n} → e₁ ~ e₂ → e₂ ~ e₃ → e₁ ~ e₃
 _⨾_ = ~-trans
 
-≡→~ : ∀ {n} {e e' : Term n} → e ≡ e' → e ~ e'
+≡→~ : ∀ {s n} {e e' : Tm s n} → e ≡ e' → e ~ e'
 ≡→~ refl = ~-refl
 
 -- Derived level equations -----------------------------------------------------------
 
-⊔-swap : ∀ {n} {a b c : Term n} → a `⊔ (b `⊔ c) ~ b `⊔ (a `⊔ c)
+⊔-swap : ∀ {n} {a b c : Lvl n} → a `⊔ (b `⊔ c) ~ b `⊔ (a `⊔ c)
 ⊔-swap = ~-sym ⊔-assoc ⨾ ~-⊔ ⊔-comm ~-refl ⨾ ⊔-assoc
 
-⊔-inter : ∀ {n} {a b c d : Term n} → (a `⊔ b) `⊔ (c `⊔ d) ~ (a `⊔ c) `⊔ (b `⊔ d)
+⊔-inter : ∀ {n} {a b c d : Lvl n} → (a `⊔ b) `⊔ (c `⊔ d) ~ (a `⊔ c) `⊔ (b `⊔ d)
 ⊔-inter = ⊔-assoc ⨾ ~-⊔ ~-refl ⊔-swap ⨾ ~-sym ⊔-assoc
 
-lzero-⊔ : ∀ {n} {a : Term n} → `lzero `⊔ a ~ a
+lzero-⊔ : ∀ {n} {a : Lvl n} → `lzero `⊔ a ~ a
 lzero-⊔ = ⊔-comm ⨾ ⊔-lzero
 
 -- a ≤ a + k
-≤-lsucⁿ : ∀ {n} k (a : Term n) → a `⊔ lsucⁿ k a ~ lsucⁿ k a
+≤-lsucⁿ : ∀ {n} k (a : Lvl n) → a `⊔ lsucⁿ k a ~ lsucⁿ k a
 ≤-lsucⁿ zero    a = ⊔-idem
 ≤-lsucⁿ (suc k) a =
   ~-⊔ ~-refl (~-sym ⊔-lsuc) ⨾ ~-sym ⊔-assoc ⨾ ~-⊔ (≤-lsucⁿ k a) ~-refl ⨾ ⊔-lsuc
 
 -- a + max(k, j) = (a + k) ⊔ (a + j)
-lsucⁿ-⊔ : ∀ {n} k j (a : Term n) → lsucⁿ (k ⊔ j) a ~ lsucⁿ k a `⊔ lsucⁿ j a
+lsucⁿ-⊔ : ∀ {n} k j (a : Lvl n) → lsucⁿ (k ⊔ j) a ~ lsucⁿ k a `⊔ lsucⁿ j a
 lsucⁿ-⊔ zero    zero    a = ~-sym ⊔-idem
 lsucⁿ-⊔ zero    (suc j) a = ~-sym (≤-lsucⁿ (suc j) a)
 lsucⁿ-⊔ (suc k) zero    a = ~-sym (≤-lsucⁿ (suc k) a) ⨾ ⊔-comm
 lsucⁿ-⊔ (suc k) (suc j) a = ~-lsuc (lsucⁿ-⊔ k j a) ⨾ lsuc-⊔
 
 -- c ≤ k → c ≤ a + k
-absorb : ∀ {n} {c k} {a : Term n} → c ≤ k → lsucⁿ c `lzero `⊔ lsucⁿ k a ~ lsucⁿ k a
+absorb : ∀ {n} {c k} {a : Lvl n} → c ≤ k → lsucⁿ c `lzero `⊔ lsucⁿ k a ~ lsucⁿ k a
 absorb z≤n     = lzero-⊔
 absorb (s≤s p) = ~-sym lsuc-⊔ ⨾ ~-lsuc (absorb p)
 
 -- Denotation ------------------------------------------------------------------------
 
-⟦_⟧ₗ : ∀ {n} → Entries n → Term n → Term n
+⟦_⟧ₗ : ∀ {n} → Entries n → Lvl n → Lvl n
 ⟦ []     ⟧ₗ t = t
 ⟦ x ∷ xs ⟧ₗ t = atomTerm x `⊔ ⟦ xs ⟧ₗ t
 
-⟦_⟧ : ∀ {n} → LNF n → Term n
+⟦_⟧ : ∀ {n} → LNF n → Lvl n
 ⟦ c , as ⟧ = ⟦ as ⟧ₗ (lsucⁿ c `lzero)
 
 ⟦⟧ₗ-cong : ∀ {n} (xs : Entries n) {t t'} → t ~ t' → ⟦ xs ⟧ₗ t ~ ⟦ xs ⟧ₗ t'
@@ -96,7 +96,7 @@ mutual
   sem-merge-∷ a k xs []            p = ⟦⟧ₗ-cong ((a , k) ∷ xs) p ⨾ pull-right ((a , k) ∷ xs)
   sem-merge-∷ a k xs ((b , j) ∷ ys) p with compare a b in ab
   ... | less    = ~-⊔ ~-refl (sem-merge xs ((b , j) ∷ ys) p) ⨾ ~-sym ⊔-assoc
-  ... | equal   with refl ← compare-equal a b ab = ~-⊔ (lsucⁿ-⊔ k j a) (sem-merge xs ys p) ⨾ ⊔-inter
+  ... | equal   with refl ← compare-equal a b ab = ~-⊔ (lsucⁿ-⊔ k j (`latom a)) (sem-merge xs ys p) ⨾ ⊔-inter
   ... | greater = ~-⊔ ~-refl (sem-merge-∷ a k xs ys p) ⨾ ⊔-swap
 
 sem-join : ∀ {n} (L M : LNF n) → ⟦ join L M ⟧ ~ ⟦ L ⟧ `⊔ ⟦ M ⟧
@@ -128,12 +128,8 @@ readback-sem (c , x ∷ xs) with c ≤ᵇ maxOffset (x ∷ xs) in eq
 
 -- Soundness -----------------------------------------------------------------------
 
-private
-  sem-atom : ∀ {n} {e e' : Term n} → e ~ e' → e ~ e' `⊔ `lzero
-  sem-atom p = p ⨾ ~-sym ⊔-lzero
-
 mutual
-  sound : ∀ {n} (e : Term n) → e ~ nf e
+  sound : ∀ {s n} (e : Tm s n) → e ~ nf e
   sound (` x)            = ~-refl
   sound (`λ e)           = ~-λ (sound e)
   sound (e₁ · e₂)        = ~-· (sound e₁) (sound e₂)
@@ -141,6 +137,8 @@ mutual
   sound (`Setω l)        = ~-Setω (sound l)
   sound (`Setn l)        = ~-Setn (sound l)
   sound `Level           = ~-refl
+  sound (`lvl l)         = ~-lvl (sound l)
+  sound (`latom e)       = ~-latom (sound e)
   sound `lzero           = ~-refl
   sound (`lsuc l)        =
     ~-lsuc (sem-flatten l) ⨾ ~-sym (sem-shift (flatten l)) ⨾ ~-sym (readback-sem (shift (flatten l)))
@@ -155,22 +153,9 @@ mutual
   sound `refl            = ~-refl
   sound (`subst t e₁ e₂) = ~-subst (sound t) (sound e₁) (sound e₂)
 
-  sem-flatten : ∀ {n} (e : Term n) → e ~ ⟦ flatten e ⟧
-  sem-flatten `lzero           = ~-refl
-  sem-flatten (`lsuc l)        = ~-lsuc (sem-flatten l) ⨾ ~-sym (sem-shift (flatten l))
-  sem-flatten (l₁ `⊔ l₂)       =
+  sem-flatten : ∀ {n} (l : Lvl n) → l ~ ⟦ flatten l ⟧
+  sem-flatten `lzero     = ~-refl
+  sem-flatten (`lsuc l)  = ~-lsuc (sem-flatten l) ⨾ ~-sym (sem-shift (flatten l))
+  sem-flatten (l₁ `⊔ l₂) =
     ~-⊔ (sem-flatten l₁) (sem-flatten l₂) ⨾ ~-sym (sem-join (flatten l₁) (flatten l₂))
-  sem-flatten e@(` _)          = sem-atom (sound e)
-  sem-flatten e@(`λ _)         = sem-atom (sound e)
-  sem-flatten e@(_ · _)        = sem-atom (sound e)
-  sem-flatten e@(∀[x⦂ _ ] _)   = sem-atom (sound e)
-  sem-flatten e@(`Setω _)      = sem-atom (sound e)
-  sem-flatten e@(`Setn _)      = sem-atom (sound e)
-  sem-flatten e@`Level         = sem-atom (sound e)
-  sem-flatten e@(∃[x⦂ _ ] _)   = sem-atom (sound e)
-  sem-flatten e@(_ `, _)       = sem-atom (sound e)
-  sem-flatten e@(`proj₁ _)     = sem-atom (sound e)
-  sem-flatten e@(`proj₂ _)     = sem-atom (sound e)
-  sem-flatten e@(_ `≡ _)       = sem-atom (sound e)
-  sem-flatten e@`refl          = sem-atom (sound e)
-  sem-flatten e@(`subst _ _ _) = sem-atom (sound e)
+  sem-flatten (`latom e) = ~-latom (sound e) ⨾ ~-sym ⊔-lzero

@@ -8,11 +8,11 @@ open import univTypes.Util.Fin using (zero; suc)
 open import univTypes.SubjectReduction.Specification hiding (_,_)
 open import univTypes.SubjectReduction.LevelNormalForm
 
--- three level variables
-x y z : Term 3
-x = ` zero
-y = ` suc zero
-z = ` suc (suc zero)
+-- three level variables (term variables used as levels)
+x y z : Lvl 3
+x = `latom (` zero)
+y = `latom (` suc zero)
+z = `latom (` suc (suc zero))
 
 -- The six equations, with variables and with compound levels
 assoc : nf ((x `⊔ y) `⊔ z) ≡ nf (x `⊔ (y `⊔ z))
@@ -42,25 +42,28 @@ c5 = refl
 c6 : nf (`lsuc (`lzero {3}) `⊔ `lsuc (`lsuc `lzero)) ≡ `lsuc (`lsuc `lzero)
 c6 = refl
 
--- Atoms: non-level terms are normalised inside, and compared after that
-a1 : nf ((`λ (` zero `⊔ ` zero)) `⊔ `lzero {3}) ≡ `λ (` zero)
+-- Atoms: the terms under `latom are normalised inside, and compared after that
+a1 : nf (`latom (`λ `lvl (`latom (` zero) `⊔ `latom (` zero))) `⊔ `lzero {3})
+     ≡ `latom (`λ `lvl (`latom (` zero)))
 a1 = refl
-a2 : nf ((x · (y `⊔ y)) `⊔ (x · y)) ≡ x · y
+a2 : nf (`latom (` zero · `lvl (y `⊔ y)) `⊔ `latom (` zero · `lvl y)) ≡ `latom (` zero · `lvl y)
 a2 = refl
+a3 : nf (`latom (`lvl x) `⊔ x) ≡ x `⊔ `latom (`lvl x)          -- a redex is an atom of its own
+a3 = refl
 
 -- Levels under other constructors
-s1 : nf (∀[x⦂ `Setn (x `⊔ x) ] `Setω (` zero `⊔ `lzero)) ≡ ∀[x⦂ `Setn x ] `Setω (` zero)
+s1 : nf (∀[x⦂ `Setn (x `⊔ x) ] `Setω (`latom (` zero) `⊔ `lzero)) ≡ ∀[x⦂ `Setn x ] `Setω (`latom (` zero))
 s1 = refl
 
 -- Idempotence on a compound example
-idem-nf : let t = `lsuc (x `⊔ `lsuc y) `⊔ (`lsuc (`lsuc `lzero) `⊔ (z · x))
+idem-nf : let t = `lsuc (x `⊔ `lsuc y) `⊔ (`lsuc (`lsuc `lzero) `⊔ `latom (` zero · `lvl z))
           in nf (nf t) ≡ nf t
 idem-nf = refl
 
 -- The decision procedure for level equality computes
 open import Data.Bool using (true; false)
 open import Relation.Nullary using (does)
-open import univTypes.SubjectReduction.LevelEqualityProperties using (_~?_)
+open import univTypes.SubjectReduction.LevelEqualityDecision using (_~?_)
 
 d1 : does ((x `⊔ `lsuc y) ~? (`lsuc y `⊔ (x `⊔ x))) ≡ true
 d1 = refl

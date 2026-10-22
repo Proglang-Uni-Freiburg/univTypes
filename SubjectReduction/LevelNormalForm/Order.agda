@@ -11,7 +11,7 @@ open import univTypes.Util.Fin using (Fin; zero; suc)
 open import univTypes.SubjectReduction.Specification hiding (_,_)
 open import univTypes.SubjectReduction.LevelNormalForm
 
--- `compare` is a strict total order on terms: it returns `equal` exactly on
+-- `compare` is a strict total order on terms (of either sort): it returns `equal` exactly on
 -- equal terms, swapping the arguments flips the result, and `less` is
 -- transitive.
 
@@ -126,28 +126,30 @@ fin?-toℕ : ∀ {n} (x : Fin n) → fin? n (toℕ x) ≡ just x
 fin?-toℕ zero = refl
 fin?-toℕ (suc x) rewrite fin?-toℕ x = refl
 
-decode : ∀ n → Tree → Maybe (Term n)
-decode n (leaf i)                                  = mapᴹ `_ (fin? n i)
-decode n (node (leaf 1 ∷ t ∷ []))                  = mapᴹ `λ_ (decode (suc n) t)
-decode n (node (leaf 2 ∷ t ∷ u ∷ []))              = zipWith _·_ (decode n t) (decode n u)
-decode n (node (leaf 3 ∷ t ∷ u ∷ []))              = zipWith ∀[x⦂_]_ (decode n t) (decode (suc n) u)
-decode n (node (leaf 4 ∷ t ∷ []))                  = mapᴹ `Setω_ (decode n t)
-decode n (node (leaf 5 ∷ t ∷ []))                  = mapᴹ `Setn_ (decode n t)
-decode n (node (leaf 6 ∷ []))                      = just `Level
-decode n (node (leaf 7 ∷ []))                      = just `lzero
-decode n (node (leaf 8 ∷ t ∷ []))                  = mapᴹ `lsuc (decode n t)
-decode n (node (leaf 9 ∷ t ∷ u ∷ []))              = zipWith _`⊔_ (decode n t) (decode n u)
-decode n (node (leaf 10 ∷ t ∷ u ∷ []))             = zipWith ∃[x⦂_]_ (decode n t) (decode (suc n) u)
-decode n (node (leaf 11 ∷ t ∷ u ∷ []))             = zipWith _`,_ (decode n t) (decode n u)
-decode n (node (leaf 12 ∷ t ∷ []))                 = mapᴹ `proj₁ (decode n t)
-decode n (node (leaf 13 ∷ t ∷ []))                 = mapᴹ `proj₂ (decode n t)
-decode n (node (leaf 14 ∷ t ∷ u ∷ []))             = zipWith _`≡_ (decode n t) (decode n u)
-decode n (node (leaf 15 ∷ []))                     = just `refl
-decode n (node (leaf 16 ∷ t ∷ u ∷ v ∷ []))         =
-  ap (zipWith `subst (decode (suc n) t) (decode n u)) (decode n v)
-decode n _                                         = nothing
+decode : ∀ s n → Tree → Maybe (Tm s n)
+decode tm n (leaf i)                                  = mapᴹ `_ (fin? n i)
+decode tm n (node (leaf 1 ∷ t ∷ []))                  = mapᴹ `λ_ (decode tm (suc n) t)
+decode tm n (node (leaf 2 ∷ t ∷ u ∷ []))              = zipWith _·_ (decode tm n t) (decode tm n u)
+decode tm n (node (leaf 3 ∷ t ∷ u ∷ []))              = zipWith ∀[x⦂_]_ (decode tm n t) (decode tm (suc n) u)
+decode tm n (node (leaf 4 ∷ t ∷ []))                  = mapᴹ `Setω_ (decode lv n t)
+decode tm n (node (leaf 5 ∷ t ∷ []))                  = mapᴹ `Setn_ (decode lv n t)
+decode tm n (node (leaf 6 ∷ []))                      = just `Level
+decode lv n (node (leaf 7 ∷ []))                      = just `lzero
+decode lv n (node (leaf 8 ∷ t ∷ []))                  = mapᴹ `lsuc (decode lv n t)
+decode lv n (node (leaf 9 ∷ t ∷ u ∷ []))              = zipWith _`⊔_ (decode lv n t) (decode lv n u)
+decode tm n (node (leaf 10 ∷ t ∷ u ∷ []))             = zipWith ∃[x⦂_]_ (decode tm n t) (decode tm (suc n) u)
+decode tm n (node (leaf 11 ∷ t ∷ u ∷ []))             = zipWith _`,_ (decode tm n t) (decode tm n u)
+decode tm n (node (leaf 12 ∷ t ∷ []))                 = mapᴹ `proj₁ (decode tm n t)
+decode tm n (node (leaf 13 ∷ t ∷ []))                 = mapᴹ `proj₂ (decode tm n t)
+decode tm n (node (leaf 14 ∷ t ∷ u ∷ []))             = zipWith _`≡_ (decode tm n t) (decode tm n u)
+decode tm n (node (leaf 15 ∷ []))                     = just `refl
+decode tm n (node (leaf 16 ∷ t ∷ u ∷ v ∷ []))         =
+  ap (zipWith `subst (decode tm (suc n) t) (decode tm n u)) (decode tm n v)
+decode tm n (node (leaf 17 ∷ t ∷ []))                 = mapᴹ `lvl (decode lv n t)
+decode lv n (node (leaf 18 ∷ t ∷ []))                 = mapᴹ `latom (decode tm n t)
+decode _ _ _                                          = nothing
 
-decode-encode : ∀ {n} (e : Term n) → decode n (encode e) ≡ just e
+decode-encode : ∀ {s n} (e : Tm s n) → decode s n (encode e) ≡ just e
 decode-encode (` x) rewrite fin?-toℕ x = refl
 decode-encode (`λ e) rewrite decode-encode e = refl
 decode-encode (e₁ · e₂) rewrite decode-encode e₁ | decode-encode e₂ = refl
@@ -165,27 +167,29 @@ decode-encode (`proj₂ e) rewrite decode-encode e = refl
 decode-encode (e₁ `≡ e₂) rewrite decode-encode e₁ | decode-encode e₂ = refl
 decode-encode `refl = refl
 decode-encode (`subst t e₁ e₂) rewrite decode-encode t | decode-encode e₁ | decode-encode e₂ = refl
+decode-encode (`lvl l) rewrite decode-encode l = refl
+decode-encode (`latom e) rewrite decode-encode e = refl
 
-encode-injective : ∀ {n} {e e' : Term n} → encode e ≡ encode e' → e ≡ e'
-encode-injective {n} {e} {e'} p =
-  just-injective (trans (sym (decode-encode e)) (trans (cong (decode n) p) (decode-encode e')))
+encode-injective : ∀ {s n} {e e' : Tm s n} → encode e ≡ encode e' → e ≡ e'
+encode-injective {s} {n} {e} {e'} p =
+  just-injective (trans (sym (decode-encode e)) (trans (cong (decode s n) p) (decode-encode e')))
 
 -- Terms ----------------------------------------------------------------------
 
-compare-refl : ∀ {n} (e : Term n) → compare e e ≡ equal
+compare-refl : ∀ {s n} (e : Tm s n) → compare e e ≡ equal
 compare-refl e = compareT-refl (encode e)
 
-compare-equal : ∀ {n} (e e' : Term n) → compare e e' ≡ equal → e ≡ e'
+compare-equal : ∀ {s n} (e e' : Tm s n) → compare e e' ≡ equal → e ≡ e'
 compare-equal e e' p = encode-injective (compareT-equal (encode e) (encode e') p)
 
-compare-flip : ∀ {n} (e e' : Term n) → compare e' e ≡ flip (compare e e')
+compare-flip : ∀ {s n} (e e' : Tm s n) → compare e' e ≡ flip (compare e e')
 compare-flip e e' = compareT-flip (encode e) (encode e')
 
-compare-trans : ∀ {n} (e₁ e₂ e₃ : Term n) → compare e₁ e₂ ≡ less → compare e₂ e₃ ≡ less → compare e₁ e₃ ≡ less
+compare-trans : ∀ {s n} (e₁ e₂ e₃ : Tm s n) → compare e₁ e₂ ≡ less → compare e₂ e₃ ≡ less → compare e₁ e₃ ≡ less
 compare-trans e₁ e₂ e₃ = compareT-trans (encode e₁) (encode e₂) (encode e₃)
 
 -- The result for swapped arguments, from the result for the original ones.
-compare-swap : ∀ {n} (e e' : Term n) {o} → compare e e' ≡ o → compare e' e ≡ flip o
+compare-swap : ∀ {s n} (e e' : Tm s n) {o} → compare e e' ≡ o → compare e' e ≡ flip o
 compare-swap e e' refl = compare-flip e e'
 
 -- `less` as a relation. A record, so that Agda can infer the two terms from
@@ -200,7 +204,7 @@ open _≺_ public
 ≺-trans {e₁ = e₁} {e₂} {e₃} (lt p) (lt q) = lt (compare-trans e₁ e₂ e₃ p q)
 
 -- Decidable equality of terms, read off `compare`.
-_≟_ : ∀ {n} (e e' : Term n) → Dec (e ≡ e')
+_≟_ : ∀ {s n} (e e' : Tm s n) → Dec (e ≡ e')
 e ≟ e' with compare e e' in eq
 ... | less    = no λ { refl → less≢equal (trans (sym eq) (compare-refl e)) }
   where less≢equal : less ≢ equal

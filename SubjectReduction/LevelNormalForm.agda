@@ -13,8 +13,9 @@ open import univTypes.SubjectReduction.Specification hiding (_,_)
 -- u ~ u' iff nf u ≡ nf u' (proven in LevelNormalForm/Soundness and
 -- LevelNormalForm/Completeness).
 --
--- A level expression is a tree of `lzero, `lsuc and `⊔ over *atoms*: all
--- other terms (variables, neutral terms, ...). It denotes
+-- A level expression is a tree of `lzero, `lsuc and `⊔ over *atoms*
+-- `latom a, where a is any term of type `Level (a variable, a neutral
+-- term, ...). It denotes
 --   max(c, a₁ + k₁, …, aₘ + kₘ)
 -- and is normalised to that form with
 --   * atoms normalised first (so ~-equal atoms become identical),
@@ -75,7 +76,7 @@ toℕ : ∀ {n} → Fin n → ℕ
 toℕ zero    = zero
 toℕ (suc x) = suc (toℕ x)
 
-encode : ∀ {n} → Term n → Tree
+encode : ∀ {s n} → Tm s n → Tree
 encode (` x)            = leaf (toℕ x)
 encode (`λ e)           = node (leaf 1 ∷ encode e ∷ [])
 encode (e₁ · e₂)        = node (leaf 2 ∷ encode e₁ ∷ encode e₂ ∷ [])
@@ -93,14 +94,16 @@ encode (`proj₂ e)       = node (leaf 13 ∷ encode e ∷ [])
 encode (e₁ `≡ e₂)       = node (leaf 14 ∷ encode e₁ ∷ encode e₂ ∷ [])
 encode `refl            = node (leaf 15 ∷ [])
 encode (`subst t e₁ e₂) = node (leaf 16 ∷ encode t ∷ encode e₁ ∷ encode e₂ ∷ [])
+encode (`lvl l)         = node (leaf 17 ∷ encode l ∷ [])
+encode (`latom e)       = node (leaf 18 ∷ encode e ∷ [])
 
-compare : ∀ {n} → Term n → Term n → Ordering
+compare : ∀ {s n} → Tm s n → Tm s n → Ordering
 compare e e' = compareT (encode e) (encode e')
 
 -- Level normal forms ----------------------------------------------------------
 
--- max(c, a₁ + k₁, …, aₘ + kₘ): the constant c and the atoms with their
--- offsets, sorted by `compare` without duplicates.
+-- max(c, a₁ + k₁, …, aₘ + kₘ): the constant c and the atoms (as terms) with
+-- their offsets, sorted by `compare` without duplicates.
 LNF : ℕ → Set
 LNF n = ℕ × List (Term n × ℕ)
 
@@ -124,7 +127,7 @@ shift (c , as) = (suc c , map (map₂ suc) as)
 
 -- Read back --------------------------------------------------------------------
 
-lsucⁿ : ∀ {n} → ℕ → Term n → Term n
+lsucⁿ : ∀ {n} → ℕ → Lvl n → Lvl n
 lsucⁿ zero    t = t
 lsucⁿ (suc k) t = `lsuc (lsucⁿ k t)
 
@@ -133,15 +136,15 @@ maxOffset []       = 0
 maxOffset (x ∷ as) = proj₂ x ⊔ maxOffset as
 
 -- a + k
-atomTerm : ∀ {n} → Term n × ℕ → Term n
-atomTerm (a , k) = lsucⁿ k a
+atomTerm : ∀ {n} → Term n × ℕ → Lvl n
+atomTerm (a , k) = lsucⁿ k (`latom a)
 
 -- t₁ ⊔ (t₂ ⊔ (… ⊔ tₘ)), right-nested.
-⨆ : ∀ {n} → Term n → List (Term n) → Term n
+⨆ : ∀ {n} → Lvl n → List (Lvl n) → Lvl n
 ⨆ t []       = t
 ⨆ t (u ∷ us) = t `⊔ ⨆ u us
 
-readback : ∀ {n} → LNF n → Term n
+readback : ∀ {n} → LNF n → Lvl n
 readback (c , [])           = lsucⁿ c `lzero
 readback (c , x ∷ as) =
   if c ≤ᵇ maxOffset (x ∷ as)
@@ -152,7 +155,7 @@ readback (c , x ∷ as) =
 
 mutual
   -- Normalise every level expression in a term.
-  nf : ∀ {n} → Term n → Term n
+  nf : ∀ {s n} → Tm s n → Tm s n
   nf (` x)            = ` x
   nf (`λ e)           = `λ (nf e)
   nf (e₁ · e₂)        = nf e₁ · nf e₂
@@ -160,6 +163,8 @@ mutual
   nf (`Setω l)        = `Setω (nf l)
   nf (`Setn l)        = `Setn (nf l)
   nf `Level           = `Level
+  nf (`lvl l)         = `lvl (nf l)
+  nf (`latom e)       = `latom (nf e)
   nf `lzero           = `lzero
   nf (`lsuc l)        = readback (shift (flatten l))
   nf (l₁ `⊔ l₂)       = readback (join (flatten l₁) (flatten l₂))
@@ -171,10 +176,10 @@ mutual
   nf `refl            = `refl
   nf (`subst t e₁ e₂) = `subst (nf t) (nf e₁) (nf e₂)
 
-  -- The level normal form of a level expression; anything that is not
-  -- `lzero, `lsuc or `⊔ is an atom (normalised itself).
-  flatten : ∀ {n} → Term n → LNF n
+  -- The level normal form of a level expression; atoms are normalised
+  -- themselves.
+  flatten : ∀ {n} → Lvl n → LNF n
   flatten `lzero      = (0 , [])
   flatten (`lsuc l)   = shift (flatten l)
   flatten (l₁ `⊔ l₂)  = join (flatten l₁) (flatten l₂)
-  flatten e           = (0 , [ (nf e , 0) ])
+  flatten (`latom e)  = (0 , [ (nf e , 0) ])
