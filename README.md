@@ -45,9 +45,14 @@ treatment of level-dependent sorts for which the property holds.
 - `SubjectReduction/Specification/`: the specification (syntax,
   substitution, values, reduction, level equality, conversion, typing);
   `SubjectReduction/Specification.agda` re-exports all of it.
-- `SubjectReduction/`: the proofs, and the level normaliser
-  (`LevelNormalForm.agda`, its correctness proofs in `LevelNormalForm/`,
-  and the consequences in `LevelEqualityProperties.agda`).
+- `SubjectReduction/`: the proofs. The main chain is
+  `LevelEqualityProperties` (injectivity, stability under substitution),
+  `Confluence` (Takahashi), `ConfluenceModulo` (Church–Rosser modulo level
+  equality), `ConversionProperties`, `Inversion`,
+  `SubstitutionPreservesTyping` and `SubjectReduction`. The level
+  normaliser (`LevelNormalForm.agda`, correctness proofs in
+  `LevelNormalForm/`) gives decidability of level equality
+  (`LevelEqualityDecision.agda`); subject reduction does not depend on it.
 - `Tests/`: example derivations and computational tests. A test passes if
   its file typechecks.
 
@@ -120,7 +125,8 @@ Function types get one of three rules:
 - `⊢-λ` requires `Γ ⊢ A ⦂ Setω l` for its domain. Every type has such a
   typing (small types via `⊢-Set≤Setω`), so this only rules out domains
   that are not types.
-- `Set l` and `Setω l` require `Γ ⊢ l ⦂ Level`.
+- `Set l` and `Setω l` require the level to be well formed, `Γ ⊢ₗ l`
+  (see below).
 - Equality is small, as in Agda: `e₁ ≡ e₂ : Set l` for `t : Set l`, and
   the motive of `subst` is in `Set (ren wk l)`.
 
@@ -129,44 +135,98 @@ An alternative formulation with an explicit `Bad` predicate is described in
 
 ## Design: level equality
 
-Levels are ordinary terms built from `lzero`, `lsuc` and `_⊔_`. Their
-equality is not decided by reduction but by **normalisation inside
-conversion**, as in Agda:
+### Two sorts of syntax
 
-- Level terms are equal modulo the equations of a join-semilattice with
-  `lzero` as least element and `lsuc` as an inflationary endomorphism that
-  distributes over `_⊔_`:
+Level expressions have their own syntax, separate from terms. `Tm` is
+indexed by a sort, `Term = Tm tm` and `Lvl = Tm lv`, so renaming,
+substitution, reduction and level equality are still single definitions:
 
-  ```
-  (l₁ ⊔ l₂) ⊔ l₃ = l₁ ⊔ (l₂ ⊔ l₃)        l₁ ⊔ l₂ = l₂ ⊔ l₁
-  l ⊔ l = l                              l ⊔ lzero = l
-  lsuc (l₁ ⊔ l₂) = lsuc l₁ ⊔ lsuc l₂      l ⊔ lsuc l = lsuc l
-  ```
+```agda
+-- level expressions (Lvl n)
+`lzero : Lvl n      `lsuc : Lvl n → Lvl n      _`⊔_ : Lvl n → Lvl n → Lvl n
+`latom : Term n → Lvl n          -- a term of type Level, used as a level
+-- terms (Term n), besides the usual ones
+`lvl   : Lvl n → Term n          -- a level expression, as a term of type Level
+`Setn_ `Setω_ : Lvl n → Term n
+```
 
-  Any level subterm that is not built from `lzero`, `lsuc`, `_⊔_` (a
-  variable or a neutral term such as `f · x`) is an *atom*.
-- Every level has a normal form `max(c, x₁ + n₁, …, xₖ + nₖ)`: a constant and
-  at most one offset per atom. Two levels are equal iff their normal forms
-  are equal, which makes level equality decidable.
-- Conversion becomes "reduce both sides, then compare up to level
-  equality": `e₁ ≈ e₂` iff `e₁ ↪* u₁`, `e₂ ↪* u₂` and `u₁ ~ u₂`.
-- An order on levels is derivable if needed later (e.g. for a more general
-  cumulativity `Setω l₁ ≤ Setω l₂`): `l₁ ≤ l₂` iff `l₁ ⊔ l₂ ~ l₂`.
+with the reduction `` `latom (`lvl l) ↪ l ``. `Level` stays an ordinary
+type, so levels can be passed around, and neutral levels such as
+`` `latom (f · x) `` are possible. Typing gets a second judgement
+`Γ ⊢ₗ l` for well-formed levels (`⊢-latom` from `Γ ⊢ e ⦂ Level`,
+`⊢-lzero`, `⊢-lsuc`, `⊢-⊔`), and ``⊢-lvl : Γ ⊢ₗ l → Γ ⊢ `lvl l ⦂ Level``.
 
-This is complete for the level equations Agda accepts (unlike adding
-oriented reduction rules for `⊔`), and keeps `_↪_` itself free of
-non-left-linear rules. The price is that conversion is no longer plain
-"common reduct", so the confluence argument must be lifted to confluence
-modulo `~` (see `TODO.md`).
+### Level equality
+
+Level expressions are equal modulo the equations of a join-semilattice
+with `lzero` as least element and `lsuc` as an inflationary endomorphism
+that distributes over `_⊔_`:
+
+```
+(l₁ ⊔ l₂) ⊔ l₃ = l₁ ⊔ (l₂ ⊔ l₃)        l₁ ⊔ l₂ = l₂ ⊔ l₁
+l ⊔ l = l                              l ⊔ lzero = l
+lsuc (l₁ ⊔ l₂) = lsuc l₁ ⊔ lsuc l₂      l ⊔ lsuc l = lsuc l
+```
+
+`_~_` (`Specification/LevelEquality.agda`) is the congruence closure of
+these equations on both sorts. The equations only relate level
+expressions, so on terms `_~_` is a pure congruence: `~`-equal terms have
+the same outermost constructor with `~`-equal arguments
+(`LevelEqualityProperties.agda`, via the one-layer relation `_≋_`). This
+gives injectivity of every term constructor through `~`, and shows that
+different term constructors are never `~`-equal. In particular a term is a
+redex iff every `~`-equal term is one.
+
+This is why the separate syntax is needed. With levels as ordinary terms,
+`(id ⊔ lzero) · Level ~ id · Level ↪ Level`, while the left side has no
+redex at all: level equality could hide and create redexes, and
+conversion was not transitive. Restricting the equations to neutral atoms
+does not help, because substitution can turn a neutral atom into a λ.
+
+### Conversion
+
+Conversion is a common reduct under *reduction modulo level equality*:
+
+```agda
+data _↪~_ e e' : Set where      -- one step: a reduction or a level equation
+  ↪~-↪ : e ↪ e' → e ↪~ e'
+  ↪~-~ : e ~ e' → e ↪~ e'
+e₁ ≈ e₂  =  ∃ u. e₁ ↪~* u × e₂ ↪~* u
+```
+
+Comparing with `~` only after reducing (`e₁ ↪* u₁ ~ u₂ ↫* e₂`) would make
+transitivity hard to prove: `l ⊔ l ~ l` duplicates `l`, and the two copies
+can then be reduced differently.
+
+Transitivity follows from **Church–Rosser modulo level equality**
+(`ConfluenceModulo.agda`), an extension of Takahashi's proof
+(`Confluence.agda`):
+
+1. Complete development respects level equality: `u ~ u' → u⁺ ~ u'⁺`. In
+   a redex position both sides have the same constructor (by `_≋_`), and
+   the equations never look into their arguments; duplicated copies of `l`
+   are developed to the same `l⁺`. The β case needs `~` to be stable under
+   substitution, which holds because the equations are schematic.
+2. So the relation `~ ; ↪ₚ ; ~` has the triangle property with respect to
+   `_⁺` (`e ⇛ e' → e' ⇛ e⁺`), hence the diamond property, and its
+   reflexive-transitive closure, which is exactly `_↪~*_`, is confluent.
+
+Inversion of conversion (`∀[x⦂ A ] B ≈ ∀[x⦂ A' ] B'` gives `A ≈ A'` and
+`B ≈ B'`, universes are never convertible to `∀`, …) follows from shape
+lemmas: neither a reduction step nor a level equation changes the
+outermost constructor of a `∀`, `∃`, `≡`, `Set l` or `Setω l`.
+
+An order on levels is derivable if needed later (e.g. for a more general
+cumulativity `Setω l₁ ≤ Setω l₂`): `l₁ ≤ l₂` iff `l₁ ⊔ l₂ ~ l₂`.
 
 ### Level normal form
 
-`SubjectReduction/LevelNormalForm.agda` defines `nf : Term n → Term n`,
+`SubjectReduction/LevelNormalForm.agda` defines `nf : Tm s n → Tm s n`,
 which normalises every level expression inside a term. A level expression
-is a tree of `lzero`, `lsuc` and `_⊔_` over *atoms* (all other terms); it
+is a tree of `lzero`, `lsuc` and `_⊔_` over *atoms* `` `latom a ``; it
 denotes `max(c, a₁ + k₁, …, aₘ + kₘ)` and is brought into a canonical shape:
 
-1. atoms are normalised first, so `~`-equal atoms become identical terms;
+1. atom terms are normalised first, so `~`-equal atoms become identical;
 2. each atom appears once, with its largest offset
    (`x ⊔ lsuc x` becomes `lsuc x`);
 3. atoms are sorted by a fixed total order on terms (`compare`:
@@ -184,9 +244,9 @@ All other constructors are normalised componentwise, so e.g.
 `u ~ u' ⇔ nf u ≡ nf u'`, proven in two halves:
 
 - **Soundness**, `sound : u ~ nf u` (`LevelNormalForm/Soundness.agda`).
-  A normal form `(c, [(a₁,k₁), …])` denotes the term
-  `a₁+k₁ ⊔ (… ⊔ c)`; `flatten l` denotes a term `~`-equal to `l`,
-  `shift` and `join` denote `lsuc` and `⊔`, and `readback` produces a term
+  A normal form `(c, [(a₁,k₁), …])` denotes the level
+  `a₁+k₁ ⊔ (… ⊔ c)`; `flatten l` denotes a level `~`-equal to `l`,
+  `shift` and `join` denote `lsuc` and `⊔`, and `readback` produces a level
   `~`-equal to the denotation (dropping `c` uses
   `c ≤ k → lsucᶜ lzero ⊔ lsucᵏ a ~ lsucᵏ a`).
 - **Completeness**, `complete : u ~ u' → nf u ≡ nf u'`
@@ -194,27 +254,19 @@ All other constructors are normalised componentwise, so e.g.
   congruence. The level normal forms built by `flatten` are *well formed*:
   sorted, every offset at most the constant `c` (an atom starts at
   `c = 0`, offset 0; `shift` raises both, `join` takes maxima), and every
-  atom is an atom in normal form. On well-formed normal forms
+  atom term is in normal form. On well-formed normal forms
   `flatten (readback L) ≡ L`, so `flatten l` is determined by `nf l`;
   this is what the congruences for `lsuc` and `⊔` need. It also gives
   idempotence `nf (nf u) ≡ nf u`.
 
 The order on terms is defined by encoding terms as trees
-(`encode : Term n → Tree`, injective since it has a left inverse) and
+(`encode : Tm s n → Tree`, injective since it has a left inverse) and
 comparing trees lexicographically, so the order laws (`LevelNormalForm/Order.agda`)
 are proven once for trees instead of for every pair of constructors.
 `merge` is commutative and idempotent on all lists; associativity holds on
 sorted lists and is proven through lookup: two sorted lists with the same
 lookup function are equal (`LevelNormalForm/Merge.agda`).
 
-`LevelEqualityProperties.agda` draws the consequences: `_~?_` decides `~`,
-and every constructor except `lsuc` and `⊔` is injective up to `~`
-(`~-∀-inj`, `~-Setn-inj`, …). Different such constructors are never
-`~`-equal: `complete` turns `∀[x⦂ A ] B ~ Setn l` into an equation between
-different constructors, which is absurd.
+`LevelEqualityDecision.agda` concludes that `_~?_` decides `~`.
 
-Alternatives considered: oriented reduction rules for `⊔` (simple but
-incomplete; idempotence as a rule is non-left-linear and breaks confluence
-with untyped β), a separate level syntax with semantic equality (as in
-Agda's `LevelUniv`; larger refactor), and meta-level `ℕ` indices (no
-universe polymorphism).
+Alternatives considered are described in `IDEAS.md`.
