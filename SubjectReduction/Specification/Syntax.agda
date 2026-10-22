@@ -4,10 +4,21 @@ open import Data.Nat using (ℕ; suc)
 
 open import univTypes.Util.Fin using (Fin)
 
+-- Terms come in two sorts: ordinary terms and level expressions. Level
+-- expressions have their own syntax (`lzero, `lsuc, _`⊔_), so that level
+-- equality (LevelEquality) can only rearrange levels and never changes the
+-- shape of a term. The two sorts meet in two coercions:
+--   `lvl   : Lvl n → Term n    a level expression used as a term of type `Level
+--   `latom : Term n → Lvl n    a term of type `Level used as a level
+-- with the reduction `latom (`lvl l) ↪ l.
+
+data Sort : Set where
+  term level : Sort
+
 -- Term operators, loosest to tightest. All bind tighter than the judgements
 -- (_↪_, _≈_, _~_, _⊢_⦂_ at 4) and the context extension _,_ (at 5);
--- constructors used as functions (`lsuc, `proj₁, `proj₂, `subst) bind like
--- application, i.e. tightest. _[_] (Substitution) is at 12.
+-- constructors used as functions (`lsuc, `lvl, `latom, `proj₁, `proj₂,
+-- `subst) bind like application, i.e. tightest. _[_] (Substitution) is at 12.
 infixr 6 `λ_ ∀[x⦂_]_ ∃[x⦂_]_   -- binders: the body extends to the right
 infixr 7 _`,_
 infix  8 _`≡_
@@ -16,19 +27,31 @@ infixl 10 _`⊔_
 infixl 11 _·_
 infix  13 `_
 
-data Term : ℕ → Set where
+data Tm : Sort → ℕ → Set
+
+Term : ℕ → Set
+Term = Tm term
+
+Lvl : ℕ → Set
+Lvl = Tm level
+
+data Tm where
   `_      : ∀ {n} → Fin n → Term n
   `λ_     : ∀ {n} → Term (suc n) → Term n
   _·_     : ∀ {n} → Term n → Term n → Term n
   ∀[x⦂_]_ : ∀ {n} → Term n → Term (suc n) → Term n
 
     -- My Extension
-  `Setω_  : ∀ {n} (l : Term n) → Term n
-  `Setn_  : ∀ {n} (l : Term n) → Term n
+  `Setω_  : ∀ {n} (l : Lvl n) → Term n
+  `Setn_  : ∀ {n} (l : Lvl n) → Term n
   `Level  : ∀ {n} → Term n
-  `lzero  : ∀ {n} → Term n
-  `lsuc   : ∀ {n} → Term n → Term n
-  _`⊔_    : ∀ {n} → Term n → Term n → Term n
+  `lvl    : ∀ {n} → Lvl n → Term n
+
+  -- Level expressions
+  `latom  : ∀ {n} → Term n → Lvl n
+  `lzero  : ∀ {n} → Lvl n
+  `lsuc   : ∀ {n} → Lvl n → Lvl n
+  _`⊔_    : ∀ {n} → Lvl n → Lvl n → Lvl n
 
   -- Extension
   ∃[x⦂_]_ : ∀ {n} → Term n → Term (suc n) → Term n
@@ -38,6 +61,9 @@ data Term : ℕ → Set where
   _`≡_    : ∀ {n} → Term n → Term n → Term n
   `refl   : ∀ {n} → Term n
   `subst  : ∀ {n} → Term (suc n) → Term n → Term n → Term n
+
+{-# DISPLAY Tm term n = Term n #-}
+{-# DISPLAY Tm level n = Lvl n #-}
 
 `Set : ∀ {n} → Term n
 `Set = `Setn (`lzero)

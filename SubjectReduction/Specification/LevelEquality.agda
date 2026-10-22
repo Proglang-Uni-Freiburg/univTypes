@@ -10,43 +10,47 @@ infix 4 _~_
 -- equations of a join-semilattice with least element `lzero and an
 -- inflationary endomorphism `lsuc that distributes over `⊔.
 --
+-- The equations only hold between level expressions (sort `level`). On terms,
+-- _~_ is a pure congruence, so ~-equal terms have the same shape; in
+-- particular a term is a redex iff every ~-equal term is one.
+--
 -- This is the specification; the level normaliser has to be proven sound
 -- and complete with respect to it.
 
-data _~_ : ∀ {n} → Term n → Term n → Set where
+data _~_ : ∀ {s n} → Tm s n → Tm s n → Set where
 
   -- Equivalence
 
-  ~-refl : ∀ {n} {e : Term n}
+  ~-refl : ∀ {s n} {e : Tm s n}
     → e ~ e
 
-  ~-sym : ∀ {n} {e₁ e₂ : Term n}
+  ~-sym : ∀ {s n} {e₁ e₂ : Tm s n}
     → e₁ ~ e₂
     → e₂ ~ e₁
 
-  ~-trans : ∀ {n} {e₁ e₂ e₃ : Term n}
+  ~-trans : ∀ {s n} {e₁ e₂ e₃ : Tm s n}
     → e₁ ~ e₂
     → e₂ ~ e₃
     → e₁ ~ e₃
 
   -- Level equations
 
-  ⊔-assoc : ∀ {n} {l₁ l₂ l₃ : Term n}
+  ⊔-assoc : ∀ {n} {l₁ l₂ l₃ : Lvl n}
     → (l₁ `⊔ l₂) `⊔ l₃ ~ l₁ `⊔ (l₂ `⊔ l₃)
 
-  ⊔-comm : ∀ {n} {l₁ l₂ : Term n}
+  ⊔-comm : ∀ {n} {l₁ l₂ : Lvl n}
     → l₁ `⊔ l₂ ~ l₂ `⊔ l₁
 
-  ⊔-idem : ∀ {n} {l : Term n}
+  ⊔-idem : ∀ {n} {l : Lvl n}
     → l `⊔ l ~ l
 
-  ⊔-lzero : ∀ {n} {l : Term n}
+  ⊔-lzero : ∀ {n} {l : Lvl n}
     → l `⊔ `lzero ~ l
 
-  lsuc-⊔ : ∀ {n} {l₁ l₂ : Term n}
+  lsuc-⊔ : ∀ {n} {l₁ l₂ : Lvl n}
     → `lsuc (l₁ `⊔ l₂) ~ `lsuc l₁ `⊔ `lsuc l₂
 
-  ⊔-lsuc : ∀ {n} {l : Term n}
+  ⊔-lsuc : ∀ {n} {l : Lvl n}
     → l `⊔ `lsuc l ~ `lsuc l
 
   -- Congruence (variables, `Level, `lzero and `refl are covered by ~-refl)
@@ -65,19 +69,27 @@ data _~_ : ∀ {n} → Term n → Term n → Set where
     → t₂ ~ t₂'
     → ∀[x⦂ t₁ ] t₂ ~ ∀[x⦂ t₁' ] t₂'
 
-  ~-Setω : ∀ {n} {l l' : Term n}
+  ~-Setω : ∀ {n} {l l' : Lvl n}
     → l ~ l'
     → `Setω l ~ `Setω l'
 
-  ~-Setn : ∀ {n} {l l' : Term n}
+  ~-Setn : ∀ {n} {l l' : Lvl n}
     → l ~ l'
     → `Setn l ~ `Setn l'
 
-  ~-lsuc : ∀ {n} {l l' : Term n}
+  ~-lvl : ∀ {n} {l l' : Lvl n}
+    → l ~ l'
+    → `lvl l ~ `lvl l'
+
+  ~-latom : ∀ {n} {e e' : Term n}
+    → e ~ e'
+    → `latom e ~ `latom e'
+
+  ~-lsuc : ∀ {n} {l l' : Lvl n}
     → l ~ l'
     → `lsuc l ~ `lsuc l'
 
-  ~-⊔ : ∀ {n} {l₁ l₁' l₂ l₂' : Term n}
+  ~-⊔ : ∀ {n} {l₁ l₁' l₂ l₂' : Lvl n}
     → l₁ ~ l₁'
     → l₂ ~ l₂'
     → l₁ `⊔ l₂ ~ l₁' `⊔ l₂'

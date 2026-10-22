@@ -8,7 +8,7 @@ open import univTypes.SubjectReduction.Specification.Substitution
 
 infix  4 _↪_ _↪*_
 
-data _↪_ : ∀ {n} → Term n → Term n → Set where
+data _↪_ : ∀ {s n} → Tm s n → Tm s n → Set where
   β-λ : ∀ {n} {e₁ : Term (suc n)} {e₂ : Term n}
     → (`λ e₁) · e₂ ↪ e₁ [ e₂ ]
 
@@ -95,39 +95,50 @@ data _↪_ : ∀ {n} → Term n → Term n → Set where
     → `subst t e₁ e₂ ↪ `subst t e₁ e₂'
 
 -- New
-  ξ-⊔₁ : ∀ {n} {t₁ t₁' : Term n} {t₂ : Term n}
+  β-latom : ∀ {n} {l : Lvl n}
+    → `latom (`lvl l) ↪ l
+
+  ξ-lvl : ∀ {n} {l l' : Lvl n}
+    → l ↪ l'
+    → `lvl l ↪ `lvl l'
+
+  ξ-latom : ∀ {n} {e e' : Term n}
+    → e ↪ e'
+    → `latom e ↪ `latom e'
+
+  ξ-⊔₁ : ∀ {n} {t₁ t₁' : Lvl n} {t₂ : Lvl n}
     → t₁ ↪ t₁'
     -------------------------------
     → (t₁ `⊔ t₂) ↪ (t₁' `⊔ t₂)
 
-  ξ-⊔₂ : ∀ {n} {t₁ : Term n} {t₂ t₂' : Term n}
+  ξ-⊔₂ : ∀ {n} {t₁ : Lvl n} {t₂ t₂' : Lvl n}
     → t₂ ↪ t₂'
     -------------------------------
     → (t₁ `⊔ t₂) ↪ (t₁ `⊔ t₂')
 
-  ξ-lsuc : ∀ {n} {l l' : Term n}
+  ξ-lsuc : ∀ {n} {l l' : Lvl n}
     → l ↪ l'
     → `lsuc l ↪ `lsuc l'
 
-  ξ-Setn : ∀ {n} {l l' : Term n}
+  ξ-Setn : ∀ {n} {l l' : Lvl n}
     → l ↪ l'
     → `Setn l ↪ `Setn l'
 
-  ξ-Setω : ∀ {n} {l l' : Term n}
+  ξ-Setω : ∀ {n} {l l' : Lvl n}
     → l ↪ l'
     → `Setω l ↪ `Setω l'
 
 -- Reflexive, Transitive Closure of Reduction
 
-data _↪*_ : ∀ {n} → Term n → Term n → Set where
-  ↪*-refl : ∀ {n} {e : Term n}
+data _↪*_ : ∀ {s n} → Tm s n → Tm s n → Set where
+  ↪*-refl : ∀ {s n} {e : Tm s n}
     → e ↪* e
-  ↪*-step : ∀ {n} {e₁ e₂ e₃ : Term n}
+  ↪*-step : ∀ {s n} {e₁ e₂ e₃ : Tm s n}
     → e₁ ↪  e₂
     → e₂ ↪* e₃
     → e₁ ↪* e₃
 
-↪*-trans : ∀ {n} {e₁ e₂ e₃ : Term n}
+↪*-trans : ∀ {s n} {e₁ e₂ e₃ : Tm s n}
   → e₁ ↪* e₂
   → e₂ ↪* e₃
   → e₁ ↪* e₃
@@ -139,20 +150,20 @@ module ↪*-Reasoning where
   infixr 2 _↪⟨_⟩_ _↪*⟨_⟩_ _≡⟨_⟩_ _≡⟨⟩_
   infix 3 _∎
 
-  begin_ : ∀ {n} {e₁ e₂ : Term n} → e₁ ↪* e₂ → e₁ ↪* e₂
+  begin_ : ∀ {s n} {e₁ e₂ : Tm s n} → e₁ ↪* e₂ → e₁ ↪* e₂
   begin p = p
 
-  _↪⟨_⟩_ : ∀ {n} (e₁ {e₂} {e₃} : Term n) → e₁ ↪ e₂ → e₂ ↪* e₃ → e₁ ↪* e₃
+  _↪⟨_⟩_ : ∀ {s n} (e₁ {e₂} {e₃} : Tm s n) → e₁ ↪ e₂ → e₂ ↪* e₃ → e₁ ↪* e₃
   _ ↪⟨ p ⟩ q = ↪*-step p q
 
-  _↪*⟨_⟩_ : ∀ {n} (e₁ {e₂} {e₃} : Term n) → e₁ ↪* e₂ → e₂ ↪* e₃ → e₁ ↪* e₃
+  _↪*⟨_⟩_ : ∀ {s n} (e₁ {e₂} {e₃} : Tm s n) → e₁ ↪* e₂ → e₂ ↪* e₃ → e₁ ↪* e₃
   _ ↪*⟨ p ⟩ q = ↪*-trans p q
 
-  _≡⟨_⟩_ : ∀ {n} (e₁ {e₂} {e₃} : Term n) → e₁ ≡ e₂ → e₂ ↪* e₃ → e₁ ↪* e₃
+  _≡⟨_⟩_ : ∀ {s n} (e₁ {e₂} {e₃} : Tm s n) → e₁ ≡ e₂ → e₂ ↪* e₃ → e₁ ↪* e₃
   _ ≡⟨ refl ⟩ q = q
 
-  _≡⟨⟩_ : ∀ {n} (e₁ {e₂} {e₃} : Term n) → e₁ ↪* e₂ → e₁ ↪* e₂
+  _≡⟨⟩_ : ∀ {s n} (e₁ {e₂} {e₃} : Tm s n) → e₁ ↪* e₂ → e₁ ↪* e₂
   _ ≡⟨⟩ q = q
 
-  _∎ : ∀ {n} (e : Term n) → e ↪* e
+  _∎ : ∀ {s n} (e : Tm s n) → e ↪* e
   _ ∎ = ↪*-refl

@@ -11,8 +11,8 @@ open import univTypes.SubjectReduction.Specification
 ⊢Set = ⊢-Setn ⊢-lzero
 
 -- ∀ (l : Level) → Set l  :  Setω lzero
-level-poly : ∅ ⊢ ∀[x⦂ `Level ] `Setn (` zero) ⦂ `Setω `lzero
-level-poly = ⊢-∀-dep (⊢-Set≤Setω ⊢-Level) (⊢-Setn (⊢-` zero refl))
+level-poly : ∅ ⊢ ∀[x⦂ `Level ] `Setn (`latom (` zero)) ⦂ `Setω `lzero
+level-poly = ⊢-∀-dep (⊢-Set≤Setω ⊢-Level) (⊢-Setn (⊢-latom (⊢-` zero refl)))
 
 -- ∀ (A : Set) → A  :  Set (lsuc lzero ⊔ lzero)
 poly-type : ∅ ⊢ ∀[x⦂ `Set ] (` zero) ⦂ `Setn (`lsuc `lzero `⊔ `lzero)
@@ -32,12 +32,16 @@ poly-id = ⊢-λ (⊢-Set≤Setω ⊢Set)
             (⊢-λ (⊢-Set≤Setω {l = `lzero} (⊢-` zero refl)) (⊢-` zero refl))
 
 -- Σ (l : Level) (Set l)  :  Setω lzero     (level-dependent ∃)
-level-sigma : ∅ ⊢ ∃[x⦂ `Level ] `Setn (` zero) ⦂ `Setω `lzero
-level-sigma = ⊢-∃-dep (⊢-Set≤Setω ⊢-Level) (⊢-Setn (⊢-` zero refl))
+level-sigma : ∅ ⊢ ∃[x⦂ `Level ] `Setn (`latom (` zero)) ⦂ `Setω `lzero
+level-sigma = ⊢-∃-dep (⊢-Set≤Setω ⊢-Level) (⊢-Setn (⊢-latom (⊢-` zero refl)))
 
 -- lzero ≡ lzero  :  Set     (Level : Set lzero)
-level-eq : ∅ ⊢ `lzero `≡ `lzero ⦂ `Set
-level-eq = ⊢-≡ ⊢-Level ⊢-lzero ⊢-lzero
+level-eq : ∅ ⊢ `lvl `lzero `≡ `lvl `lzero ⦂ `Set
+level-eq = ⊢-≡ ⊢-Level (⊢-lvl ⊢-lzero) (⊢-lvl ⊢-lzero)
+
+-- λ l. Set (lsuc l)  :  ∀ (l : Level) → Set (lsuc (lsuc l))
+lift : ∅ ⊢ `λ `Setn (`lsuc (`latom (` zero))) ⦂ ∀[x⦂ `Level ] `Setn (`lsuc (`lsuc (`latom (` zero))))
+lift = ⊢-λ (⊢-Set≤Setω ⊢-Level) (⊢-Setn (⊢-lsuc (⊢-latom (⊢-` zero refl))))
 
 -- Values
 ⊔-value : Value {n = 0} (`lzero `⊔ `lsuc `lzero)
@@ -45,3 +49,6 @@ level-eq = ⊢-≡ ⊢-Level ⊢-lzero ⊢-lzero
 
 setω-value : Value {n = 0} (`Setω (`lzero `⊔ `lzero))
 setω-value = val-Setω (val-⊔ val-lzero val-lzero)
+
+atom-value : Value {n = 1} (`latom (` zero) `⊔ `lzero)
+atom-value = val-⊔ (val-latom neu-`) val-lzero

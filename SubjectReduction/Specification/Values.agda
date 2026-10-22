@@ -6,7 +6,7 @@ open import univTypes.Util.Fin using (Fin)
 open import univTypes.SubjectReduction.Specification.Syntax
 
 mutual
-  data Value : ∀ {n} → Term n → Set where
+  data Value : ∀ {s n} → Tm s n → Set where
     val-λ : ∀ {n} {e : Term (suc n)}
       → Value e
         ------------
@@ -26,6 +26,15 @@ mutual
     val-Level : ∀ {n}
       → Value {n = n} `Level
 
+    val-lvl : ∀ {n} {l : Lvl n}
+      → Value l
+      → Value (`lvl l)
+
+    -- `latom e is a value if e is stuck; `latom (`lvl l) reduces to l.
+    val-latom : ∀ {n} {e : Term n}
+      → Neutral e
+      → Value (`latom e)
+
     val-lzero : ∀ {n}
       → Value {n = n} (`lzero)
 
@@ -34,7 +43,7 @@ mutual
       → Value {n = n} (`lsuc l)
 
     -- _⊔_ does not reduce; level equality is handled by conversion.
-    val-⊔ : ∀ {n} {l₁ l₂ : Term n}
+    val-⊔ : ∀ {n} {l₁ l₂ : Lvl n}
       → Value l₁
       → Value l₂
         -----------------

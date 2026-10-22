@@ -8,7 +8,7 @@ open import univTypes.SubjectReduction.Specification.Syntax
 open import univTypes.SubjectReduction.Specification.Substitution
 open import univTypes.SubjectReduction.Specification.Conversion
 
-infix  4 _⊢_⦂_
+infix  4 _⊢_⦂_ _⊢ₗ_
 infixl 5 _,_
 
 data Context : ℕ → Set where
@@ -19,7 +19,12 @@ lookup : ∀ {n} → Context n → Fin n → Term n
 lookup (Γ , e) zero    = ren wk e
 lookup (Γ , e) (suc x) = ren wk (lookup Γ x)
 
-data _⊢_⦂_ : ∀ {n} → Context n → Term n → Term n → Set where
+-- Typing of terms, and well-formedness of level expressions (_⊢ₗ_).
+
+data _⊢_⦂_ : ∀ {n} → Context n → Term n → Term n → Set
+data _⊢ₗ_ : ∀ {n} → Context n → Lvl n → Set
+
+data _⊢_⦂_ where
 
   ⊢-` : ∀ {n t} {Γ : Context n} (x : Fin n)
     → lookup Γ x ≡ t
@@ -27,7 +32,7 @@ data _⊢_⦂_ : ∀ {n} → Context n → Term n → Term n → Set where
     → Γ ⊢ ` x ⦂ t
 
   -- Every type is in some Setω l (small types via ⊢-Set≤Setω).
-  ⊢-λ : ∀ {n} {Γ : Context n} {e : Term (suc n)} {t₁ l : Term n} {t₂ : Term (suc n)}
+  ⊢-λ : ∀ {n} {Γ : Context n} {e : Term (suc n)} {t₁ : Term n} {l : Lvl n} {t₂ : Term (suc n)}
     → Γ ⊢ t₁ ⦂ `Setω l
     → Γ , t₁ ⊢ e ⦂ t₂
       -----------------------
@@ -40,13 +45,13 @@ data _⊢_⦂_ : ∀ {n} → Context n → Term n → Term n → Set where
     → Γ ⊢ e₁ · e₂ ⦂ t₂ [ e₂ ]
 
   -- The codomain level is a weakened outer level, so it cannot mention x.
-  ⊢-∀ : ∀ {n} {Γ : Context n} {t₁ l₁ l₂ : Term n} {t₂ : Term (suc n)}
+  ⊢-∀ : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ l₂ : Lvl n} {t₂ : Term (suc n)}
     → Γ ⊢ t₁ ⦂ `Setn l₁
     → Γ , t₁ ⊢ t₂ ⦂ `Setn (ren wk l₂)
       ------------------------------------
     → Γ ⊢ ∀[x⦂ t₁ ] t₂ ⦂ `Setn (l₁ `⊔ l₂)
 
-  ⊢-∀ω : ∀ {n} {Γ : Context n} {t₁ l₁ l₂ : Term n} {t₂ : Term (suc n)}
+  ⊢-∀ω : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ l₂ : Lvl n} {t₂ : Term (suc n)}
     → Γ ⊢ t₁ ⦂ `Setω l₁
     → Γ , t₁ ⊢ t₂ ⦂ `Setω (ren wk l₂)
       ------------------------------------
@@ -54,7 +59,7 @@ data _⊢_⦂_ : ∀ {n} → Context n → Term n → Term n → Set where
 
   -- The codomain level may mention x (e.g. ∀ l → Set l). Overlaps with
   -- ⊢-∀ when it does not, which is harmless because of ⊢-Set≤Setω.
-  ⊢-∀-dep : ∀ {n} {Γ : Context n} {t₁ l₁ : Term n} {t₂ l₂ : Term (suc n)}
+  ⊢-∀-dep : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ : Lvl n} {t₂ : Term (suc n)} {l₂ : Lvl (suc n)}
     → Γ ⊢ t₁ ⦂ `Setω l₁
     → Γ , t₁ ⊢ t₂ ⦂ `Setn l₂
       ------------------------------
@@ -67,19 +72,19 @@ data _⊢_⦂_ : ∀ {n} → Context n → Term n → Term n → Set where
     → Γ ⊢ e ⦂ t'
 
   -- ∃ mirrors ∀: ⊢-∃, ⊢-∃ω and ⊢-∃-dep.
-  ⊢-∃ : ∀ {n} {Γ : Context n} {t₁ l₁ l₂ : Term n} {t₂ : Term (suc n)}
+  ⊢-∃ : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ l₂ : Lvl n} {t₂ : Term (suc n)}
     → Γ ⊢ t₁ ⦂ `Setn l₁
     → Γ , t₁ ⊢ t₂ ⦂ `Setn (ren wk l₂)
       ------------------------------------
     → Γ ⊢ ∃[x⦂ t₁ ] t₂ ⦂ `Setn (l₁ `⊔ l₂)
 
-  ⊢-∃ω : ∀ {n} {Γ : Context n} {t₁ l₁ l₂ : Term n} {t₂ : Term (suc n)}
+  ⊢-∃ω : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ l₂ : Lvl n} {t₂ : Term (suc n)}
     → Γ ⊢ t₁ ⦂ `Setω l₁
     → Γ , t₁ ⊢ t₂ ⦂ `Setω (ren wk l₂)
       ------------------------------------
     → Γ ⊢ ∃[x⦂ t₁ ] t₂ ⦂ `Setω (l₁ `⊔ l₂)
 
-  ⊢-∃-dep : ∀ {n} {Γ : Context n} {t₁ l₁ : Term n} {t₂ l₂ : Term (suc n)}
+  ⊢-∃-dep : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ : Lvl n} {t₂ : Term (suc n)} {l₂ : Lvl (suc n)}
     → Γ ⊢ t₁ ⦂ `Setω l₁
     → Γ , t₁ ⊢ t₂ ⦂ `Setn l₂
       ------------------------------
@@ -99,7 +104,7 @@ data _⊢_⦂_ : ∀ {n} → Context n → Term n → Term n → Set where
     → Γ ⊢ e ⦂ ∃[x⦂ t₁ ] t₂
     → Γ ⊢ `proj₂ e ⦂ t₂ [ `proj₁ e ]
 
-  ⊢-≡ : ∀ {n} {Γ : Context n} {e₁ e₂ t l : Term n}
+  ⊢-≡ : ∀ {n} {Γ : Context n} {e₁ e₂ t : Term n} {l : Lvl n}
     → Γ ⊢ t ⦂ `Setn l
     → Γ ⊢ e₁ ⦂ t
     → Γ ⊢ e₂ ⦂ t
@@ -111,7 +116,7 @@ data _⊢_⦂_ : ∀ {n} → Context n → Term n → Term n → Set where
       ------------------
     → Γ ⊢ `refl ⦂ e `≡ e
 
-  ⊢-subst : ∀ {n} {Γ : Context n} {e₁ e₂ u₁ u₂ l : Term n} {t' : Term n} {t : Term (suc n)}
+  ⊢-subst : ∀ {n} {Γ : Context n} {e₁ e₂ u₁ u₂ : Term n} {l : Lvl n} {t' : Term n} {t : Term (suc n)}
     → Γ , t' ⊢ t ⦂ `Setn (ren wk l)
     → Γ ⊢ u₁ ⦂ t'
     → Γ ⊢ u₂ ⦂ t'
@@ -123,35 +128,44 @@ data _⊢_⦂_ : ∀ {n} → Context n → Term n → Term n → Set where
 
 -- Extension
   ⊢-Setn : ∀ {n} {Γ : Context n} {l}
-    → Γ ⊢ l ⦂ `Level
+    → Γ ⊢ₗ l
     → Γ ⊢ `Setn l ⦂ (`Setn (`lsuc l))
 
   ⊢-Setω : ∀ {n} {Γ : Context n} {l}
-    → Γ ⊢ l ⦂ `Level
+    → Γ ⊢ₗ l
     → Γ ⊢ `Setω l ⦂ (`Setω (`lsuc l))
 
-  ⊢-lzero : ∀ {n} {Γ : Context n}
-    → Γ ⊢ `lzero  ⦂ `Level
-
-  ⊢-lsuc : ∀ {n} {Γ : Context n} {l}
-    → Γ ⊢ l  ⦂ `Level
-    → Γ ⊢ `lsuc l  ⦂ `Level
-
-  ⊢-⊔ : ∀ {n} {Γ : Context n} {l₁ l₂}
-    → Γ ⊢ l₁  ⦂ `Level
-    → Γ ⊢ l₂  ⦂ `Level
-    → Γ ⊢ (l₁ `⊔ l₂)  ⦂ `Level
+  ⊢-lvl : ∀ {n} {Γ : Context n} {l}
+    → Γ ⊢ₗ l
+    → Γ ⊢ `lvl l ⦂ `Level
 
   ⊢-Level : ∀ {n} {Γ : Context n}
     → Γ ⊢ `Level ⦂ `Set
 
 -- Cumulativity
-  ⊢-Set≤Setω : ∀ {n} {Γ : Context n} {A l : Term n}
+  ⊢-Set≤Setω : ∀ {n} {Γ : Context n} {A : Term n} {l : Lvl n}
     → Γ ⊢ A ⦂ `Setn l
       -------------------
     → Γ ⊢ A ⦂ `Setω `lzero
 
-  ⊢-Setω≤ : ∀ {n} {Γ : Context n} {A l : Term n}
+  ⊢-Setω≤ : ∀ {n} {Γ : Context n} {A : Term n} {l : Lvl n}
     → Γ ⊢ A ⦂ `Setω l
       ----------------------
     → Γ ⊢ A ⦂ `Setω (`lsuc l)
+
+data _⊢ₗ_ where
+  ⊢-latom : ∀ {n} {Γ : Context n} {e}
+    → Γ ⊢ e ⦂ `Level
+    → Γ ⊢ₗ `latom e
+
+  ⊢-lzero : ∀ {n} {Γ : Context n}
+    → Γ ⊢ₗ `lzero
+
+  ⊢-lsuc : ∀ {n} {Γ : Context n} {l}
+    → Γ ⊢ₗ l
+    → Γ ⊢ₗ `lsuc l
+
+  ⊢-⊔ : ∀ {n} {Γ : Context n} {l₁ l₂}
+    → Γ ⊢ₗ l₁
+    → Γ ⊢ₗ l₂
+    → Γ ⊢ₗ (l₁ `⊔ l₂)
