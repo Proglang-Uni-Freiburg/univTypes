@@ -2,7 +2,7 @@ module univTypes.SubjectReduction.Specification.Syntax where
 
 open import Data.Nat using (ℕ; suc)
 
-open import univTypes.Util.Fin using (Fin)
+open import Data.Fin using (Fin)
 
 -- Terms come in two sorts: ordinary terms and level expressions. Level
 -- expressions have their own syntax (`lzero, `lsuc, _`⊔_), so that level

@@ -3,7 +3,7 @@ module univTypes.SubjectReduction.Specification.Typing where
 open import Data.Nat using (ℕ; zero; suc)
 open import Relation.Binary.PropositionalEquality using (_≡_)
 
-open import univTypes.Util.Fin using (Fin; zero; suc)
+open import Data.Fin using (Fin; zero; suc)
 open import univTypes.SubjectReduction.Specification.Syntax
 open import univTypes.SubjectReduction.Specification.Substitution
 open import univTypes.SubjectReduction.Specification.Conversion

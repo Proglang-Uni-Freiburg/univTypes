@@ -8,7 +8,7 @@ open import univTypes.SubjectReduction.Specification
 open import univTypes.SubjectReduction.ConfluenceModulo using (confluence-modulo; ↪*→↪~*; ~→↪~*)
 open import univTypes.SubjectReduction.LevelEqualityProperties using (~-ren; ~-sub)
 open import univTypes.SubjectReduction.Composition using (swap-0↦-extᵣ-fusion; swap-0↦-extₛ-fusion)
-open import univTypes.Util.Fin
+open import Data.Fin using (Fin; zero; suc)
 
 --------------------------------------------------------------------------------
 

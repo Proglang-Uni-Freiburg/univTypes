@@ -3,7 +3,7 @@ module univTypes.Tests.LevelEquality where
 -- Examples for level equality _~_ and conversion _≈_ modulo level equality.
 
 open import Relation.Binary.PropositionalEquality using (refl)
-open import univTypes.Util.Fin using (zero)
+open import Data.Fin using (zero)
 open import univTypes.SubjectReduction.Specification
 
 ~→≈ : ∀ {s n} {e e' : Tm s n} → e ~ e' → e ≈ e'

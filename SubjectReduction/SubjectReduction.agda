@@ -5,11 +5,10 @@ open import Data.Sum
 open import Data.Nat using (ℕ; zero; suc; _+_)
 open import Function using (_∘_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; subst; cong; cong₂; module ≡-Reasoning)
-open import Data.Fin using (zero; suc) renaming (Fin to 𝔽)
 open import Relation.Nullary using (¬_)
 open import Data.Empty using (⊥; ⊥-elim)
 
-open import univTypes.Util.Fin using (zero; suc)
+open import Data.Fin using (zero; suc)
 open import univTypes.SubjectReduction.Specification
 open import univTypes.SubjectReduction.Inversion using (invert-⊢λ; invert-⊢,; invert-⊢refl; invert-⊢lvl)
 open import univTypes.SubjectReduction.SubstitutionPreservesTyping using (⊢sub; ⊢sub₁)

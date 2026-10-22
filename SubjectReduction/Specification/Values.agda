@@ -2,7 +2,7 @@ module univTypes.SubjectReduction.Specification.Values where
 
 open import Data.Nat using (suc)
 
-open import univTypes.Util.Fin using (Fin)
+open import Data.Fin using (Fin)
 open import univTypes.SubjectReduction.Specification.Syntax
 
 mutual

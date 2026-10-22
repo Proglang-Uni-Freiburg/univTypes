@@ -4,7 +4,7 @@ module univTypes.Tests.LevelNormalForm where
 -- equation get the same normal form, and normal forms have the canonical shape.
 
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-open import univTypes.Util.Fin using (zero; suc)
+open import Data.Fin using (zero; suc)
 open import univTypes.SubjectReduction.Specification hiding (_,_)
 open import univTypes.SubjectReduction.LevelNormalForm
 

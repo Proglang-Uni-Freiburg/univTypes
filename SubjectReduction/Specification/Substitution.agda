@@ -2,7 +2,7 @@ module univTypes.SubjectReduction.Specification.Substitution where
 
 open import Data.Nat using (ℕ; suc)
 
-open import univTypes.Util.Fin using (Fin; zero; suc)
+open import Data.Fin using (Fin; zero; suc)
 open import univTypes.SubjectReduction.Specification.Syntax
 
 infixl 12 _[_]

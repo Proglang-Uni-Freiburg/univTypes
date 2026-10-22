@@ -4,7 +4,7 @@ module univTypes.Tests.Typing where
 -- level-dependent ∀/∃, ≡) and for Value. Checked by typechecking this file.
 
 open import Relation.Binary.PropositionalEquality using (refl)
-open import univTypes.Util.Fin using (zero; suc)
+open import Data.Fin using (zero; suc)
 open import univTypes.SubjectReduction.Specification
 
 ⊢Set : ∀ {n} {Γ : Context n} → Γ ⊢ `Set ⦂ `Setn (`lsuc `lzero)

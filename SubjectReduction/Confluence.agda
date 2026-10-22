@@ -10,7 +10,7 @@ open import Data.Empty using (⊥; ⊥-elim)
 
 open import univTypes.SubjectReduction.Specification
 open import univTypes.SubjectReduction.Composition using (swap-0↦-extᵣ-fusion; swap-0↦-extₛ-fusion)
-open import univTypes.Util.Fin using (Fin; zero; suc)
+open import Data.Fin using (Fin; zero; suc)
 
 --------------------------------------------------------------------------------
 

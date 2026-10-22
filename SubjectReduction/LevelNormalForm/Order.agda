@@ -7,7 +7,7 @@ open import Data.Nat using (ℕ; zero; suc)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong; cong₂)
 open import Relation.Nullary using (Dec; yes; no)
 
-open import univTypes.Util.Fin using (Fin; zero; suc)
+open import Data.Fin using (Fin; zero; suc)
 open import univTypes.SubjectReduction.Specification hiding (_,_)
 open import univTypes.SubjectReduction.LevelNormalForm
 

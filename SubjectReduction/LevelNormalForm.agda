@@ -5,7 +5,7 @@ open import Data.List using (List; []; _∷_; [_]; _++_; map)
 open import Data.Nat using (ℕ; zero; suc; _⊔_; _≤ᵇ_)
 open import Data.Product using (_×_; _,_; proj₁; proj₂; map₂)
 
-open import univTypes.Util.Fin using (Fin; zero; suc)
+open import Data.Fin using (Fin; zero; suc)
 open import univTypes.SubjectReduction.Specification hiding (_,_)
 
 -- A normal form for level equality _~_: `nf` normalises every level

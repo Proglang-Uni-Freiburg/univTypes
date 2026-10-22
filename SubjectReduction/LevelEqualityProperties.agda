@@ -3,7 +3,7 @@ module univTypes.SubjectReduction.LevelEqualityProperties where
 open import Data.Nat using (suc)
 open import Data.Product using (_×_) renaming (_,_ to ⟨_,_⟩)
 
-open import univTypes.Util.Fin using (Fin; zero; suc)
+open import Data.Fin using (Fin; zero; suc)
 open import univTypes.SubjectReduction.Specification
 
 -- On terms, level equality is a pure congruence: the level equations only
