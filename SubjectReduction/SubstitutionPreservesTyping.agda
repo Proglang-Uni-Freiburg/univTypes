@@ -10,7 +10,7 @@ open import Relation.Nullary using (¬_)
 open import Data.Empty using (⊥; ⊥-elim)
 
 open import univTypes.SubjectReduction.Specification
-open import univTypes.SubjectReduction.ConversionProperties using (≈-ren; ≈-sub)
+open import univTypes.SubjectReduction.ConversionProperties using (≈-ren; ≈-sub; ≡→≈)
 open import univTypes.SubjectReduction.Composition using (wk-extᵣ-fusion; swap-0↦-extᵣ-fusion; wk-extₛ-fusion; swap-0↦-extₛ-fusion; wk-0↦-fusion)
 
 open import univTypes.Util.Fin
@@ -48,42 +48,62 @@ sub-type : ∀ {n} {Γ : Context n} {e : Term n}  {a b}
   → Term _
 sub-type {a = a} _ = a
 
-≡→≈ : ∀ {n} {a b : Term n} → a ≡ b → a ≈ b
-≡→≈ refl = mk-≈ _ ↪*-refl ↪*-refl
-
 
 
 ⊢ren : ∀ {m n} {Γ₁ : Context m} {Γ₂ : Context n} {e t ρ}
-  → ρ ⦂ Γ₁ ⇒ᵣ Γ₂ 
+  → ρ ⦂ Γ₁ ⇒ᵣ Γ₂
   → Γ₁ ⊢ e ⦂ t
   ------------------------
   → Γ₂ ⊢ ren ρ e ⦂ ren ρ t
+
+⊢renₗ : ∀ {m n} {Γ₁ : Context m} {Γ₂ : Context n} {l ρ}
+  → ρ ⦂ Γ₁ ⇒ᵣ Γ₂
+  → Γ₁ ⊢ₗ l
+  → Γ₂ ⊢ₗ ren ρ l
+
+-- A codomain level weakened under a binder, renamed under the binder.
+wk-Setn-ren : ∀ {m n} (ρ : Ren m n) (l : Lvl m)
+  → `Setn ren (extᵣ ρ) (ren wk l) ≈ `Setn ren wk (ren ρ l)
+wk-Setn-ren ρ l = ≡→≈ (cong `Setn_ (sym (wk-extᵣ-fusion ρ l)))
+
+wk-Setω-ren : ∀ {m n} (ρ : Ren m n) (l : Lvl m)
+  → `Setω ren (extᵣ ρ) (ren wk l) ≈ `Setω ren wk (ren ρ l)
+wk-Setω-ren ρ l = ≡→≈ (cong `Setω_ (sym (wk-extᵣ-fusion ρ l)))
+
 ⊢ren ⊢ρ (⊢-refl ⊢-e) = ⊢-refl (⊢ren ⊢ρ ⊢-e)
 ⊢ren ⊢ρ (⊢-` x refl) = ⊢-` _ (⊢ρ x)
-⊢ren ⊢ρ (⊢-≡ ⊢l ⊢r) = ⊢-≡ (⊢ren ⊢ρ ⊢l) (⊢ren ⊢ρ ⊢r)
-⊢ren {m} {n} {Γ₁} {Γ₂} {e} { ∃[x⦂ _ ] a } {ρ} ⊢ρ (⊢-, ⊢l ⊢r) 
+⊢ren ⊢ρ (⊢-≡ ⊢t ⊢l ⊢r) = ⊢-≡ (⊢ren ⊢ρ ⊢t) (⊢ren ⊢ρ ⊢l) (⊢ren ⊢ρ ⊢r)
+⊢ren {m} {n} {Γ₁} {Γ₂} {e} { ∃[x⦂ _ ] a } {ρ} ⊢ρ (⊢-, ⊢l ⊢r)
   = ⊢-, (⊢ren ⊢ρ ⊢l) (⊢-≈ (≡→≈ (sym (swap-0↦-extᵣ-fusion ρ (term ⊢l) a) )) (⊢ren {Γ₂ = Γ₂} ⊢ρ ⊢r))
 ⊢ren ⊢ρ (⊢-≈ t₁≈t ⊢e) = ⊢-≈ (≈-ren _ t₁≈t) (⊢ren ⊢ρ ⊢e)
-⊢ren ⊢ρ (⊢-∀ ⊢e₁ ⊢e₂) = ⊢-∀ (⊢ren ⊢ρ ⊢e₁) (⊢ren (⊢extᵣ ⊢ρ) ⊢e₂)
-⊢ren ⊢ρ (⊢-∃ ⊢e₁ ⊢e₂) = ⊢-∃ (⊢ren ⊢ρ ⊢e₁) (⊢ren (⊢extᵣ ⊢ρ) ⊢e₂)
+⊢ren {ρ = ρ} ⊢ρ (⊢-∀ {l₂ = l₂} ⊢e₁ ⊢e₂) = ⊢-∀ (⊢ren ⊢ρ ⊢e₁) (⊢-≈ (wk-Setn-ren ρ l₂) (⊢ren (⊢extᵣ ⊢ρ) ⊢e₂))
+⊢ren {ρ = ρ} ⊢ρ (⊢-∀ω {l₂ = l₂} ⊢e₁ ⊢e₂) = ⊢-∀ω (⊢ren ⊢ρ ⊢e₁) (⊢-≈ (wk-Setω-ren ρ l₂) (⊢ren (⊢extᵣ ⊢ρ) ⊢e₂))
+⊢ren ⊢ρ (⊢-∀-dep ⊢e₁ ⊢e₂) = ⊢-∀-dep (⊢ren ⊢ρ ⊢e₁) (⊢ren (⊢extᵣ ⊢ρ) ⊢e₂)
+⊢ren {ρ = ρ} ⊢ρ (⊢-∃ {l₂ = l₂} ⊢e₁ ⊢e₂) = ⊢-∃ (⊢ren ⊢ρ ⊢e₁) (⊢-≈ (wk-Setn-ren ρ l₂) (⊢ren (⊢extᵣ ⊢ρ) ⊢e₂))
+⊢ren {ρ = ρ} ⊢ρ (⊢-∃ω {l₂ = l₂} ⊢e₁ ⊢e₂) = ⊢-∃ω (⊢ren ⊢ρ ⊢e₁) (⊢-≈ (wk-Setω-ren ρ l₂) (⊢ren (⊢extᵣ ⊢ρ) ⊢e₂))
+⊢ren ⊢ρ (⊢-∃-dep ⊢e₁ ⊢e₂) = ⊢-∃-dep (⊢ren ⊢ρ ⊢e₁) (⊢ren (⊢extᵣ ⊢ρ) ⊢e₂)
 ⊢ren ⊢ρ (⊢-λ ⊢t t⊢e) = ⊢-λ (⊢ren ⊢ρ ⊢t) (⊢ren (⊢extᵣ ⊢ρ) t⊢e)
 ⊢ren {ρ = ρ} ⊢ρ (⊢-· ⊢l ⊢r) = ⊢-≈ (≡→≈ ((swap-0↦-extᵣ-fusion ρ (term ⊢r) (∀-type ⊢l)))) (⊢-· (⊢ren ⊢ρ ⊢l)  (⊢ren ⊢ρ ⊢r))
 ⊢ren ⊢ρ (⊢-proj₁ ⊢e) = ⊢-proj₁ (⊢ren ⊢ρ ⊢e)
-⊢ren {m} {n} {Γ₁} {Γ₂} {e} {t} {ρ} ⊢ρ (⊢-proj₂ ⊢e) 
+⊢ren {m} {n} {Γ₁} {Γ₂} {e} {t} {ρ} ⊢ρ (⊢-proj₂ ⊢e)
   = ⊢-≈ (≡→≈ (swap-0↦-extᵣ-fusion ρ (`proj₁ (term ⊢e)) (∃-type ⊢e))) (⊢-proj₂ (⊢ren ⊢ρ ⊢e))
-⊢ren {m} {n} {Γ₁} {Γ₂} {e} {t} {ρ} ⊢ρ x@(⊢-subst {t = t*} t'⊢t ⊢u₁ ⊢u₂ ⊢≡ ⊢t[u₁])
+⊢ren {m} {n} {Γ₁} {Γ₂} {e} {t} {ρ} ⊢ρ x@(⊢-subst {l = l} {t = t*} t'⊢t ⊢u₁ ⊢u₂ ⊢≡ ⊢t[u₁])
   = ⊢-≈ (≡→≈ (swap-0↦-extᵣ-fusion ρ (term ⊢u₂) t* ))
-        (⊢-subst (⊢ren (⊢extᵣ ⊢ρ) t'⊢t) (⊢ren ⊢ρ ⊢u₁) (⊢ren ⊢ρ ⊢u₂) (⊢ren ⊢ρ ⊢≡) 
+        (⊢-subst (⊢-≈ (wk-Setn-ren ρ l) (⊢ren (⊢extᵣ ⊢ρ) t'⊢t)) (⊢ren ⊢ρ ⊢u₁) (⊢ren ⊢ρ ⊢u₂) (⊢ren ⊢ρ ⊢≡)
           (⊢-≈ (≡→≈ (sym (swap-0↦-extᵣ-fusion ρ (term ⊢u₁) (t*)))) (⊢ren ⊢ρ ⊢t[u₁])))
 -- New
-⊢ren ⊢ρ ⊢-Setn = ⊢-Setn
-⊢ren ⊢ρ ⊢-Setω = ⊢-Setω
-⊢ren ⊢ρ ⊢-lzero = ⊢-lzero
-⊢ren ⊢ρ (⊢-lsuc ⊢e) = ⊢-lsuc (⊢ren ⊢ρ  ⊢e)
-⊢ren ⊢ρ (⊢-⊔ ⊢l ⊢r) = ⊢-⊔ (⊢ren ⊢ρ ⊢l) (⊢ren ⊢ρ ⊢r)
+⊢ren ⊢ρ (⊢-Setn ⊢l) = ⊢-Setn (⊢renₗ ⊢ρ ⊢l)
+⊢ren ⊢ρ (⊢-Setω ⊢l) = ⊢-Setω (⊢renₗ ⊢ρ ⊢l)
+⊢ren ⊢ρ (⊢-lvl ⊢l) = ⊢-lvl (⊢renₗ ⊢ρ ⊢l)
 ⊢ren ⊢ρ ⊢-Level = ⊢-Level
+⊢ren ⊢ρ (⊢-Set≤Setω ⊢A) = ⊢-Set≤Setω (⊢ren ⊢ρ ⊢A)
+⊢ren ⊢ρ (⊢-Setω≤ ⊢A) = ⊢-Setω≤ (⊢ren ⊢ρ ⊢A)
 
- 
+⊢renₗ ⊢ρ (⊢-latom ⊢e) = ⊢-latom (⊢ren ⊢ρ ⊢e)
+⊢renₗ ⊢ρ ⊢-lzero = ⊢-lzero
+⊢renₗ ⊢ρ (⊢-lsuc ⊢l) = ⊢-lsuc (⊢renₗ ⊢ρ ⊢l)
+⊢renₗ ⊢ρ (⊢-⊔ ⊢l ⊢r) = ⊢-⊔ (⊢renₗ ⊢ρ ⊢l) (⊢renₗ ⊢ρ ⊢r)
+
 ⊢wk : ∀ {n} {Γ : Context n} {t : Term n}
   → wk ⦂ Γ ⇒ᵣ (Γ , t)
 ⊢wk x = refl
@@ -102,34 +122,57 @@ _⦂_⇒ₛ_ : ∀ {m n} → Sub m n → Context m → Context n → Set
 ⊢extₛ {σ = σ} {Γ₁ = Γ₁} ⊢σ (suc x) = ⊢-≈ (≡→≈ (wk-extₛ-fusion σ (lookup Γ₁ x))) (⊢ren (λ _ → refl)  (⊢σ x))
 
 ⊢sub : ∀ {m n} {Γ₁ : Context m} {Γ₂ : Context n} {e t σ}
-  → σ ⦂ Γ₁ ⇒ₛ Γ₂ 
+  → σ ⦂ Γ₁ ⇒ₛ Γ₂
   → Γ₁ ⊢ e ⦂ t
   ------------------------
   → Γ₂ ⊢ sub σ e ⦂ sub σ t
+
+⊢subₗ : ∀ {m n} {Γ₁ : Context m} {Γ₂ : Context n} {l σ}
+  → σ ⦂ Γ₁ ⇒ₛ Γ₂
+  → Γ₁ ⊢ₗ l
+  → Γ₂ ⊢ₗ sub σ l
+
+wk-Setn-sub : ∀ {m n} (σ : Sub m n) (l : Lvl m)
+  → `Setn sub (extₛ σ) (ren wk l) ≈ `Setn ren wk (sub σ l)
+wk-Setn-sub σ l = ≡→≈ (cong `Setn_ (sym (wk-extₛ-fusion σ l)))
+
+wk-Setω-sub : ∀ {m n} (σ : Sub m n) (l : Lvl m)
+  → `Setω sub (extₛ σ) (ren wk l) ≈ `Setω ren wk (sub σ l)
+wk-Setω-sub σ l = ≡→≈ (cong `Setω_ (sym (wk-extₛ-fusion σ l)))
+
 ⊢sub ⊢σ (⊢-` x refl) = ⊢σ x
 ⊢sub ⊢σ (⊢-refl e) = ⊢-refl (⊢sub ⊢σ e)
 ⊢sub {σ = σ} ⊢σ (⊢-· ⊢l ⊢r) = ⊢-≈ (≡→≈ (swap-0↦-extₛ-fusion σ (term ⊢r) (∀-type ⊢l))) (⊢-· (⊢sub ⊢σ ⊢l) (⊢sub ⊢σ ⊢r))
-⊢sub ⊢σ (⊢-≡ ⊢l ⊢r) = ⊢-≡ (⊢sub ⊢σ ⊢l) (⊢sub ⊢σ ⊢r)
-⊢sub {σ = σ} ⊢σ (⊢-, {e₁ = e₁} {t₂ = t₂} ⊢l ⊢r) 
+⊢sub ⊢σ (⊢-≡ ⊢t ⊢l ⊢r) = ⊢-≡ (⊢sub ⊢σ ⊢t) (⊢sub ⊢σ ⊢l) (⊢sub ⊢σ ⊢r)
+⊢sub {σ = σ} ⊢σ (⊢-, {e₁ = e₁} {t₂ = t₂} ⊢l ⊢r)
   = ⊢-, (⊢sub ⊢σ ⊢l) (⊢-≈ (≡→≈ (sym (swap-0↦-extₛ-fusion σ e₁ t₂))) (⊢sub ⊢σ ⊢r))
 ⊢sub {σ = σ} ⊢σ (⊢-≈ t'≈t ⊢e) = ⊢-≈ (≈-sub σ t'≈t) (⊢sub ⊢σ ⊢e)
 ⊢sub ⊢σ (⊢-λ ⊢e₁ ⊢e₂) = ⊢-λ (⊢sub ⊢σ ⊢e₁) (⊢sub (⊢extₛ ⊢σ) ⊢e₂)
-⊢sub ⊢σ (⊢-∀ ⊢e₁ ⊢e₂) = ⊢-∀ (⊢sub ⊢σ ⊢e₁) (⊢sub (⊢extₛ ⊢σ) ⊢e₂)
-⊢sub ⊢σ (⊢-∃ ⊢e₁ ⊢e₂) = ⊢-∃ (⊢sub ⊢σ ⊢e₁) (⊢sub (⊢extₛ ⊢σ) ⊢e₂)
+⊢sub {σ = σ} ⊢σ (⊢-∀ {l₂ = l₂} ⊢e₁ ⊢e₂) = ⊢-∀ (⊢sub ⊢σ ⊢e₁) (⊢-≈ (wk-Setn-sub σ l₂) (⊢sub (⊢extₛ ⊢σ) ⊢e₂))
+⊢sub {σ = σ} ⊢σ (⊢-∀ω {l₂ = l₂} ⊢e₁ ⊢e₂) = ⊢-∀ω (⊢sub ⊢σ ⊢e₁) (⊢-≈ (wk-Setω-sub σ l₂) (⊢sub (⊢extₛ ⊢σ) ⊢e₂))
+⊢sub ⊢σ (⊢-∀-dep ⊢e₁ ⊢e₂) = ⊢-∀-dep (⊢sub ⊢σ ⊢e₁) (⊢sub (⊢extₛ ⊢σ) ⊢e₂)
+⊢sub {σ = σ} ⊢σ (⊢-∃ {l₂ = l₂} ⊢e₁ ⊢e₂) = ⊢-∃ (⊢sub ⊢σ ⊢e₁) (⊢-≈ (wk-Setn-sub σ l₂) (⊢sub (⊢extₛ ⊢σ) ⊢e₂))
+⊢sub {σ = σ} ⊢σ (⊢-∃ω {l₂ = l₂} ⊢e₁ ⊢e₂) = ⊢-∃ω (⊢sub ⊢σ ⊢e₁) (⊢-≈ (wk-Setω-sub σ l₂) (⊢sub (⊢extₛ ⊢σ) ⊢e₂))
+⊢sub ⊢σ (⊢-∃-dep ⊢e₁ ⊢e₂) = ⊢-∃-dep (⊢sub ⊢σ ⊢e₁) (⊢sub (⊢extₛ ⊢σ) ⊢e₂)
 ⊢sub ⊢σ (⊢-proj₁ e) = ⊢-proj₁ (⊢sub ⊢σ e)
-⊢sub {m} {n} {Γ₁} {Γ₂} {e} {t} {σ} ⊢σ (⊢-proj₂ {e = a} {t₂ = t₂} ⊢e) 
+⊢sub {m} {n} {Γ₁} {Γ₂} {e} {t} {σ} ⊢σ (⊢-proj₂ {e = a} {t₂ = t₂} ⊢e)
   = ⊢-≈ (≡→≈ (swap-0↦-extₛ-fusion σ (`proj₁ a) t₂)) (⊢-proj₂ (⊢sub ⊢σ ⊢e))
-⊢sub {m} {n} {Γ₁} {Γ₂} {e} {t} {σ} ⊢σ (⊢-subst {t = t*} t'⊢t ⊢u₁ ⊢u₂ ⊢≡ ⊢t[u₁])
+⊢sub {m} {n} {Γ₁} {Γ₂} {e} {t} {σ} ⊢σ (⊢-subst {l = l} {t = t*} t'⊢t ⊢u₁ ⊢u₂ ⊢≡ ⊢t[u₁])
   = ⊢-≈ (≡→≈ (swap-0↦-extₛ-fusion σ (term ⊢u₂) t* ))
-        (⊢-subst (⊢sub (⊢extₛ ⊢σ) t'⊢t) (⊢sub ⊢σ ⊢u₁) (⊢sub ⊢σ ⊢u₂) (⊢sub ⊢σ ⊢≡) 
+        (⊢-subst (⊢-≈ (wk-Setn-sub σ l) (⊢sub (⊢extₛ ⊢σ) t'⊢t)) (⊢sub ⊢σ ⊢u₁) (⊢sub ⊢σ ⊢u₂) (⊢sub ⊢σ ⊢≡)
           (⊢-≈ (≡→≈ (sym (swap-0↦-extₛ-fusion σ (term ⊢u₁) (t*)))) (⊢sub ⊢σ ⊢t[u₁])))
 -- New
-⊢sub ⊢σ ⊢-Setn = ⊢-Setn
-⊢sub ⊢σ ⊢-Setω = ⊢-Setω
-⊢sub ⊢σ ⊢-lzero = ⊢-lzero
+⊢sub ⊢σ (⊢-Setn ⊢l) = ⊢-Setn (⊢subₗ ⊢σ ⊢l)
+⊢sub ⊢σ (⊢-Setω ⊢l) = ⊢-Setω (⊢subₗ ⊢σ ⊢l)
+⊢sub ⊢σ (⊢-lvl ⊢l) = ⊢-lvl (⊢subₗ ⊢σ ⊢l)
 ⊢sub ⊢σ ⊢-Level = ⊢-Level
-⊢sub ⊢σ (⊢-lsuc ⊢e) = ⊢-lsuc (⊢sub ⊢σ ⊢e)
-⊢sub ⊢σ (⊢-⊔ ⊢l ⊢r) = ⊢-⊔ (⊢sub ⊢σ ⊢l) (⊢sub ⊢σ ⊢r)
+⊢sub ⊢σ (⊢-Set≤Setω ⊢A) = ⊢-Set≤Setω (⊢sub ⊢σ ⊢A)
+⊢sub ⊢σ (⊢-Setω≤ ⊢A) = ⊢-Setω≤ (⊢sub ⊢σ ⊢A)
+
+⊢subₗ ⊢σ (⊢-latom ⊢e) = ⊢-latom (⊢sub ⊢σ ⊢e)
+⊢subₗ ⊢σ ⊢-lzero = ⊢-lzero
+⊢subₗ ⊢σ (⊢-lsuc ⊢l) = ⊢-lsuc (⊢subₗ ⊢σ ⊢l)
+⊢subₗ ⊢σ (⊢-⊔ ⊢l ⊢r) = ⊢-⊔ (⊢subₗ ⊢σ ⊢l) (⊢subₗ ⊢σ ⊢r)
 
 ⊢sub₁ : ∀ {n} {Γ : Context n} {e : Term n} {t}
   → Γ ⊢ e ⦂ t
