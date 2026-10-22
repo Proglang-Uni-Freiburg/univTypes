@@ -10,7 +10,7 @@ infix 4 _~_
 -- equations of a join-semilattice with least element `lzero and an
 -- inflationary endomorphism `lsuc that distributes over `⊔.
 --
--- The equations only hold between level expressions (sort `level`). On terms,
+-- The equations only hold between level expressions (sort `lv`). On terms,
 -- _~_ is a pure congruence, so ~-equal terms have the same shape; in
 -- particular a term is a redex iff every ~-equal term is one.
 --

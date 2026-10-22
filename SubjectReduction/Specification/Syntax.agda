@@ -13,7 +13,7 @@ open import univTypes.Util.Fin using (Fin)
 -- with the reduction `latom (`lvl l) ↪ l.
 
 data Sort : Set where
-  term level : Sort
+  tm lv : Sort   -- terms, level expressions
 
 -- Term operators, loosest to tightest. All bind tighter than the judgements
 -- (_↪_, _≈_, _~_, _⊢_⦂_ at 4) and the context extension _,_ (at 5);
@@ -30,10 +30,10 @@ infix  13 `_
 data Tm : Sort → ℕ → Set
 
 Term : ℕ → Set
-Term = Tm term
+Term = Tm tm
 
 Lvl : ℕ → Set
-Lvl = Tm level
+Lvl = Tm lv
 
 data Tm where
   `_      : ∀ {n} → Fin n → Term n
@@ -62,8 +62,8 @@ data Tm where
   `refl   : ∀ {n} → Term n
   `subst  : ∀ {n} → Term (suc n) → Term n → Term n → Term n
 
-{-# DISPLAY Tm term n = Term n #-}
-{-# DISPLAY Tm level n = Lvl n #-}
+{-# DISPLAY Tm tm n = Term n #-}
+{-# DISPLAY Tm lv n = Lvl n #-}
 
 `Set : ∀ {n} → Term n
 `Set = `Setn (`lzero)
