@@ -127,7 +127,7 @@ typed-canonical (⊢-Setω _)      can-Setω  = ⟨ _ , ⟨ ≈-refl , refl ⟩ 
 typed-canonical ⊢-Level         can-Level = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical (⊢-≈ T≈T₁ ⊢e) c with typed-canonical ⊢e c
 ... | ⟨ T' , ⟨ T≈T' , hT' ⟩ ⟩ = ⟨ T' , ⟨ ≈-trans (≈-sym T≈T₁) T≈T' , hT' ⟩ ⟩
-typed-canonical (⊢-Set≤Setω ⊢e) c with typed-canonical ⊢e c
+typed-canonical (⊢-Set<Setω ⊢e) c with typed-canonical ⊢e c
 ... | ⟨ T' , ⟨ Set≈T' , hT' ⟩ ⟩ = ⟨ _ , ⟨ ≈-refl , cong just (≈-head Set≈T' refl hT') ⟩ ⟩
 
 -- An introduction form typed at head h is one for h.
@@ -213,7 +213,7 @@ mutual
   ... | inj₁ v         = inj₁ (val-lvl v)
   ... | inj₂ ⟨ _ , r ⟩ = inj₂ ⟨ _ , ξ-lvl r ⟩
   progress ⊢-Level = inj₁ val-Level
-  progress (⊢-Set≤Setω ⊢e) = progress ⊢e
+  progress (⊢-Set<Setω ⊢e) = progress ⊢e
 
   progressₗ : ∀ {n} {Γ : Context n} {l : Lvl n} → Γ ⊢ₗ l → Progress l
   progressₗ (⊢-latom ⊢e) with progress ⊢e

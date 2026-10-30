@@ -12,7 +12,7 @@ open import univTypes.SubjectReduction.Specification
 
 -- ∀ (l : Level) → Set l  :  Setω lzero
 level-poly : ∅ ⊢ ∀[x⦂ `Level ] `Setn (`latom (` zero)) ⦂ `Setω `lzero
-level-poly = ⊢-∀-dep (⊢-Set≤Setω ⊢-Level) (⊢-Setn (⊢-latom (⊢-` zero refl)))
+level-poly = ⊢-∀-dep (⊢-Set<Setω ⊢-Level) (⊢-Setn (⊢-latom (⊢-` zero refl)))
 
 -- ∀ (A : Set) → A  :  Set (lsuc lzero ⊔ lzero)
 poly-type : ∅ ⊢ ∀[x⦂ `Set ] (` zero) ⦂ `Setn (`lsuc `lzero `⊔ `lzero)
@@ -20,7 +20,7 @@ poly-type = ⊢-∀ ⊢Set (⊢-` zero refl)
 
 -- Set ≤ Setω lzero ≤ Setω (lsuc lzero)
 -- set-in-setω₁ : ∅ ⊢ `Set ⦂ `Setω (`lsuc `lzero)
--- set-in-setω₁ = ⊢-Setω≤ (⊢-Set≤Setω ⊢Set)
+-- set-in-setω₁ = ⊢-Setω≤ (⊢-Set<Setω ⊢Set)
 
 -- ∀ (A : Setω lzero) → A
 large : ∅ ⊢ ∀[x⦂ `Setω `lzero ] (` zero) ⦂ `Setω (`lsuc `lzero `⊔ `lzero)
@@ -28,12 +28,12 @@ large = ⊢-∀ω (⊢-Setω ⊢-lzero) (⊢-` zero refl)
 
 -- λ A. λ x. x  :  ∀ (A : Set) → A → A     (⊢-λ with domains lifted to Setω)
 poly-id : ∅ ⊢ `λ `λ (` zero) ⦂ ∀[x⦂ `Set ] ∀[x⦂ ` zero ] (` suc zero)
-poly-id = ⊢-λ (⊢-Set≤Setω ⊢Set)
-            (⊢-λ (⊢-Set≤Setω {l = `lzero} (⊢-` zero refl)) (⊢-` zero refl))
+poly-id = ⊢-λ (⊢-Set<Setω ⊢Set)
+            (⊢-λ (⊢-Set<Setω {l = `lzero} (⊢-` zero refl)) (⊢-` zero refl))
 
 -- Σ (l : Level) (Set l)  :  Setω lzero     (level-dependent ∃)
 level-sigma : ∅ ⊢ ∃[x⦂ `Level ] `Setn (`latom (` zero)) ⦂ `Setω `lzero
-level-sigma = ⊢-∃-dep (⊢-Set≤Setω ⊢-Level) (⊢-Setn (⊢-latom (⊢-` zero refl)))
+level-sigma = ⊢-∃-dep (⊢-Set<Setω ⊢-Level) (⊢-Setn (⊢-latom (⊢-` zero refl)))
 
 -- lzero ≡ lzero  :  Set     (Level : Set lzero)
 level-eq : ∅ ⊢ `lvl `lzero `≡ `lvl `lzero ⦂ `Set
@@ -41,7 +41,7 @@ level-eq = ⊢-≡ ⊢-Level (⊢-lvl ⊢-lzero) (⊢-lvl ⊢-lzero)
 
 -- λ l. Set (lsuc l)  :  ∀ (l : Level) → Set (lsuc (lsuc l))
 lift : ∅ ⊢ `λ `Setn (`lsuc (`latom (` zero))) ⦂ ∀[x⦂ `Level ] `Setn (`lsuc (`lsuc (`latom (` zero))))
-lift = ⊢-λ (⊢-Set≤Setω ⊢-Level) (⊢-Setn (⊢-lsuc (⊢-latom (⊢-` zero refl))))
+lift = ⊢-λ (⊢-Set<Setω ⊢-Level) (⊢-Setn (⊢-lsuc (⊢-latom (⊢-` zero refl))))
 
 -- Values
 ⊔-value : Value {n = 0} (`lzero `⊔ `lsuc `lzero)
@@ -61,7 +61,7 @@ open import univTypes.SubjectReduction.Progress using (progress)
 
 -- (λ l. Set l) · lzero  :  Set (lsuc lzero), and it β-reduces
 app : ∅ ⊢ (`λ `Setn (`latom (` zero))) · `lvl `lzero ⦂ `Setn (`lsuc (`latom (`lvl `lzero)))
-app = ⊢-· (⊢-λ (⊢-Set≤Setω ⊢-Level) (⊢-Setn (⊢-latom (⊢-` zero refl)))) (⊢-lvl ⊢-lzero)
+app = ⊢-· (⊢-λ (⊢-Set<Setω ⊢-Level) (⊢-Setn (⊢-latom (⊢-` zero refl)))) (⊢-lvl ⊢-lzero)
 
 app-steps : progress app ≡ inj₂ ⟨ _ , β-λ ⟩
 app-steps = refl

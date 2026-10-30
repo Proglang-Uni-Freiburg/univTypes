@@ -31,7 +31,7 @@ data _⊢_⦂_ where
       --------------
     → Γ ⊢ ` x ⦂ t
 
-  -- Every type is in some Setω l (small types via ⊢-Set≤Setω).
+  -- Every type is in some Setω l (small types via ⊢-Set<Setω).
   ⊢-λ : ∀ {n} {Γ : Context n} {e : Term (suc n)} {t₁ : Term n} {l : Lvl n} {t₂ : Term (suc n)}
     → Γ ⊢ t₁ ⦂ `Setω l
     → Γ , t₁ ⊢ e ⦂ t₂
@@ -61,7 +61,7 @@ data _⊢_⦂_ where
     → Γ ⊢ ∀[x⦂ t₁ ] t₂ ⦂ `Setω (l₁ `⊔ l₂)
 
   -- The codomain level may mention x (e.g. ∀ l → Set l). Overlaps with
-  -- ⊢-∀ when it does not, which is harmless because of ⊢-Set≤Setω.
+  -- ⊢-∀ when it does not, which is harmless because of ⊢-Set<Setω.
   ⊢-∀-dep : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ : Lvl n} {t₂ : Term (suc n)} {l₂ : Lvl (suc n)}
     → Γ ⊢ t₁ ⦂ `Setω l₁
     → Γ , t₁ ⊢ t₂ ⦂ `Setn l₂
@@ -147,7 +147,7 @@ data _⊢_⦂_ where
 
 -- Cumulativity
 -- rename <
-  ⊢-Set≤Setω : ∀ {n} {Γ : Context n} {A : Term n} {l : Lvl n}
+  ⊢-Set<Setω : ∀ {n} {Γ : Context n} {A : Term n} {l : Lvl n}
     → Γ ⊢ A ⦂ `Setn l
       -------------------
     → Γ ⊢ A ⦂ `Setω `lzero

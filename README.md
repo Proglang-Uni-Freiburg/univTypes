@@ -86,7 +86,7 @@ Setω l     ≤ Setω (lsuc l)
 Cumulativity is given by two lifting rules (no general subtyping):
 
 ```agda
-⊢-Set≤Setω : Γ ⊢ A ⦂ Set l  → Γ ⊢ A ⦂ Setω lzero
+⊢-Set<Setω : Γ ⊢ A ⦂ Set l  → Γ ⊢ A ⦂ Setω lzero
 ⊢-Setω≤    : Γ ⊢ A ⦂ Setω l → Γ ⊢ A ⦂ Setω (lsuc l)
 ```
 
@@ -111,7 +111,7 @@ Function types get one of three rules:
 - `⊢-∀-dep` handles level-dependent codomains such as
   `∀ (l : Level) → Set l : Setω lzero` (domain `Level : Set` lifted to
   `Setω lzero`). It overlaps with `⊢-∀` when the codomain level does not
-  mention `x`, which is harmless because of `⊢-Set≤Setω`.
+  mention `x`, which is harmless because of `⊢-Set<Setω`.
 - This avoids the problem of #5810: there, the sort of a function type is
   computed from the term, so it changes when a dependency disappears under
   reduction. Here typing is a relation. Reduction and substitution can only
@@ -124,7 +124,7 @@ Function types get one of three rules:
 `Σ (l : Level) (Set l) : Setω lzero`. The other rules fit in as follows:
 
 - `⊢-λ` requires `Γ ⊢ A ⦂ Setω l` for its domain. Every type has such a
-  typing (small types via `⊢-Set≤Setω`), so this only rules out domains
+  typing (small types via `⊢-Set<Setω`), so this only rules out domains
   that are not types.
 - `Set l` and `Setω l` require the level to be well formed, `Γ ⊢ₗ l`
   (see below).
