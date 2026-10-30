@@ -52,7 +52,8 @@ a3 : nf (`latom (`lvl x) `⊔ x) ≡ x `⊔ `latom (`lvl x)          -- a redex 
 a3 = refl
 
 -- Levels under other constructors
-s1 : nf (∀[x⦂ `Setn (x `⊔ x) ] `Setω (`latom (` zero) `⊔ `lzero)) ≡ ∀[x⦂ `Setn x ] `Setω (`latom (` zero))
+s1 : nf (∀[x⦂ `Setn (x `⊔ x) ] `Setn (`latom (` zero) `⊔ `lzero) `≡ `Setω 1)
+     ≡ ∀[x⦂ `Setn x ] `Setn (`latom (` zero)) `≡ `Setω 1
 s1 = refl
 
 -- Idempotence on a compound example

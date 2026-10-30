@@ -148,13 +148,6 @@ open import Data.Fin using (Fin; zero; suc)
 ξ*-lsuc ↪*-refl = ↪*-refl
 ξ*-lsuc (↪*-step ↪ ↪*) = ↪*-step (ξ-lsuc ↪) (ξ*-lsuc ↪*)
 
-ξ*-Setω : ∀ {n} {x x' : Lvl n}
-    → x ↪* x'
-  -------------------------------
-    → `Setω x ↪* `Setω x'
-ξ*-Setω ↪*-refl = ↪*-refl
-ξ*-Setω (↪*-step ↪ ↪*) = ↪*-step (ξ-Setω ↪) (ξ*-Setω ↪*)
-
 ξ*-Setn : ∀ {n} {x x' : Lvl n}
     → x ↪* x'
   -------------------------------
@@ -232,9 +225,8 @@ data _↪ₚ_ : ∀ {s n} → Tm s n → Tm s n → Set where
   ξ-refl : ∀ {n} →
     `refl ↪ₚ (`refl {n = n})
 -- New:
-  ξ-Setω : ∀ {n} {x x' : Lvl n} →
-    x ↪ₚ x' →
-    `Setω x ↪ₚ (`Setω x')
+  ξ-Setω : ∀ {n} {l : ℕ} →
+    `Setω l ↪ₚ `Setω_ {n} l
   ξ-Setn : ∀ {n} {x x' : Lvl n} →
     x ↪ₚ x' →
     `Setn x ↪ₚ (`Setn x')
@@ -324,7 +316,7 @@ module ↪ₚ*-Reasoning where
 ↪ₚ-refl {n = n} {t `, t₁} = ξ-, ↪ₚ-refl ↪ₚ-refl
 ↪ₚ-refl {n = n} {t `≡ t₁} = ξ-≡ ↪ₚ-refl ↪ₚ-refl
 ↪ₚ-refl {n = n} {`subst t t₁ t₂} = ξ-subst ↪ₚ-refl ↪ₚ-refl ↪ₚ-refl
-↪ₚ-refl {n = n} {`Setω x} = ξ-Setω ↪ₚ-refl
+↪ₚ-refl {n = n} {`Setω x} = ξ-Setω
 ↪ₚ-refl {n = n} {`Setn x} = ξ-Setn ↪ₚ-refl
 ↪ₚ-refl {n = n} {`Level} = ξ-Level
 ↪ₚ-refl {n = n} {`lvl x} = ξ-lvl ↪ₚ-refl
@@ -364,7 +356,6 @@ module ↪ₚ*-Reasoning where
 ↪→↪ₚ (ξ-⊔₁ x) = ξ-⊔ (↪→↪ₚ x) ↪ₚ-refl
 ↪→↪ₚ (ξ-⊔₂ x) = ξ-⊔ ↪ₚ-refl (↪→↪ₚ x)
 ↪→↪ₚ (ξ-Setn x) = ξ-Setn (↪→↪ₚ x)
-↪→↪ₚ (ξ-Setω x) = ξ-Setω (↪→↪ₚ x)
 ↪→↪ₚ (ξ-lsuc x) = ξ-lsuc (↪→↪ₚ x)
 ↪→↪ₚ β-latom = β-latom ↪ₚ-refl
 ↪→↪ₚ (ξ-lvl x) = ξ-lvl (↪→↪ₚ x)
@@ -423,7 +414,7 @@ module ↪ₚ*-Reasoning where
     e = ↪*-trans c d
 ↪ₚ→↪* (β-proj₁ x↪x') = ↪*-step β-proj₁ (↪ₚ→↪* x↪x')
 ↪ₚ→↪* (β-proj₂ x↪x') = ↪*-step β-proj₂ (↪ₚ→↪* x↪x')
-↪ₚ→↪* (ξ-Setω x↪x') = ξ*-Setω (↪ₚ→↪* x↪x') 
+↪ₚ→↪* ξ-Setω = ↪*-refl
 ↪ₚ→↪* (ξ-Setn x↪x') = ξ*-Setn (↪ₚ→↪* x↪x')
 ↪ₚ→↪* ξ-Level = ↪*-refl
 ↪ₚ→↪* ξ-lzero = ↪*-refl
@@ -470,7 +461,7 @@ module ↪ₚ*-Reasoning where
 ↪ₚ-ren ρ ξ-refl = ξ-refl
 ↪ₚ-ren ρ (β-proj₁ x↪x') = β-proj₁ (↪ₚ-ren ρ x↪x')
 ↪ₚ-ren ρ (β-proj₂ x↪x') = β-proj₂ (↪ₚ-ren ρ x↪x')
-↪ₚ-ren ρ (ξ-Setω x) = ξ-Setω (↪ₚ-ren ρ x)
+↪ₚ-ren ρ ξ-Setω = ξ-Setω
 ↪ₚ-ren ρ (ξ-Setn x) = ξ-Setn (↪ₚ-ren ρ x)
 ↪ₚ-ren ρ ξ-Level = ξ-Level
 ↪ₚ-ren ρ ξ-lzero = ξ-lzero
@@ -517,7 +508,7 @@ _↪ₚσ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
 ↪ₚσ-sub ↪σ (β-subst e↪e') = β-subst (↪ₚσ-sub ↪σ e↪e')
 ↪ₚσ-sub ↪σ (β-proj₁ x) = β-proj₁ (↪ₚσ-sub ↪σ x)
 ↪ₚσ-sub ↪σ (β-proj₂ x) = β-proj₂ (↪ₚσ-sub ↪σ x)
-↪ₚσ-sub ↪σ (ξ-Setω x) = ξ-Setω (↪ₚσ-sub ↪σ x)
+↪ₚσ-sub ↪σ ξ-Setω = ξ-Setω
 ↪ₚσ-sub ↪σ (ξ-Setn x) = ξ-Setn (↪ₚσ-sub ↪σ x)
 ↪ₚσ-sub ↪σ ξ-Level = ξ-Level
 ↪ₚσ-sub ↪σ ξ-lzero = ξ-lzero
@@ -557,7 +548,7 @@ _⁺ : ∀ {s n} → Tm s n → Tm s n
 `proj₂ e ⁺            = `proj₂ (e ⁺)
 (`subst t `refl e) ⁺  = (e ⁺)
 (`subst t e₁ e₂) ⁺    = `subst (t ⁺) (e₁ ⁺) (e₂ ⁺)
-(`Setω x) ⁺ = `Setω (x ⁺)
+(`Setω x) ⁺ = `Setω x
 (`Setn x) ⁺ = `Setn (x ⁺)
 `Level ⁺ = `Level
 `lvl x ⁺ = `lvl (x ⁺)
@@ -587,7 +578,7 @@ par-triangle (ξ-∀ x e) = ξ-∀ (par-triangle x) (par-triangle e)
 par-triangle (ξ-∃ e e₁) = ξ-∃ (par-triangle e) (par-triangle e₁)
 par-triangle (ξ-≡ e e₁) = ξ-≡ (par-triangle e) (par-triangle e₁)
 par-triangle (ξ-, e e₁) = ξ-, (par-triangle e) (par-triangle e₁)
-par-triangle (ξ-Setω x) = ξ-Setω (par-triangle x)
+par-triangle ξ-Setω = ξ-Setω
 par-triangle (ξ-Setn x) = ξ-Setn (par-triangle x)
 par-triangle (ξ-lvl x) = ξ-lvl (par-triangle x)
 par-triangle (ξ-lsuc x) = ξ-lsuc (par-triangle x)
@@ -613,7 +604,7 @@ par-triangle (ξ-· d@(ξ-, _ _) r) = ξ-· (par-triangle d) (par-triangle r)
 par-triangle (ξ-· d@(ξ-subst _ _ _) r) = ξ-· (par-triangle d) (par-triangle r)
 par-triangle (ξ-· d@(β-subst _) r) = ξ-· (par-triangle d) (par-triangle r)
 par-triangle (ξ-· d@ξ-refl r) = ξ-· (par-triangle d) (par-triangle r)
-par-triangle (ξ-· d@(ξ-Setω _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-· d@ξ-Setω r) = ξ-· (par-triangle d) (par-triangle r)
 par-triangle (ξ-· d@(ξ-Setn _) r) = ξ-· (par-triangle d) (par-triangle r)
 par-triangle (ξ-· d@ξ-Level r) = ξ-· (par-triangle d) (par-triangle r)
 par-triangle (ξ-· d@(ξ-lvl _) r) = ξ-· (par-triangle d) (par-triangle r)
@@ -631,7 +622,7 @@ par-triangle (ξ-proj₁ d@(ξ-≡ _ _)) = ξ-proj₁ (par-triangle d)
 par-triangle (ξ-proj₁ d@(ξ-subst _ _ _)) = ξ-proj₁ (par-triangle d)
 par-triangle (ξ-proj₁ d@(β-subst _)) = ξ-proj₁ (par-triangle d)
 par-triangle (ξ-proj₁ d@ξ-refl) = ξ-proj₁ (par-triangle d)
-par-triangle (ξ-proj₁ d@(ξ-Setω _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@ξ-Setω) = ξ-proj₁ (par-triangle d)
 par-triangle (ξ-proj₁ d@(ξ-Setn _)) = ξ-proj₁ (par-triangle d)
 par-triangle (ξ-proj₁ d@ξ-Level) = ξ-proj₁ (par-triangle d)
 par-triangle (ξ-proj₁ d@(ξ-lvl _)) = ξ-proj₁ (par-triangle d)
@@ -649,7 +640,7 @@ par-triangle (ξ-proj₂ d@(ξ-≡ _ _)) = ξ-proj₂ (par-triangle d)
 par-triangle (ξ-proj₂ d@(ξ-subst _ _ _)) = ξ-proj₂ (par-triangle d)
 par-triangle (ξ-proj₂ d@(β-subst _)) = ξ-proj₂ (par-triangle d)
 par-triangle (ξ-proj₂ d@ξ-refl) = ξ-proj₂ (par-triangle d)
-par-triangle (ξ-proj₂ d@(ξ-Setω _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@ξ-Setω) = ξ-proj₂ (par-triangle d)
 par-triangle (ξ-proj₂ d@(ξ-Setn _)) = ξ-proj₂ (par-triangle d)
 par-triangle (ξ-proj₂ d@ξ-Level) = ξ-proj₂ (par-triangle d)
 par-triangle (ξ-proj₂ d@(ξ-lvl _)) = ξ-proj₂ (par-triangle d)
@@ -667,7 +658,7 @@ par-triangle (ξ-subst t d@(ξ-≡ _ _) e) = ξ-subst (par-triangle t) (par-tria
 par-triangle (ξ-subst t d@(ξ-, _ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
 par-triangle (ξ-subst t d@(ξ-subst _ _ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
 par-triangle (ξ-subst t d@(β-subst _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
-par-triangle (ξ-subst t d@(ξ-Setω _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@ξ-Setω e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
 par-triangle (ξ-subst t d@(ξ-Setn _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
 par-triangle (ξ-subst t d@ξ-Level e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
 par-triangle (ξ-subst t d@(ξ-lvl _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
@@ -686,7 +677,7 @@ par-triangle (ξ-latom d@(ξ-, _ _)) = ξ-latom (par-triangle d)
 par-triangle (ξ-latom d@(ξ-subst _ _ _)) = ξ-latom (par-triangle d)
 par-triangle (ξ-latom d@(β-subst _)) = ξ-latom (par-triangle d)
 par-triangle (ξ-latom d@ξ-refl) = ξ-latom (par-triangle d)
-par-triangle (ξ-latom d@(ξ-Setω _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@ξ-Setω) = ξ-latom (par-triangle d)
 par-triangle (ξ-latom d@(ξ-Setn _)) = ξ-latom (par-triangle d)
 par-triangle (ξ-latom d@ξ-Level) = ξ-latom (par-triangle d)
 

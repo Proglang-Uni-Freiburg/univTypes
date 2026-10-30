@@ -17,7 +17,6 @@ mutual
         --------------------
       → Value (∀[x⦂ e₁ ] e₂)
     val-Setω : ∀ {n l}
-      → Value l
       → Value {n = n} (`Setω l)
     val-Setn : ∀ {n l}
       → Value l

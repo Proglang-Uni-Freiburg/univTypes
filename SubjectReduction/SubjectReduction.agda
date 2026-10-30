@@ -81,8 +81,6 @@ subject-reduction (⊢-subst ⊢e ⊢e₁ ⊢e₂ ⊢e₃ ⊢e₄) (ξ-subst₃ 
 -- New
 subject-reduction (⊢-Setn ⊢l) (ξ-Setn l↪l')
   = ⊢-≈ (≈-sym (↪→≈ (ξ-Setn (ξ-lsuc l↪l')))) (⊢-Setn (subject-reductionₗ ⊢l l↪l'))
-subject-reduction (⊢-Setω ⊢l) (ξ-Setω l↪l')
-  = ⊢-≈ (≈-sym (↪→≈ (ξ-Setω (ξ-lsuc l↪l')))) (⊢-Setω (subject-reductionₗ ⊢l l↪l'))
 subject-reduction (⊢-lvl ⊢l) (ξ-lvl l↪l') = ⊢-lvl (subject-reductionₗ ⊢l l↪l')
 subject-reduction (⊢-Set<Setω ⊢A) A↪A' = ⊢-Set<Setω (subject-reduction ⊢A A↪A')
 

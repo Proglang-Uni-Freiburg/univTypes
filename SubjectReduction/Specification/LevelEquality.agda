@@ -70,10 +70,6 @@ data _~_ : ∀ {s n} → Tm s n → Tm s n → Set where
     → t₂ ~ t₂'
     → ∀[x⦂ t₁ ] t₂ ~ ∀[x⦂ t₁' ] t₂'
 
-  ~-Setω : ∀ {n} {l l' : Lvl n}
-    → l ~ l'
-    → `Setω l ~ `Setω l'
-
   ~-Setn : ∀ {n} {l l' : Lvl n}
     → l ~ l'
     → `Setn l ~ `Setn l'

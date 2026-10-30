@@ -134,7 +134,7 @@ mutual
   sound (`λ e)           = ~-λ (sound e)
   sound (e₁ · e₂)        = ~-· (sound e₁) (sound e₂)
   sound (∀[x⦂ t₁ ] t₂)   = ~-∀ (sound t₁) (sound t₂)
-  sound (`Setω l)        = ~-Setω (sound l)
+  sound (`Setω l)        = ~-refl
   sound (`Setn l)        = ~-Setn (sound l)
   sound `Level           = ~-refl
   sound (`lvl l)         = ~-lvl (sound l)

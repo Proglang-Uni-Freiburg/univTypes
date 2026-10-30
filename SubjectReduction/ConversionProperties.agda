@@ -107,9 +107,6 @@ open import Data.Fin using (Fin; zero; suc)
 ≈-Setn : ∀ {n} {l l' : Lvl n} → l ≈ l' → `Setn l ≈ `Setn l'
 ≈-Setn = ≈-map `Setn_ ξ-Setn ~-Setn
 
-≈-Setω : ∀ {n} {l l' : Lvl n} → l ≈ l' → `Setω l ≈ `Setω l'
-≈-Setω = ≈-map `Setω_ ξ-Setω ~-Setω
-
 ≈-lvl : ∀ {n} {l l' : Lvl n} → l ≈ l' → `lvl l ≈ `lvl l'
 ≈-lvl = ≈-map `lvl ξ-lvl ~-lvl
 
@@ -172,7 +169,6 @@ _≈σ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
 ↪-ren ρ (ξ-⊔₂ x) = ξ-⊔₂ (↪-ren ρ x)
 ↪-ren ρ (ξ-lsuc x) = ξ-lsuc (↪-ren ρ x)
 ↪-ren ρ (ξ-Setn x) = ξ-Setn (↪-ren ρ x)
-↪-ren ρ (ξ-Setω x) = ξ-Setω (↪-ren ρ x)
 
 -- Renaming preserves convertibility
 
@@ -215,7 +211,6 @@ _≈σ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
 ↪-sub σ (ξ-⊔₂ x) = ξ-⊔₂ (↪-sub σ x)
 ↪-sub σ (ξ-lsuc x) = ξ-lsuc (↪-sub σ x)
 ↪-sub σ (ξ-Setn x) = ξ-Setn (↪-sub σ x)
-↪-sub σ (ξ-Setω x) = ξ-Setω (↪-sub σ x)
 
 -- Substitution preserves convertibility
 
@@ -239,7 +234,7 @@ ext-≈σ ≈ₛ (suc x) = ≈-ren wk (≈ₛ x)
 ≈σ-sub {e = `λ e} p = ≈-λ (≈σ-sub {e = e} (ext-≈σ p))
 ≈σ-sub {e = l · r} p = ≈-· (≈σ-sub {e = l} p) (≈σ-sub {e = r} p)
 ≈σ-sub {e = ∀[x⦂ t₁ ] t₂} p = ≈-∀ (≈σ-sub {e = t₁} p) (≈σ-sub {e = t₂} (ext-≈σ p))
-≈σ-sub {e = `Setω l} p = ≈-Setω (≈σ-sub {e = l} p)
+≈σ-sub {e = `Setω l} p = ≈-refl
 ≈σ-sub {e = `Setn l} p = ≈-Setn (≈σ-sub {e = l} p)
 ≈σ-sub {e = `Level} p = ≈-refl
 ≈σ-sub {e = `lvl l} p = ≈-lvl (≈σ-sub {e = l} p)
@@ -319,7 +314,7 @@ _≈ᶜ_ : ∀ {n} → Context n → Context n → Set
   = ⊢-subst (≈-Γ-⊢ (≈-ext Γ₁≈Γ₂ ≈-refl) t'⊢t) (≈-Γ-⊢ Γ₁≈Γ₂ ⊢u₁) (≈-Γ-⊢ Γ₁≈Γ₂ ⊢u₂) (≈-Γ-⊢ Γ₁≈Γ₂ ⊢≡) (≈-Γ-⊢ Γ₁≈Γ₂ ⊢t[u₁])
 -- New
 ≈-Γ-⊢ Γ₁≈Γ₂ (⊢-Setn ⊢l) = ⊢-Setn (≈-Γ-⊢ₗ Γ₁≈Γ₂ ⊢l)
-≈-Γ-⊢ Γ₁≈Γ₂ (⊢-Setω ⊢l) = ⊢-Setω (≈-Γ-⊢ₗ Γ₁≈Γ₂ ⊢l)
+≈-Γ-⊢ Γ₁≈Γ₂ ⊢-Setω = ⊢-Setω
 ≈-Γ-⊢ Γ₁≈Γ₂ (⊢-lvl ⊢l) = ⊢-lvl (≈-Γ-⊢ₗ Γ₁≈Γ₂ ⊢l)
 ≈-Γ-⊢ Γ₁≈Γ₂ ⊢-Level = ⊢-Level
 ≈-Γ-⊢ Γ₁≈Γ₂ (⊢-Set<Setω ⊢A) = ⊢-Set<Setω (≈-Γ-⊢ Γ₁≈Γ₂ ⊢A)

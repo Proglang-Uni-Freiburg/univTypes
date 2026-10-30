@@ -1,7 +1,8 @@
 module univTypes.SubjectReduction.LevelEqualityProperties where
 
-open import Data.Nat using (suc)
+open import Data.Nat using (ℕ; suc)
 open import Data.Product using (_×_) renaming (_,_ to ⟨_,_⟩)
+open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 
 open import Data.Fin using (Fin; zero; suc)
 open import univTypes.SubjectReduction.Specification
@@ -17,7 +18,7 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
   ≋-λ     : ∀ {n} {e e' : Term (suc n)} → e ~ e' → `λ e ≋ `λ e'
   ≋-·     : ∀ {n} {e₁ e₁' e₂ e₂' : Term n} → e₁ ~ e₁' → e₂ ~ e₂' → e₁ · e₂ ≋ e₁' · e₂'
   ≋-∀     : ∀ {n} {t₁ t₁' : Term n} {t₂ t₂'} → t₁ ~ t₁' → t₂ ~ t₂' → ∀[x⦂ t₁ ] t₂ ≋ ∀[x⦂ t₁' ] t₂'
-  ≋-Setω  : ∀ {n} {l l' : Lvl n} → l ~ l' → `Setω l ≋ `Setω l'
+  ≋-Setω  : ∀ {n} {l : ℕ} → `Setω_ {n} l ≋ `Setω l
   ≋-Setn  : ∀ {n} {l l' : Lvl n} → l ~ l' → `Setn l ≋ `Setn l'
   ≋-Level : ∀ {n} → `Level {n} ≋ `Level
   ≋-lvl   : ∀ {n} {l l' : Lvl n} → l ~ l' → `lvl l ≋ `lvl l'
@@ -37,7 +38,7 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ≋-reflexive (`λ e)           = ≋-λ ~-refl
 ≋-reflexive (e₁ · e₂)        = ≋-· ~-refl ~-refl
 ≋-reflexive (∀[x⦂ t₁ ] t₂)   = ≋-∀ ~-refl ~-refl
-≋-reflexive (`Setω l)        = ≋-Setω ~-refl
+≋-reflexive (`Setω l)        = ≋-Setω
 ≋-reflexive (`Setn l)        = ≋-Setn ~-refl
 ≋-reflexive `Level           = ≋-Level
 ≋-reflexive (`lvl l)         = ≋-lvl ~-refl
@@ -58,7 +59,7 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ≋-sym (≋-λ p)         = ≋-λ (~-sym p)
 ≋-sym (≋-· p q)       = ≋-· (~-sym p) (~-sym q)
 ≋-sym (≋-∀ p q)       = ≋-∀ (~-sym p) (~-sym q)
-≋-sym (≋-Setω p)      = ≋-Setω (~-sym p)
+≋-sym ≋-Setω          = ≋-Setω
 ≋-sym (≋-Setn p)      = ≋-Setn (~-sym p)
 ≋-sym ≋-Level         = ≋-Level
 ≋-sym (≋-lvl p)       = ≋-lvl (~-sym p)
@@ -76,7 +77,7 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ≋-trans (≋-λ p)           (≋-λ p')             = ≋-λ (~-trans p p')
 ≋-trans (≋-· p q)         (≋-· p' q')          = ≋-· (~-trans p p') (~-trans q q')
 ≋-trans (≋-∀ p q)         (≋-∀ p' q')          = ≋-∀ (~-trans p p') (~-trans q q')
-≋-trans (≋-Setω p)        (≋-Setω p')          = ≋-Setω (~-trans p p')
+≋-trans ≋-Setω            ≋-Setω               = ≋-Setω
 ≋-trans (≋-Setn p)        (≋-Setn p')          = ≋-Setn (~-trans p p')
 ≋-trans ≋-Level           ≋-Level              = ≋-Level
 ≋-trans (≋-lvl p)         (≋-lvl p')           = ≋-lvl (~-trans p p')
@@ -102,7 +103,6 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ~→≋ (~-λ p)         = ≋-λ p
 ~→≋ (~-· p q)       = ≋-· p q
 ~→≋ (~-∀ p q)       = ≋-∀ p q
-~→≋ (~-Setω p)      = ≋-Setω p
 ~→≋ (~-Setn p)      = ≋-Setn p
 ~→≋ (~-lvl p)       = ≋-lvl p
 ~→≋ (~-latom p)     = ≋-level (~-latom p)
@@ -130,9 +130,9 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ~-∀-inj p with ~→≋ p
 ... | ≋-∀ q r = ⟨ q , r ⟩
 
-~-Setω-inj : ∀ {n} {l l' : Lvl n} → `Setω l ~ `Setω l' → l ~ l'
+~-Setω-inj : ∀ {n} {l l' : ℕ} → `Setω_ {n} l ~ `Setω l' → l ≡ l'
 ~-Setω-inj p with ~→≋ p
-... | ≋-Setω q = q
+... | ≋-Setω = refl
 
 ~-Setn-inj : ∀ {n} {l l' : Lvl n} → `Setn l ~ `Setn l' → l ~ l'
 ~-Setn-inj p with ~→≋ p
@@ -183,7 +183,6 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ~-ren ρ (~-λ p)         = ~-λ (~-ren (extᵣ ρ) p)
 ~-ren ρ (~-· p q)       = ~-· (~-ren ρ p) (~-ren ρ q)
 ~-ren ρ (~-∀ p q)       = ~-∀ (~-ren ρ p) (~-ren (extᵣ ρ) q)
-~-ren ρ (~-Setω p)      = ~-Setω (~-ren ρ p)
 ~-ren ρ (~-Setn p)      = ~-Setn (~-ren ρ p)
 ~-ren ρ (~-lvl p)       = ~-lvl (~-ren ρ p)
 ~-ren ρ (~-latom p)     = ~-latom (~-ren ρ p)
@@ -209,7 +208,6 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ~-sub σ (~-λ p)         = ~-λ (~-sub (extₛ σ) p)
 ~-sub σ (~-· p q)       = ~-· (~-sub σ p) (~-sub σ q)
 ~-sub σ (~-∀ p q)       = ~-∀ (~-sub σ p) (~-sub (extₛ σ) q)
-~-sub σ (~-Setω p)      = ~-Setω (~-sub σ p)
 ~-sub σ (~-Setn p)      = ~-Setn (~-sub σ p)
 ~-sub σ (~-lvl p)       = ~-lvl (~-sub σ p)
 ~-sub σ (~-latom p)     = ~-latom (~-sub σ p)
@@ -237,7 +235,7 @@ _~σ_ : ∀ {m n} → Sub m n → Sub m n → Set
 ~σ-sub p (`λ e)           = ~-λ (~σ-sub (~σ-ext p) e)
 ~σ-sub p (e₁ · e₂)        = ~-· (~σ-sub p e₁) (~σ-sub p e₂)
 ~σ-sub p (∀[x⦂ t₁ ] t₂)   = ~-∀ (~σ-sub p t₁) (~σ-sub (~σ-ext p) t₂)
-~σ-sub p (`Setω l)        = ~-Setω (~σ-sub p l)
+~σ-sub p (`Setω l)        = ~-refl
 ~σ-sub p (`Setn l)        = ~-Setn (~σ-sub p l)
 ~σ-sub p `Level           = ~-refl
 ~σ-sub p (`lvl l)         = ~-lvl (~σ-sub p l)

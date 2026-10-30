@@ -1,6 +1,6 @@
 module univTypes.SubjectReduction.Specification.Typing where
 
-open import Data.Nat using (ℕ; zero; suc)
+open import Data.Nat using (ℕ; zero; suc) renaming (_⊔_ to _⊔ℕ_)
 open import Relation.Binary.PropositionalEquality using (_≡_)
 
 open import Data.Fin using (Fin; zero; suc)
@@ -32,7 +32,7 @@ data _⊢_⦂_ where
     → Γ ⊢ ` x ⦂ t
 
   -- Every type is in some Setω l (small types via ⊢-Set<Setω).
-  ⊢-λ : ∀ {n} {Γ : Context n} {e : Term (suc n)} {t₁ : Term n} {l : Lvl n} {t₂ : Term (suc n)}
+  ⊢-λ : ∀ {n} {Γ : Context n} {e : Term (suc n)} {t₁ : Term n} {l : ℕ} {t₂ : Term (suc n)}
     → Γ ⊢ t₁ ⦂ `Setω l
     → Γ , t₁ ⊢ e ⦂ t₂
       -----------------------
@@ -52,17 +52,16 @@ data _⊢_⦂_ where
       -- succ l₁
     → Γ ⊢ ∀[x⦂ t₁ ] t₂ ⦂ `Setn (l₁ `⊔ l₂)
 
-  ⊢-∀ω : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ l₂ : Lvl n} {t₂ : Term (suc n)}
+  -- Setω levels are natural numbers, so the codomain level cannot mention x.
+  ⊢-∀ω : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ l₂ : ℕ} {t₂ : Term (suc n)}
     → Γ ⊢ t₁ ⦂ `Setω l₁
-    -- SetOmega Nat number nicht level
-    → Γ , t₁ ⊢ t₂ ⦂ `Setω (ren wk l₂)
-      -- succ l₁
+    → Γ , t₁ ⊢ t₂ ⦂ `Setω l₂
       ------------------------------------
-    → Γ ⊢ ∀[x⦂ t₁ ] t₂ ⦂ `Setω (l₁ `⊔ l₂)
+    → Γ ⊢ ∀[x⦂ t₁ ] t₂ ⦂ `Setω (l₁ ⊔ℕ l₂)
 
   -- The codomain level may mention x (e.g. ∀ l → Set l). Overlaps with
   -- ⊢-∀ when it does not, which is harmless because of ⊢-Set<Setω.
-  ⊢-∀-dep : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ : Lvl n} {t₂ : Term (suc n)} {l₂ : Lvl (suc n)}
+  ⊢-∀-dep : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ : ℕ} {t₂ : Term (suc n)} {l₂ : Lvl (suc n)}
     → Γ ⊢ t₁ ⦂ `Setω l₁
     → Γ , t₁ ⊢ t₂ ⦂ `Setn l₂
       ------------------------------
@@ -81,13 +80,13 @@ data _⊢_⦂_ where
       ------------------------------------
     → Γ ⊢ ∃[x⦂ t₁ ] t₂ ⦂ `Setn (l₁ `⊔ l₂)
 
-  ⊢-∃ω : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ l₂ : Lvl n} {t₂ : Term (suc n)}
+  ⊢-∃ω : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ l₂ : ℕ} {t₂ : Term (suc n)}
     → Γ ⊢ t₁ ⦂ `Setω l₁
-    → Γ , t₁ ⊢ t₂ ⦂ `Setω (ren wk l₂)
+    → Γ , t₁ ⊢ t₂ ⦂ `Setω l₂
       ------------------------------------
-    → Γ ⊢ ∃[x⦂ t₁ ] t₂ ⦂ `Setω (l₁ `⊔ l₂)
+    → Γ ⊢ ∃[x⦂ t₁ ] t₂ ⦂ `Setω (l₁ ⊔ℕ l₂)
 
-  ⊢-∃-dep : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ : Lvl n} {t₂ : Term (suc n)} {l₂ : Lvl (suc n)}
+  ⊢-∃-dep : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ : ℕ} {t₂ : Term (suc n)} {l₂ : Lvl (suc n)}
     → Γ ⊢ t₁ ⦂ `Setω l₁
     → Γ , t₁ ⊢ t₂ ⦂ `Setn l₂
       ------------------------------
@@ -135,8 +134,7 @@ data _⊢_⦂_ where
     → Γ ⊢ `Setn l ⦂ (`Setn (`lsuc l))
 
   ⊢-Setω : ∀ {n} {Γ : Context n} {l}
-    → Γ ⊢ₗ l
-    → Γ ⊢ `Setω l ⦂ (`Setω (`lsuc l))
+    → Γ ⊢ `Setω l ⦂ (`Setω (suc l))
 
   ⊢-lvl : ∀ {n} {Γ : Context n} {l}
     → Γ ⊢ₗ l
@@ -150,7 +148,7 @@ data _⊢_⦂_ where
   ⊢-Set<Setω : ∀ {n} {Γ : Context n} {A : Term n} {l : Lvl n}
     → Γ ⊢ A ⦂ `Setn l
       -------------------
-    → Γ ⊢ A ⦂ `Setω `lzero
+    → Γ ⊢ A ⦂ `Setω 0
 
   -- Remove
 --  ⊢-Setω≤ : ∀ {n} {Γ : Context n} {A : Term n} {l : Lvl n}

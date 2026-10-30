@@ -81,7 +81,7 @@ encode (` x)            = leaf (toℕ x)
 encode (`λ e)           = node (leaf 1 ∷ encode e ∷ [])
 encode (e₁ · e₂)        = node (leaf 2 ∷ encode e₁ ∷ encode e₂ ∷ [])
 encode (∀[x⦂ t₁ ] t₂)   = node (leaf 3 ∷ encode t₁ ∷ encode t₂ ∷ [])
-encode (`Setω l)        = node (leaf 4 ∷ encode l ∷ [])
+encode (`Setω l)        = node (leaf 4 ∷ leaf l ∷ [])
 encode (`Setn l)        = node (leaf 5 ∷ encode l ∷ [])
 encode `Level           = node (leaf 6 ∷ [])
 encode `lzero           = node (leaf 7 ∷ [])
@@ -160,7 +160,7 @@ mutual
   nf (`λ e)           = `λ (nf e)
   nf (e₁ · e₂)        = nf e₁ · nf e₂
   nf (∀[x⦂ t₁ ] t₂)   = ∀[x⦂ nf t₁ ] nf t₂
-  nf (`Setω l)        = `Setω (nf l)
+  nf (`Setω l)        = `Setω l
   nf (`Setn l)        = `Setn (nf l)
   nf `Level           = `Level
   nf (`lvl l)         = `lvl (nf l)

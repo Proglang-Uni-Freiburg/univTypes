@@ -104,7 +104,7 @@ mutual
   nf-idem (`λ e)           = cong `λ_ (nf-idem e)
   nf-idem (e₁ · e₂)        = cong₂ _·_ (nf-idem e₁) (nf-idem e₂)
   nf-idem (∀[x⦂ t₁ ] t₂)   = cong₂ ∀[x⦂_]_ (nf-idem t₁) (nf-idem t₂)
-  nf-idem (`Setω l)        = cong `Setω_ (nf-idem l)
+  nf-idem (`Setω l)        = refl
   nf-idem (`Setn l)        = cong `Setn_ (nf-idem l)
   nf-idem `Level           = refl
   nf-idem (`lvl l)         = cong `lvl (nf-idem l)
@@ -149,7 +149,6 @@ complete (⊔-lsuc {l = l}) = cong readback (join-shift (flatten l))
 complete (~-λ p) = cong `λ_ (complete p)
 complete (~-· p q) = cong₂ _·_ (complete p) (complete q)
 complete (~-∀ p q) = cong₂ ∀[x⦂_]_ (complete p) (complete q)
-complete (~-Setω p) = cong `Setω_ (complete p)
 complete (~-Setn p) = cong `Setn_ (complete p)
 complete (~-lvl p) = cong `lvl (complete p)
 complete (~-latom p) = cong `latom (complete p)

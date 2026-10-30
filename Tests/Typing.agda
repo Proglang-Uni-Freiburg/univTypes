@@ -10,29 +10,33 @@ open import univTypes.SubjectReduction.Specification
 ⊢Set : ∀ {n} {Γ : Context n} → Γ ⊢ `Set ⦂ `Setn (`lsuc `lzero)
 ⊢Set = ⊢-Setn ⊢-lzero
 
--- ∀ (l : Level) → Set l  :  Setω lzero
-level-poly : ∅ ⊢ ∀[x⦂ `Level ] `Setn (`latom (` zero)) ⦂ `Setω `lzero
+-- ∀ (l : Level) → Set l  :  Setω₀
+level-poly : ∅ ⊢ ∀[x⦂ `Level ] `Setn (`latom (` zero)) ⦂ `Setω 0
 level-poly = ⊢-∀-dep (⊢-Set<Setω ⊢-Level) (⊢-Setn (⊢-latom (⊢-` zero refl)))
 
 -- ∀ (A : Set) → A  :  Set (lsuc lzero ⊔ lzero)
 poly-type : ∅ ⊢ ∀[x⦂ `Set ] (` zero) ⦂ `Setn (`lsuc `lzero `⊔ `lzero)
 poly-type = ⊢-∀ ⊢Set (⊢-` zero refl)
 
--- Set ≤ Setω lzero ≤ Setω (lsuc lzero)
--- set-in-setω₁ : ∅ ⊢ `Set ⦂ `Setω (`lsuc `lzero)
--- set-in-setω₁ = ⊢-Setω≤ (⊢-Set<Setω ⊢Set)
+-- Setω₀  :  Setω₁
+setω₀-in-setω₁ : ∅ ⊢ `Setω 0 ⦂ `Setω 1
+setω₀-in-setω₁ = ⊢-Setω
 
--- ∀ (A : Setω lzero) → A
-large : ∅ ⊢ ∀[x⦂ `Setω `lzero ] (` zero) ⦂ `Setω (`lsuc `lzero `⊔ `lzero)
-large = ⊢-∀ω (⊢-Setω ⊢-lzero) (⊢-` zero refl)
+-- ∀ (A : Setω₀) → A  :  Setω₁     (Setω levels are natural numbers: 1 ⊔ 0 = 1)
+large : ∅ ⊢ ∀[x⦂ `Setω 0 ] (` zero) ⦂ `Setω 1
+large = ⊢-∀ω ⊢-Setω (⊢-` zero refl)
+
+-- Σ (A : Setω₀) A  :  Setω₁
+large-sigma : ∅ ⊢ ∃[x⦂ `Setω 0 ] (` zero) ⦂ `Setω 1
+large-sigma = ⊢-∃ω ⊢-Setω (⊢-` zero refl)
 
 -- λ A. λ x. x  :  ∀ (A : Set) → A → A     (⊢-λ with domains lifted to Setω)
 poly-id : ∅ ⊢ `λ `λ (` zero) ⦂ ∀[x⦂ `Set ] ∀[x⦂ ` zero ] (` suc zero)
 poly-id = ⊢-λ (⊢-Set<Setω ⊢Set)
             (⊢-λ (⊢-Set<Setω {l = `lzero} (⊢-` zero refl)) (⊢-` zero refl))
 
--- Σ (l : Level) (Set l)  :  Setω lzero     (level-dependent ∃)
-level-sigma : ∅ ⊢ ∃[x⦂ `Level ] `Setn (`latom (` zero)) ⦂ `Setω `lzero
+-- Σ (l : Level) (Set l)  :  Setω₀     (level-dependent ∃)
+level-sigma : ∅ ⊢ ∃[x⦂ `Level ] `Setn (`latom (` zero)) ⦂ `Setω 0
 level-sigma = ⊢-∃-dep (⊢-Set<Setω ⊢-Level) (⊢-Setn (⊢-latom (⊢-` zero refl)))
 
 -- lzero ≡ lzero  :  Set     (Level : Set lzero)
@@ -47,8 +51,8 @@ lift = ⊢-λ (⊢-Set<Setω ⊢-Level) (⊢-Setn (⊢-lsuc (⊢-latom (⊢-` ze
 ⊔-value : Value {n = 0} (`lzero `⊔ `lsuc `lzero)
 ⊔-value = val-⊔ val-lzero (val-lsuc val-lzero)
 
-setω-value : Value {n = 0} (`Setω (`lzero `⊔ `lzero))
-setω-value = val-Setω (val-⊔ val-lzero val-lzero)
+setω-value : Value {n = 0} (`Setω 3)
+setω-value = val-Setω
 
 atom-value : Value {n = 1} (`latom (` zero) `⊔ `lzero)
 atom-value = val-⊔ (val-latom neu-`) val-lzero

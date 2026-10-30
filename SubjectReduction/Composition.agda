@@ -31,7 +31,7 @@ ext-dist-∘ᵣᵣ ρ₁ ρ₂ = fun-ext eq
 fusion-∘ᵣᵣ : ∀ {s n₁ n₂ n₃} (ρ₁ : Ren n₂ n₃) (ρ₂ : Ren n₁ n₂) (e : Tm s n₁)
   → ren ρ₁ (ren ρ₂ e) ≡ ren (ρ₁ ∘ᵣᵣ ρ₂) e
 fusion-∘ᵣᵣ ρ₁ ρ₂ (` x) = refl
-fusion-∘ᵣᵣ ρ₁ ρ₂ (`Setω e) = cong `Setω_ (fusion-∘ᵣᵣ ρ₁ ρ₂ e)
+fusion-∘ᵣᵣ ρ₁ ρ₂ (`Setω e) = refl
 fusion-∘ᵣᵣ ρ₁ ρ₂ (`Setn e) = cong `Setn_  (fusion-∘ᵣᵣ ρ₁ ρ₂ e)
 fusion-∘ᵣᵣ ρ₁ ρ₂ `Level = refl
 fusion-∘ᵣᵣ ρ₁ ρ₂ (`lvl e) = cong `lvl (fusion-∘ᵣᵣ ρ₁ ρ₂ e)
@@ -76,7 +76,7 @@ ext-dist-∘ₛᵣ _ _ = fun-ext λ{zero → refl; (suc x) → refl }
 fusion-∘ₛᵣ : ∀ {s n₁ n₂ n₃} (σ₁ : Sub n₂ n₃) (ρ₂ : Ren n₁ n₂) (e : Tm s n₁)
   → sub σ₁ (ren ρ₂ e) ≡ sub (σ₁ ∘ₛᵣ ρ₂) e
 fusion-∘ₛᵣ σ ρ (` x)                                                            = refl
-fusion-∘ₛᵣ σ ρ (`Setω e) rewrite fusion-∘ₛᵣ σ ρ e = refl
+fusion-∘ₛᵣ σ ρ (`Setω e) = refl
 fusion-∘ₛᵣ σ ρ (`Setn e) rewrite fusion-∘ₛᵣ σ ρ e = refl
 fusion-∘ₛᵣ σ ρ `Level = refl
 fusion-∘ₛᵣ σ ρ (`lvl e) rewrite fusion-∘ₛᵣ σ ρ e = refl
@@ -137,7 +137,7 @@ fusion-∘ᵣₛ : ∀ {s n₁ n₂ n₃} (ρ₁ : Ren n₂ n₃) (σ₂ : Sub n
   → ren ρ₁ (sub σ₂ e) ≡ sub (ρ₁ ∘ᵣₛ σ₂) e
 fusion-∘ᵣₛ ρ σ (` x)                                          = refl
 fusion-∘ᵣₛ ρ σ (`Setn e) rewrite fusion-∘ᵣₛ ρ σ e = refl
-fusion-∘ᵣₛ ρ σ (`Setω e) rewrite fusion-∘ᵣₛ ρ σ e = refl
+fusion-∘ᵣₛ ρ σ (`Setω e) = refl
 fusion-∘ᵣₛ ρ σ `Level = refl
 fusion-∘ᵣₛ ρ σ (`lvl e) rewrite fusion-∘ᵣₛ ρ σ e = refl
 fusion-∘ᵣₛ ρ σ (`latom e) rewrite fusion-∘ᵣₛ ρ σ e = refl
@@ -203,7 +203,7 @@ fusion-∘ₛₛ : ∀ {s n₁ n₂ n₃} (σ₁ : Sub n₂ n₃) (σ₂ : Sub n
   → sub σ₁ (sub σ₂ e) ≡ sub (σ₁ ∘ₛₛ σ₂) e
 fusion-∘ₛₛ σ₁ σ₂ (` x) = refl
 fusion-∘ₛₛ σ₁ σ₂ (`Setn e) rewrite fusion-∘ₛₛ σ₁ σ₂ e = refl
-fusion-∘ₛₛ σ₁ σ₂ (`Setω e) rewrite fusion-∘ₛₛ σ₁ σ₂ e = refl
+fusion-∘ₛₛ σ₁ σ₂ (`Setω e) = refl
 fusion-∘ₛₛ σ₁ σ₂ `Level = refl
 fusion-∘ₛₛ σ₁ σ₂ (`lvl e) rewrite fusion-∘ₛₛ σ₁ σ₂ e = refl
 fusion-∘ₛₛ σ₁ σ₂ (`latom e) rewrite fusion-∘ₛₛ σ₁ σ₂ e = refl
@@ -239,7 +239,7 @@ sub-id : ∀ {s n} (e : Tm s n)
   → sub idₛ e ≡ e
 sub-id (` x) = refl
 sub-id (`Setn e) = cong (`Setn_) (trans (cong (λ a → sub a e) refl) (sub-id e))
-sub-id (`Setω e) = cong (`Setω_) (trans (cong (λ a → sub a e) refl) (sub-id e))
+sub-id (`Setω e) = refl
 sub-id (`lsuc e) = cong (`lsuc) (trans (cong (λ a → sub a e) refl) (sub-id e))
 sub-id `Level = refl
 sub-id (`lvl e) = cong `lvl (sub-id e)

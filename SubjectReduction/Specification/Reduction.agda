@@ -124,10 +124,6 @@ data _↪_ : ∀ {s n} → Tm s n → Tm s n → Set where
     → l ↪ l'
     → `Setn l ↪ `Setn l'
 
-  ξ-Setω : ∀ {n} {l l' : Lvl n}
-    → l ↪ l'
-    → `Setω l ↪ `Setω l'
-
 -- Reflexive, Transitive Closure of Reduction
 
 data _↪*_ : ∀ {s n} → Tm s n → Tm s n → Set where

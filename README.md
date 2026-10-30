@@ -64,70 +64,68 @@ and depends on `standard-library`). Check a file with e.g.
 
 ## Design: universe hierarchy
 
-Two towers of universes, both indexed by level terms `l : Level`:
+Two towers of universes: `Set l` is indexed by a level term `l : Level`,
+`Setω k` by a meta-level natural number `k : ℕ`:
 
 ```
 Set l      : Set (lsuc l)
-Setω l     : Setω (lsuc l)
-Set l      ≤ Setω lzero        (for every l)
-Setω l     ≤ Setω (lsuc l)
+Setω k     : Setω (suc k)
+Set l      ≤ Setω 0            (for every l)
 ```
 
-- There are infinitely many `Setω`s, each contained in the next, so every
-  `Setω l` has a type and the hierarchy never ends at a top sort.
-- `Setω lzero` is a supertype of every `Set l`. This is what allows
+- There are infinitely many `Setω`s, so every `Setω k` has a type and the
+  hierarchy never ends at a top sort.
+- `Setω 0` is a supertype of every `Set l`. This is what allows
   level-polymorphic types such as `∀ (l : Level) → Set l` to live in
-  `Setω lzero`.
-- Unlike Agda, where `Setω`, `Setω₁`, … are indexed by meta-level
-  numbers, `Setω` here takes an object-level `Level` term. `Setω x` for a
-  level variable `x` is therefore allowed and must be handled by the
-  metatheory.
+  `Setω 0`.
+- As in Agda (`Setω`, `Setω₁`, …), the index of `Setω` is a meta-level
+  number, not a `Level` term. So `Setω` cannot depend on a level variable,
+  is unaffected by renaming, substitution, reduction and level equality,
+  and needs no well-formedness premise.
 
-Cumulativity is given by two lifting rules (no general subtyping):
+Cumulativity is a single lifting rule (no general subtyping):
 
 ```agda
-⊢-Set<Setω : Γ ⊢ A ⦂ Set l  → Γ ⊢ A ⦂ Setω lzero
-⊢-Setω≤    : Γ ⊢ A ⦂ Setω l → Γ ⊢ A ⦂ Setω (lsuc l)
+⊢-Set<Setω : Γ ⊢ A ⦂ Set l  → Γ ⊢ A ⦂ Setω 0
 ```
 
-So `Setω l₁ ≤ Setω l₂` holds only when `l₂` is `l₁` with `lsuc` applied
-some number of times, not for arbitrary `l₁ ≤ l₂` such as
-`Setω x ≤ Setω (x ⊔ y)`.
+There is no lifting between the `Setω`s: `Setω k₁ ≤ Setω k₂` does not hold
+for `k₁ < k₂`.
 
 Function types get one of three rules:
 
 ```agda
 ⊢-∀     : Γ ⊢ A ⦂ Set l₁  → Γ , A ⊢ B ⦂ Set (ren wk l₂)
         → Γ ⊢ ∀[x⦂ A ] B ⦂ Set (l₁ ⊔ l₂)
-⊢-∀ω    : Γ ⊢ A ⦂ Setω l₁ → Γ , A ⊢ B ⦂ Setω (ren wk l₂)
-        → Γ ⊢ ∀[x⦂ A ] B ⦂ Setω (l₁ ⊔ l₂)
-⊢-∀-dep : Γ ⊢ A ⦂ Setω l₁ → Γ , A ⊢ B ⦂ Set l₂          -- l₂ may mention x
-        → Γ ⊢ ∀[x⦂ A ] B ⦂ Setω l₁
+⊢-∀ω    : Γ ⊢ A ⦂ Setω k₁ → Γ , A ⊢ B ⦂ Setω k₂
+        → Γ ⊢ ∀[x⦂ A ] B ⦂ Setω (k₁ ⊔ℕ k₂)
+⊢-∀-dep : Γ ⊢ A ⦂ Setω k₁ → Γ , A ⊢ B ⦂ Set l₂          -- l₂ may mention x
+        → Γ ⊢ ∀[x⦂ A ] B ⦂ Setω k₁
 ```
 
-- In `⊢-∀` and `⊢-∀ω` the codomain level is a weakened outer level
-  (`ren wk l₂`), so it cannot mention `x`. No free-variable check is
-  involved: the rule only matches when the level has that form.
+- In `⊢-∀` the codomain level is a weakened outer level (`ren wk l₂`), so
+  it cannot mention `x`. No free-variable check is involved: the rule only
+  matches when the level has that form. In `⊢-∀ω` the codomain index is a
+  natural number, so it cannot mention `x` either.
 - `⊢-∀-dep` handles level-dependent codomains such as
-  `∀ (l : Level) → Set l : Setω lzero` (domain `Level : Set` lifted to
-  `Setω lzero`). It overlaps with `⊢-∀` when the codomain level does not
+  `∀ (l : Level) → Set l : Setω 0` (domain `Level : Set` lifted to
+  `Setω 0`). It overlaps with `⊢-∀` when the codomain level does not
   mention `x`, which is harmless because of `⊢-Set<Setω`.
 - This avoids the problem of #5810: there, the sort of a function type is
   computed from the term, so it changes when a dependency disappears under
   reduction. Here typing is a relation. Reduction and substitution can only
   remove a dependency on `x`, never create one, and a type that drops from
-  `Setω` to `Set` is still accepted via `Set l ≤ Setω lzero`.
-- A level-dependent codomain in `Setω` (`∀ (l : Level) → Setω l`) is
-  rejected: it has no upper bound in the hierarchy.
+  `Setω` to `Set` is still accepted via `Set l ≤ Setω 0`.
+- A level-dependent `Setω` (`∀ (l : Level) → Setω l`) cannot even be
+  written.
 
 `∃` follows the same three rules (`⊢-∃`, `⊢-∃ω`, `⊢-∃-dep`), so e.g.
-`Σ (l : Level) (Set l) : Setω lzero`. The other rules fit in as follows:
+`Σ (l : Level) (Set l) : Setω 0`. The other rules fit in as follows:
 
-- `⊢-λ` requires `Γ ⊢ A ⦂ Setω l` for its domain. Every type has such a
+- `⊢-λ` requires `Γ ⊢ A ⦂ Setω k` for its domain. Every type has such a
   typing (small types via `⊢-Set<Setω`), so this only rules out domains
   that are not types.
-- `Set l` and `Setω l` require the level to be well formed, `Γ ⊢ₗ l`
-  (see below).
+- `Set l` requires the level to be well formed, `Γ ⊢ₗ l` (see below).
 - Equality is small, as in Agda: `e₁ ≡ e₂ : Set l` for `t : Set l`, and
   the motive of `subst` is in `Set (ren wk l)`.
 
@@ -148,7 +146,7 @@ substitution, reduction and level equality are still single definitions:
 `latom : Term n → Lvl n          -- a term of type Level, used as a level
 -- terms (Term n), besides the usual ones
 `lvl   : Lvl n → Term n          -- a level expression, as a term of type Level
-`Setn_ `Setω_ : Lvl n → Term n
+`Setn_ : Lvl n → Term n      `Setω_ : ℕ → Term n
 ```
 
 with the reduction `` `latom (`lvl l) ↪ l ``. `Level` stays an ordinary
@@ -215,10 +213,11 @@ Transitivity follows from **Church–Rosser modulo level equality**
 Inversion of conversion (`∀[x⦂ A ] B ≈ ∀[x⦂ A' ] B'` gives `A ≈ A'` and
 `B ≈ B'`, universes are never convertible to `∀`, …) follows from shape
 lemmas: neither a reduction step nor a level equation changes the
-outermost constructor of a `∀`, `∃`, `≡`, `Set l` or `Setω l`.
+outermost constructor of a `∀`, `∃`, `≡`, `Set l` or `Setω k` (and
+nothing changes `Setω k` at all).
 
 An order on levels is derivable if needed later (e.g. for a more general
-cumulativity `Setω l₁ ≤ Setω l₂`): `l₁ ≤ l₂` iff `l₁ ⊔ l₂ ~ l₂`.
+cumulativity `Set l₁ ≤ Set l₂`): `l₁ ≤ l₂` iff `l₁ ⊔ l₂ ~ l₂`.
 
 ### Level normal form
 

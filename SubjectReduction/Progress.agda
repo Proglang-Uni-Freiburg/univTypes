@@ -2,7 +2,7 @@ module univTypes.SubjectReduction.Progress where
 
 open import Data.Empty using (⊥)
 open import Data.Maybe using (Maybe; just; nothing)
-open import Data.Nat using (suc)
+open import Data.Nat using (ℕ; suc)
 open import Data.Product renaming (_,_ to ⟨_,_⟩)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; trans; sym; cong)
@@ -44,7 +44,6 @@ head _            = nothing
 ↪-head (ξ-≡₁ _)    p = p
 ↪-head (ξ-≡₂ _)    p = p
 ↪-head (ξ-Setn _)  p = p
-↪-head (ξ-Setω _)  p = p
 ↪-head β-λ         ()
 ↪-head (ξ-λ _)     ()
 ↪-head (ξ-·₁ _)    ()
@@ -67,7 +66,7 @@ head _            = nothing
 ... | ≋-∃ _ _ = p
 ... | ≋-≡ _ _ = p
 ... | ≋-Setn _ = p
-... | ≋-Setω _ = p
+... | ≋-Setω = p
 ... | ≋-Level = p
 ~-head _ () | ≋-`
 ~-head _ () | ≋-λ _
@@ -102,7 +101,7 @@ data Canonical {n} : Head → Term n → Set where
   can-∃     : ∀ {t₁ : Term n} {t₂} → Canonical hSet (∃[x⦂ t₁ ] t₂)
   can-≡     : ∀ {e₁ e₂ : Term n} → Canonical hSet (e₁ `≡ e₂)
   can-Setn  : ∀ {l : Lvl n} → Canonical hSet (`Setn l)
-  can-Setω  : ∀ {l : Lvl n} → Canonical hSet (`Setω l)
+  can-Setω  : ∀ {l : ℕ} → Canonical hSet (`Setω l)
   can-Level : Canonical hSet `Level
 
 -- The type of an introduction form is convertible to a type with the
@@ -123,7 +122,7 @@ typed-canonical (⊢-∃ω _ _)      can-∃     = ⟨ _ , ⟨ ≈-refl , refl �
 typed-canonical (⊢-∃-dep _ _)   can-∃     = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical (⊢-≡ _ _ _)     can-≡     = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical (⊢-Setn _)      can-Setn  = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
-typed-canonical (⊢-Setω _)      can-Setω  = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
+typed-canonical ⊢-Setω          can-Setω  = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical ⊢-Level         can-Level = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical (⊢-≈ T≈T₁ ⊢e) c with typed-canonical ⊢e c
 ... | ⟨ T' , ⟨ T≈T' , hT' ⟩ ⟩ = ⟨ T' , ⟨ ≈-trans (≈-sym T≈T₁) T≈T' , hT' ⟩ ⟩
@@ -148,7 +147,7 @@ canonical ⊢e hT (val-∀ _ _)   = inj₂ (align ⊢e hT can-∀)
 canonical ⊢e hT (val-∃ _ _)   = inj₂ (align ⊢e hT can-∃)
 canonical ⊢e hT (val-≡ _ _)   = inj₂ (align ⊢e hT can-≡)
 canonical ⊢e hT (val-Setn _)  = inj₂ (align ⊢e hT can-Setn)
-canonical ⊢e hT (val-Setω _)  = inj₂ (align ⊢e hT can-Setω)
+canonical ⊢e hT val-Setω      = inj₂ (align ⊢e hT can-Setω)
 canonical ⊢e hT val-Level     = inj₂ (align ⊢e hT can-Level)
 
 --------------------------------------------------------------------------------
@@ -206,9 +205,7 @@ mutual
   progress (⊢-Setn ⊢l) with progressₗ ⊢l
   ... | inj₁ v         = inj₁ (val-Setn v)
   ... | inj₂ ⟨ _ , r ⟩ = inj₂ ⟨ _ , ξ-Setn r ⟩
-  progress (⊢-Setω ⊢l) with progressₗ ⊢l
-  ... | inj₁ v         = inj₁ (val-Setω v)
-  ... | inj₂ ⟨ _ , r ⟩ = inj₂ ⟨ _ , ξ-Setω r ⟩
+  progress ⊢-Setω = inj₁ val-Setω
   progress (⊢-lvl ⊢l) with progressₗ ⊢l
   ... | inj₁ v         = inj₁ (val-lvl v)
   ... | inj₂ ⟨ _ , r ⟩ = inj₂ ⟨ _ , ξ-lvl r ⟩
@@ -253,7 +250,6 @@ mutual
   value-normal (val-λ v)      (ξ-λ r)    = value-normal v r
   value-normal (val-∀ v _)    (ξ-∀₁ r)   = value-normal v r
   value-normal (val-∀ _ v)    (ξ-∀₂ r)   = value-normal v r
-  value-normal (val-Setω v)   (ξ-Setω r) = value-normal v r
   value-normal (val-Setn v)   (ξ-Setn r) = value-normal v r
   value-normal (val-lvl v)    (ξ-lvl r)  = value-normal v r
   value-normal (val-latom n)  (ξ-latom r) = neutral-normal n r

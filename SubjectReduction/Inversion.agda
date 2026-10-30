@@ -115,26 +115,25 @@ invert-≈-Setn : ∀ {n} {l l' : Lvl n} →
 invert-≈-Setn (mk-≈ x p q) with ↪~*-Setn-shape p | ↪~*-Setn-shape q
 ... | ⟨ a , ⟨ refl , l↪~*a ⟩ ⟩ | ⟨ _ , ⟨ refl , l'↪~*a ⟩ ⟩ = mk-≈ a l↪~*a l'↪~*a
 
-↪~-Setω-shape : ∀ {n} {t : Term n} {l : Lvl n} →
+↪~-Setω-shape : ∀ {n} {t : Term n} {l : ℕ} →
   `Setω l ↪~ t →
-  ∃[ l' ] t ≡ `Setω l' × (l ↪~* l')
-↪~-Setω-shape (↪~-↪ (ξ-Setω r)) = ⟨ _ , ⟨ refl , ↪~*-step (↪~-↪ r) ↪~*-refl ⟩ ⟩
+  t ≡ `Setω l
+↪~-Setω-shape (↪~-↪ ())
 ↪~-Setω-shape (↪~-~ p) with ~→≋ p
-... | ≋-Setω q = ⟨ _ , ⟨ refl , ~→↪~* q ⟩ ⟩
+... | ≋-Setω = refl
 
-↪~*-Setω-shape : ∀ {n} {t : Term n} {l : Lvl n} →
+↪~*-Setω-shape : ∀ {n} {t : Term n} {l : ℕ} →
   `Setω l ↪~* t →
-  ∃[ l' ] t ≡ `Setω l' × (l ↪~* l')
-↪~*-Setω-shape ↪~*-refl = ⟨ _ , ⟨ refl , ↪~*-refl ⟩ ⟩
+  t ≡ `Setω l
+↪~*-Setω-shape ↪~*-refl = refl
 ↪~*-Setω-shape (↪~*-step r rs) with ↪~-Setω-shape r
-... | ⟨ x , ⟨ refl , l↪~*x ⟩ ⟩ with ↪~*-Setω-shape rs
-... | ⟨ y , ⟨ refl , x↪~*y ⟩ ⟩ = ⟨ y , ⟨ refl , ↪~*-trans l↪~*x x↪~*y ⟩ ⟩
+... | refl = ↪~*-Setω-shape rs
 
-invert-≈-Setω : ∀ {n} {l l' : Lvl n} →
-  `Setω l ≈ `Setω l' →
-  l ≈ l'
+invert-≈-Setω : ∀ {n} {l l' : ℕ} →
+  `Setω_ {n} l ≈ `Setω l' →
+  l ≡ l'
 invert-≈-Setω (mk-≈ x p q) with ↪~*-Setω-shape p | ↪~*-Setω-shape q
-... | ⟨ a , ⟨ refl , l↪~*a ⟩ ⟩ | ⟨ _ , ⟨ refl , l'↪~*a ⟩ ⟩ = mk-≈ a l↪~*a l'↪~*a
+... | refl | refl = refl
 
 Setn≉∀ : ∀ {n} {l : Lvl n} {A : Term n} {B : Term (suc n)} → ¬ (`Setn l ≈ ∀[x⦂ A ] B)
 Setn≉∀ (mk-≈ _ p q) with ↪~*-Setn-shape p | ↪~*-∀-shape q
@@ -148,17 +147,17 @@ Setn≉≡ : ∀ {n} {l : Lvl n} {A : Term n} {B : Term n} → ¬ (`Setn l ≈ A
 Setn≉≡ (mk-≈ _ p q) with ↪~*-Setn-shape p | ↪~*-≡-shape q
 ... | ⟨ _ , ⟨ refl , _ ⟩ ⟩ | ⟨ _ , ⟨ _ , ⟨ () , _ ⟩ ⟩ ⟩
 
-Setω≉∀ : ∀ {n} {l : Lvl n} {A : Term n} {B : Term (suc n)} → ¬ (`Setω l ≈ ∀[x⦂ A ] B)
+Setω≉∀ : ∀ {n} {l : ℕ} {A : Term n} {B : Term (suc n)} → ¬ (`Setω l ≈ ∀[x⦂ A ] B)
 Setω≉∀ (mk-≈ _ p q) with ↪~*-Setω-shape p | ↪~*-∀-shape q
-... | ⟨ _ , ⟨ refl , _ ⟩ ⟩ | ⟨ _ , ⟨ _ , ⟨ () , _ ⟩ ⟩ ⟩
+... | refl | ⟨ _ , ⟨ _ , ⟨ () , _ ⟩ ⟩ ⟩
 
-Setω≉∃ : ∀ {n} {l : Lvl n} {A : Term n} {B : Term (suc n)} → ¬ (`Setω l ≈ ∃[x⦂ A ] B)
+Setω≉∃ : ∀ {n} {l : ℕ} {A : Term n} {B : Term (suc n)} → ¬ (`Setω l ≈ ∃[x⦂ A ] B)
 Setω≉∃ (mk-≈ _ p q) with ↪~*-Setω-shape p | ↪~*-∃-shape q
-... | ⟨ _ , ⟨ refl , _ ⟩ ⟩ | ⟨ _ , ⟨ _ , ⟨ () , _ ⟩ ⟩ ⟩
+... | refl | ⟨ _ , ⟨ _ , ⟨ () , _ ⟩ ⟩ ⟩
 
-Setω≉≡ : ∀ {n} {l : Lvl n} {A : Term n} {B : Term n} → ¬ (`Setω l ≈ A `≡ B)
+Setω≉≡ : ∀ {n} {l : ℕ} {A : Term n} {B : Term n} → ¬ (`Setω l ≈ A `≡ B)
 Setω≉≡ (mk-≈ _ p q) with ↪~*-Setω-shape p | ↪~*-≡-shape q
-... | ⟨ _ , ⟨ refl , _ ⟩ ⟩ | ⟨ _ , ⟨ _ , ⟨ () , _ ⟩ ⟩ ⟩
+... | refl | ⟨ _ , ⟨ _ , ⟨ () , _ ⟩ ⟩ ⟩
 
 --------------------------------------------------------------------------------
 

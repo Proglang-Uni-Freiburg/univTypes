@@ -42,7 +42,7 @@ data Tm where
   ∀[x⦂_]_ : ∀ {n} → Term n → Term (suc n) → Term n
 
     -- My Extension
-  `Setω_  : ∀ {n} (l : Lvl n) → Term n
+  `Setω_  : ∀ {n : ℕ} (l : ℕ) → Term n
   `Setn_  : ∀ {n} (l : Lvl n) → Term n
   `Level  : ∀ {n} → Term n
   `lvl    : ∀ {n} → Lvl n → Term n
