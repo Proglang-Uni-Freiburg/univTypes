@@ -85,7 +85,6 @@ subject-reduction (⊢-Setω ⊢l) (ξ-Setω l↪l')
   = ⊢-≈ (≈-sym (↪→≈ (ξ-Setω (ξ-lsuc l↪l')))) (⊢-Setω (subject-reductionₗ ⊢l l↪l'))
 subject-reduction (⊢-lvl ⊢l) (ξ-lvl l↪l') = ⊢-lvl (subject-reductionₗ ⊢l l↪l')
 subject-reduction (⊢-Set≤Setω ⊢A) A↪A' = ⊢-Set≤Setω (subject-reduction ⊢A A↪A')
-subject-reduction (⊢-Setω≤ ⊢A) A↪A' = ⊢-Setω≤ (subject-reduction ⊢A A↪A')
 
 subject-reductionₗ (⊢-latom ⊢e) (ξ-latom e↪e') = ⊢-latom (subject-reduction ⊢e e↪e')
 subject-reductionₗ (⊢-latom ⊢e) β-latom = invert-⊢lvl ⊢e

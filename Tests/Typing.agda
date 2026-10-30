@@ -19,8 +19,8 @@ poly-type : ∅ ⊢ ∀[x⦂ `Set ] (` zero) ⦂ `Setn (`lsuc `lzero `⊔ `lzero
 poly-type = ⊢-∀ ⊢Set (⊢-` zero refl)
 
 -- Set ≤ Setω lzero ≤ Setω (lsuc lzero)
-set-in-setω₁ : ∅ ⊢ `Set ⦂ `Setω (`lsuc `lzero)
-set-in-setω₁ = ⊢-Setω≤ (⊢-Set≤Setω ⊢Set)
+-- set-in-setω₁ : ∅ ⊢ `Set ⦂ `Setω (`lsuc `lzero)
+-- set-in-setω₁ = ⊢-Setω≤ (⊢-Set≤Setω ⊢Set)
 
 -- ∀ (A : Setω lzero) → A
 large : ∅ ⊢ ∀[x⦂ `Setω `lzero ] (` zero) ⦂ `Setω (`lsuc `lzero `⊔ `lzero)

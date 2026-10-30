@@ -49,11 +49,14 @@ data _⊢_⦂_ where
     → Γ ⊢ t₁ ⦂ `Setn l₁
     → Γ , t₁ ⊢ t₂ ⦂ `Setn (ren wk l₂)
       ------------------------------------
+      -- succ l₁
     → Γ ⊢ ∀[x⦂ t₁ ] t₂ ⦂ `Setn (l₁ `⊔ l₂)
 
   ⊢-∀ω : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ l₂ : Lvl n} {t₂ : Term (suc n)}
     → Γ ⊢ t₁ ⦂ `Setω l₁
+    -- SetOmega Nat number nicht level
     → Γ , t₁ ⊢ t₂ ⦂ `Setω (ren wk l₂)
+      -- succ l₁
       ------------------------------------
     → Γ ⊢ ∀[x⦂ t₁ ] t₂ ⦂ `Setω (l₁ `⊔ l₂)
 
@@ -143,15 +146,17 @@ data _⊢_⦂_ where
     → Γ ⊢ `Level ⦂ `Set
 
 -- Cumulativity
+-- rename <
   ⊢-Set≤Setω : ∀ {n} {Γ : Context n} {A : Term n} {l : Lvl n}
     → Γ ⊢ A ⦂ `Setn l
       -------------------
     → Γ ⊢ A ⦂ `Setω `lzero
 
-  ⊢-Setω≤ : ∀ {n} {Γ : Context n} {A : Term n} {l : Lvl n}
-    → Γ ⊢ A ⦂ `Setω l
-      ----------------------
-    → Γ ⊢ A ⦂ `Setω (`lsuc l)
+  -- Remove
+--  ⊢-Setω≤ : ∀ {n} {Γ : Context n} {A : Term n} {l : Lvl n}
+--    → Γ ⊢ A ⦂ `Setω l
+--      ----------------------
+--    → Γ ⊢ A ⦂ `Setω (`lsuc l)
 
 data _⊢ₗ_ where
   ⊢-latom : ∀ {n} {Γ : Context n} {e}

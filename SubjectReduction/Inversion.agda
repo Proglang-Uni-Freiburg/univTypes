@@ -177,8 +177,6 @@ invert-⊢λ' (⊢-≈ t₁≈t ⊢λ⦂t₁) with invert-⊢λ' ⊢λ⦂t₁
     = ⟨ X , ⟨ E , ⟨ _ , ⟨ ≈-trans (≈-sym t₁≈t) t₁≈∀[X]E , ⟨ X⦂Set , Γ,X⊢e⦂E ⟩ ⟩ ⟩ ⟩ ⟩
 invert-⊢λ' (⊢-Set≤Setω ⊢λ) with invert-⊢λ' ⊢λ
 ... | ⟨ _ , ⟨ _ , ⟨ _ , ⟨ Set≈∀ , _ ⟩ ⟩ ⟩ ⟩ = ⊥-elim (Setn≉∀ Set≈∀)
-invert-⊢λ' (⊢-Setω≤ ⊢λ) with invert-⊢λ' ⊢λ
-... | ⟨ _ , ⟨ _ , ⟨ _ , ⟨ Set≈∀ , _ ⟩ ⟩ ⟩ ⟩ = ⊥-elim (Setω≉∀ Set≈∀)
 
 invert-⊢λ : ∀ {n} {Γ : Context n} {e : Term (suc n)} {t₁ : Term n} {t₂ : Term (suc n)}
   → Γ ⊢ `λ e ⦂ ∀[x⦂ t₁ ] t₂
@@ -206,8 +204,6 @@ invert-⊢,' (⊢-≈ t₁≈t ⊢lr) with invert-⊢,' ⊢lr
 invert-⊢,' (⊢-, {t₁ = t₁} {t₂} ⊢l ⊢r) = ⟨ t₁ , ⟨ t₂ , ⟨  ≈-refl , ⟨ ⊢l , ⊢r ⟩ ⟩ ⟩ ⟩
 invert-⊢,' (⊢-Set≤Setω ⊢lr) with invert-⊢,' ⊢lr
 ... | ⟨ _ , ⟨ _ , ⟨ Set≈∃ , _ ⟩ ⟩ ⟩ = ⊥-elim (Setn≉∃ Set≈∃)
-invert-⊢,' (⊢-Setω≤ ⊢lr) with invert-⊢,' ⊢lr
-... | ⟨ _ , ⟨ _ , ⟨ Set≈∃ , _ ⟩ ⟩ ⟩ = ⊥-elim (Setω≉∃ Set≈∃)
 
 invert-⊢, : ∀ {n} {Γ : Context n} {l r : Term n} {t₁ : Term n} {t₂ : Term (suc n)}
   → Γ ⊢ l `, r ⦂ ∃[x⦂ t₁ ] t₂
@@ -234,8 +230,6 @@ invert-⊢refl' (⊢-≈ t₁≈t ⊢refl) with invert-⊢refl' ⊢refl
 invert-⊢refl' (⊢-refl ⊢refl) = ⟨ _ , ⟨ _ , ⟨ ≈-refl , ≈-refl ⟩ ⟩ ⟩
 invert-⊢refl' (⊢-Set≤Setω ⊢refl) with invert-⊢refl' ⊢refl
 ... | ⟨ _ , ⟨ _ , ⟨ Set≈≡ , _ ⟩ ⟩ ⟩ = ⊥-elim (Setn≉≡ Set≈≡)
-invert-⊢refl' (⊢-Setω≤ ⊢refl) with invert-⊢refl' ⊢refl
-... | ⟨ _ , ⟨ _ , ⟨ Set≈≡ , _ ⟩ ⟩ ⟩ = ⊥-elim (Setω≉≡ Set≈≡)
 
 invert-⊢refl : ∀ {n} {Γ : Context n} {u₁ u₂ : Term n}
   → Γ ⊢ `refl ⦂ u₁ `≡ u₂
@@ -254,4 +248,3 @@ invert-⊢lvl : ∀ {n} {Γ : Context n} {l : Lvl n} {t : Term n}
 invert-⊢lvl (⊢-lvl ⊢l) = ⊢l
 invert-⊢lvl (⊢-≈ _ ⊢l) = invert-⊢lvl ⊢l
 invert-⊢lvl (⊢-Set≤Setω ⊢l) = invert-⊢lvl ⊢l
-invert-⊢lvl (⊢-Setω≤ ⊢l) = invert-⊢lvl ⊢l

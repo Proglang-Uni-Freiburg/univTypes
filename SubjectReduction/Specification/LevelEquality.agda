@@ -35,6 +35,7 @@ data _~_ : ∀ {s n} → Tm s n → Tm s n → Set where
 
   -- Level equations
 
+-- equality decidable? Claude!
   ⊔-assoc : ∀ {n} {l₁ l₂ l₃ : Lvl n}
     → (l₁ `⊔ l₂) `⊔ l₃ ~ l₁ `⊔ (l₂ `⊔ l₃)
 
