@@ -144,17 +144,20 @@ data _⊢_⦂_ where
     → Γ ⊢ `Level ⦂ `Set
 
 -- Cumulativity
--- rename <
   ⊢-Set<Setω : ∀ {n} {Γ : Context n} {A : Term n} {l : Lvl n}
     → Γ ⊢ A ⦂ `Setn l
       -------------------
     → Γ ⊢ A ⦂ `Setω 0
 
-  -- Remove
 --  ⊢-Setω≤ : ∀ {n} {Γ : Context n} {A : Term n} {l : Lvl n}
 --    → Γ ⊢ A ⦂ `Setω l
 --      ----------------------
 --    → Γ ⊢ A ⦂ `Setω (`lsuc l)
+
+  ⊢-tt : ∀ {n} {Γ : Context n}
+    → Γ ⊢ `tt ⦂ `Unit
+  ⊢-Unit : ∀ {n} {Γ : Context n}
+    → Γ ⊢ `Unit ⦂ `Set
 
 data _⊢ₗ_ where
   ⊢-latom : ∀ {n} {Γ : Context n} {e}

@@ -30,6 +30,8 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
   ≋-`refl : ∀ {n} → `refl {n} ≋ `refl
   ≋-subst : ∀ {n} {t t' : Term (suc n)} {e₁ e₁' e₂ e₂' : Term n}
     → t ~ t' → e₁ ~ e₁' → e₂ ~ e₂' → `subst t e₁ e₂ ≋ `subst t' e₁' e₂'
+  ≋-`Unit : ∀ {n} → `Unit {n} ≋ `Unit
+  ≋-`tt : ∀ {n} → `tt {n} ≋ `tt
   -- level expressions are not decomposed
   ≋-level : ∀ {n} {l l' : Lvl n} → l ~ l' → l ≋ l'
 
@@ -52,6 +54,8 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ≋-reflexive (`proj₂ e)       = ≋-proj₂ ~-refl
 ≋-reflexive (e₁ `≡ e₂)       = ≋-≡ ~-refl ~-refl
 ≋-reflexive `refl            = ≋-`refl
+≋-reflexive `tt              = ≋-`tt
+≋-reflexive `Unit            = ≋-`Unit
 ≋-reflexive (`subst t e₁ e₂) = ≋-subst ~-refl ~-refl ~-refl
 
 ≋-sym : ∀ {s n} {e e' : Tm s n} → e ≋ e' → e' ≋ e
@@ -71,6 +75,8 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ≋-sym ≋-`refl         = ≋-`refl
 ≋-sym (≋-subst p q r) = ≋-subst (~-sym p) (~-sym q) (~-sym r)
 ≋-sym (≋-level p)     = ≋-level (~-sym p)
+≋-sym ≋-`tt           = ≋-`tt
+≋-sym ≋-`Unit         = ≋-`Unit
 
 ≋-trans : ∀ {s n} {e₁ e₂ e₃ : Tm s n} → e₁ ≋ e₂ → e₂ ≋ e₃ → e₁ ≋ e₃
 ≋-trans ≋-`               ≋-`                  = ≋-`
@@ -89,6 +95,8 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ≋-trans ≋-`refl           ≋-`refl              = ≋-`refl
 ≋-trans (≋-subst p q r)   (≋-subst p' q' r')   = ≋-subst (~-trans p p') (~-trans q q') (~-trans r r')
 ≋-trans (≋-level p)       (≋-level p')         = ≋-level (~-trans p p')
+≋-trans ≋-`tt             ≋-`tt                = ≋-`tt
+≋-trans ≋-`Unit           ≋-`Unit              = ≋-`Unit
 
 ~→≋ : ∀ {s n} {e e' : Tm s n} → e ~ e' → e ≋ e'
 ~→≋ {e = e} ~-refl  = ≋-reflexive e
@@ -250,6 +258,8 @@ _~σ_ : ∀ {m n} → Sub m n → Sub m n → Set
 ~σ-sub p (e₁ `≡ e₂)       = ~-≡ (~σ-sub p e₁) (~σ-sub p e₂)
 ~σ-sub p `refl            = ~-refl
 ~σ-sub p (`subst t e₁ e₂) = ~-subst (~σ-sub (~σ-ext p) t) (~σ-sub p e₁) (~σ-sub p e₂)
+~σ-sub p `tt              = ~-refl
+~σ-sub p `Unit            = ~-refl
 
 ~-[] : ∀ {s n} {e₁ e₁' : Tm s (suc n)} {e₂ e₂' : Term n}
   → e₁ ~ e₁' → e₂ ~ e₂' → e₁ [ e₂ ] ~ e₁' [ e₂' ]

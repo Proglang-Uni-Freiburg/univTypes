@@ -42,6 +42,9 @@ data Tm where
   ∀[x⦂_]_ : ∀ {n} → Term n → Term (suc n) → Term n
 
     -- My Extension
+  `Unit   : ∀ {n : ℕ} → Term n
+  `tt     : ∀ {n : ℕ} → Term n
+
   `Setω_  : ∀ {n : ℕ} (l : ℕ) → Term n
   `Setn_  : ∀ {n} (l : Lvl n) → Term n
   `Level  : ∀ {n} → Term n

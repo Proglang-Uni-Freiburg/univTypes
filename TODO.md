@@ -65,6 +65,9 @@ Design decisions are in `README.md`; this file tracks the work.
 - [x] `⊢-∃` mirrors `⊢-∀`: `⊢-∃`, `⊢-∃ω`, `⊢-∃-dep`.
 - [x] `⊢-≡` requires `Γ ⊢ t ⦂ Set l` and lives in `Set l`; the motive of
       `⊢-subst` is in `Set (ren wk l)`.
+- [x] Unit type: `` `Unit : Set `` (`⊢-Unit`) with `` `tt : `Unit `` (`⊢-tt`);
+      both are values, inert under reduction and `~`, and covered by
+      confluence, the level normaliser, subject reduction and progress.
 - [x] Proofs for the new rules: `≈-Γ-⊢`, `⊢ren` / `⊢sub` (weakened levels
       realigned with `wk-extᵣ-fusion` / `wk-extₛ-fusion`), inversion
       through the lifting rules (universes are never convertible to `∀`,

@@ -70,6 +70,12 @@ mutual
     val-refl : ∀ {n}
       → Value {n = n} `refl
 
+    val-tt : ∀ {n}
+      → Value {n = n} `tt
+
+    val-Unit : ∀ {n}
+      → Value {n = n} `Unit
+
   data Neutral : ∀ {n} → Term n → Set where
     neu-` : ∀ {n} {x : Fin n}
       → Neutral (` x)

@@ -92,6 +92,8 @@ wk-Setn-ren ρ l = ≡→≈ (cong `Setn_ (sym (wk-extᵣ-fusion ρ l)))
 ⊢ren ⊢ρ (⊢-lvl ⊢l) = ⊢-lvl (⊢renₗ ⊢ρ ⊢l)
 ⊢ren ⊢ρ ⊢-Level = ⊢-Level
 ⊢ren ⊢ρ (⊢-Set<Setω ⊢A) = ⊢-Set<Setω (⊢ren ⊢ρ ⊢A)
+⊢ren ⊢ρ ⊢-tt = ⊢-tt
+⊢ren ⊢ρ ⊢-Unit = ⊢-Unit
 
 ⊢renₗ ⊢ρ (⊢-latom ⊢e) = ⊢-latom (⊢ren ⊢ρ ⊢e)
 ⊢renₗ ⊢ρ ⊢-lzero = ⊢-lzero
@@ -157,6 +159,8 @@ wk-Setn-sub σ l = ≡→≈ (cong `Setn_ (sym (wk-extₛ-fusion σ l)))
 ⊢sub ⊢σ (⊢-lvl ⊢l) = ⊢-lvl (⊢subₗ ⊢σ ⊢l)
 ⊢sub ⊢σ ⊢-Level = ⊢-Level
 ⊢sub ⊢σ (⊢-Set<Setω ⊢A) = ⊢-Set<Setω (⊢sub ⊢σ ⊢A)
+⊢sub ⊢σ ⊢-tt = ⊢-tt
+⊢sub ⊢σ ⊢-Unit = ⊢-Unit
 
 ⊢subₗ ⊢σ (⊢-latom ⊢e) = ⊢-latom (⊢sub ⊢σ ⊢e)
 ⊢subₗ ⊢σ ⊢-lzero = ⊢-lzero

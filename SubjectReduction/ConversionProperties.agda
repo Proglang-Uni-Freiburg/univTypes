@@ -248,6 +248,8 @@ ext-≈σ ≈ₛ (suc x) = ≈-ren wk (≈ₛ x)
 ≈σ-sub {e = `proj₂ e} p = ≈-proj₂ (≈σ-sub {e = e} p)
 ≈σ-sub {e = l `≡ r} p = ≈-≡ (≈σ-sub {e = l} p) (≈σ-sub {e = r} p)
 ≈σ-sub {e = `refl} p = ≈-refl
+≈σ-sub {e = `tt} p = ≈-refl
+≈σ-sub {e = `Unit} p = ≈-refl
 ≈σ-sub {e = `subst t e₁ e₂} p = ≈-subst (≈σ-sub {e = t} (ext-≈σ p)) (≈σ-sub {e = e₁} p) (≈σ-sub {e = e₂} p)
 
 ≈→≈σ : ∀ {n} {e e' : Term n}
@@ -318,6 +320,8 @@ _≈ᶜ_ : ∀ {n} → Context n → Context n → Set
 ≈-Γ-⊢ Γ₁≈Γ₂ (⊢-lvl ⊢l) = ⊢-lvl (≈-Γ-⊢ₗ Γ₁≈Γ₂ ⊢l)
 ≈-Γ-⊢ Γ₁≈Γ₂ ⊢-Level = ⊢-Level
 ≈-Γ-⊢ Γ₁≈Γ₂ (⊢-Set<Setω ⊢A) = ⊢-Set<Setω (≈-Γ-⊢ Γ₁≈Γ₂ ⊢A)
+≈-Γ-⊢ Γ₁≈Γ₂ ⊢-tt = ⊢-tt
+≈-Γ-⊢ Γ₁≈Γ₂ ⊢-Unit = ⊢-Unit
 
 ≈-Γ-⊢ₗ Γ₁≈Γ₂ (⊢-latom ⊢e) = ⊢-latom (≈-Γ-⊢ Γ₁≈Γ₂ ⊢e)
 ≈-Γ-⊢ₗ Γ₁≈Γ₂ ⊢-lzero = ⊢-lzero

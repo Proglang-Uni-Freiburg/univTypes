@@ -25,7 +25,7 @@ open _≋_
 -- cumulativity rules move between them.)
 
 data Head : Set where
-  h∀ h∃ h≡ hSet hLevel : Head
+  h∀ h∃ h≡ hSet hLevel hUnit : Head
 
 head : ∀ {n} → Term n → Maybe Head
 head (∀[x⦂ _ ] _) = just h∀
@@ -34,6 +34,7 @@ head (_ `≡ _)     = just h≡
 head (`Setn _)    = just hSet
 head (`Setω _)    = just hSet
 head `Level       = just hLevel
+head `Unit        = just hUnit
 head _            = nothing
 
 ↪-head : ∀ {n} {t t' : Term n} {h} → t ↪ t' → head t ≡ just h → head t' ≡ just h
@@ -68,6 +69,7 @@ head _            = nothing
 ... | ≋-Setn _ = p
 ... | ≋-Setω = p
 ... | ≋-Level = p
+... | ≋-`Unit = p
 ~-head _ () | ≋-`
 ~-head _ () | ≋-λ _
 ~-head _ () | ≋-· _ _
@@ -77,6 +79,7 @@ head _            = nothing
 ~-head _ () | ≋-proj₂ _
 ~-head _ () | ≋-`refl
 ~-head _ () | ≋-subst _ _ _
+~-head _ () | ≋-`tt
 
 ↪~*-head : ∀ {n} {t t' : Term n} {h} → t ↪~* t' → head t ≡ just h → head t' ≡ just h
 ↪~*-head ↪~*-refl                p = p
@@ -97,12 +100,14 @@ data Canonical {n} : Head → Term n → Set where
   can-,     : ∀ {e₁ e₂ : Term n} → Canonical h∃ (e₁ `, e₂)
   can-refl  : Canonical h≡ `refl
   can-lvl   : ∀ {l : Lvl n} → Canonical hLevel (`lvl l)
+  can-tt    : Canonical hUnit `tt
   can-∀     : ∀ {t₁ : Term n} {t₂} → Canonical hSet (∀[x⦂ t₁ ] t₂)
   can-∃     : ∀ {t₁ : Term n} {t₂} → Canonical hSet (∃[x⦂ t₁ ] t₂)
   can-≡     : ∀ {e₁ e₂ : Term n} → Canonical hSet (e₁ `≡ e₂)
   can-Setn  : ∀ {l : Lvl n} → Canonical hSet (`Setn l)
   can-Setω  : ∀ {l : ℕ} → Canonical hSet (`Setω l)
   can-Level : Canonical hSet `Level
+  can-Unit  : Canonical hSet `Unit
 
 -- The type of an introduction form is convertible to a type with the
 -- matching head.
@@ -124,6 +129,8 @@ typed-canonical (⊢-≡ _ _ _)     can-≡     = ⟨ _ , ⟨ ≈-refl , refl �
 typed-canonical (⊢-Setn _)      can-Setn  = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical ⊢-Setω          can-Setω  = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical ⊢-Level         can-Level = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
+typed-canonical ⊢-tt            can-tt    = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
+typed-canonical ⊢-Unit          can-Unit  = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical (⊢-≈ T≈T₁ ⊢e) c with typed-canonical ⊢e c
 ... | ⟨ T' , ⟨ T≈T' , hT' ⟩ ⟩ = ⟨ T' , ⟨ ≈-trans (≈-sym T≈T₁) T≈T' , hT' ⟩ ⟩
 typed-canonical (⊢-Set<Setω ⊢e) c with typed-canonical ⊢e c
@@ -149,6 +156,8 @@ canonical ⊢e hT (val-≡ _ _)   = inj₂ (align ⊢e hT can-≡)
 canonical ⊢e hT (val-Setn _)  = inj₂ (align ⊢e hT can-Setn)
 canonical ⊢e hT val-Setω      = inj₂ (align ⊢e hT can-Setω)
 canonical ⊢e hT val-Level     = inj₂ (align ⊢e hT can-Level)
+canonical ⊢e hT val-tt        = inj₂ (align ⊢e hT can-tt)
+canonical ⊢e hT val-Unit      = inj₂ (align ⊢e hT can-Unit)
 
 --------------------------------------------------------------------------------
 
@@ -211,6 +220,8 @@ mutual
   ... | inj₂ ⟨ _ , r ⟩ = inj₂ ⟨ _ , ξ-lvl r ⟩
   progress ⊢-Level = inj₁ val-Level
   progress (⊢-Set<Setω ⊢e) = progress ⊢e
+  progress ⊢-tt = inj₁ val-tt
+  progress ⊢-Unit = inj₁ val-Unit
 
   progressₗ : ∀ {n} {Γ : Context n} {l : Lvl n} → Γ ⊢ₗ l → Progress l
   progressₗ (⊢-latom ⊢e) with progress ⊢e

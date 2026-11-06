@@ -151,6 +151,8 @@ mutual
   sound (`proj₂ e)       = ~-proj₂ (sound e)
   sound (e₁ `≡ e₂)       = ~-≡ (sound e₁) (sound e₂)
   sound `refl            = ~-refl
+  sound `Unit            = ~-refl
+  sound `tt              = ~-refl
   sound (`subst t e₁ e₂) = ~-subst (sound t) (sound e₁) (sound e₂)
 
   sem-flatten : ∀ {n} (l : Lvl n) → l ~ ⟦ flatten l ⟧

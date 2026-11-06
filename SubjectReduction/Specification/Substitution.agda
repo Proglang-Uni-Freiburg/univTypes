@@ -38,6 +38,8 @@ ren ρ (`proj₂ e)           = `proj₂ (ren ρ e)
 ren ρ `refl                = `refl
 ren ρ (e₁ `≡ e₂)           = ren ρ e₁ `≡ ren ρ e₂
 ren ρ (`subst t e₁ e₂)     = `subst (ren (extᵣ ρ) t) (ren ρ e₁) (ren ρ e₂)
+ren ρ `tt                  = `tt
+ren ρ `Unit                = `Unit
 
 wk : ∀ {n} → Ren n (suc n)
 wk x = suc x
@@ -73,6 +75,8 @@ sub σ (`proj₂ e)           = `proj₂ (sub σ e)
 sub σ `refl                = `refl
 sub σ (e₁ `≡ e₂)           = sub σ e₁ `≡ sub σ e₂
 sub σ (`subst t e₁ e₂)     = `subst (sub (extₛ σ) t) (sub σ e₁) (sub σ e₂)
+sub σ `tt                  = `tt
+sub σ `Unit                = `Unit
 
 0↦ : ∀ {n} → Term n → Sub (suc n) n
 (0↦ e) zero    = e

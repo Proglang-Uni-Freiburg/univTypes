@@ -51,6 +51,8 @@ open import univTypes.SubjectReduction.LevelEqualityProperties
 ... | (≋-≡ _ _) = ~-· (~-⁺ p) (~-⁺ q)
 ... | ≋-`refl = ~-· (~-⁺ p) (~-⁺ q)
 ... | (≋-subst _ _ _) = ~-· (~-⁺ p) (~-⁺ q)
+... | ≋-`Unit = ~-· (~-⁺ p) (~-⁺ q)
+... | ≋-`tt = ~-· (~-⁺ p) (~-⁺ q)
 ~-⁺ (~-proj₁ p) with ~→≋ p
 ... | ≋-` = ~-proj₁ (~-⁺ p)
 ... | (≋-λ _) = ~-proj₁ (~-⁺ p)
@@ -67,6 +69,8 @@ open import univTypes.SubjectReduction.LevelEqualityProperties
 ... | (≋-≡ _ _) = ~-proj₁ (~-⁺ p)
 ... | ≋-`refl = ~-proj₁ (~-⁺ p)
 ... | (≋-subst _ _ _) = ~-proj₁ (~-⁺ p)
+... | ≋-`Unit = ~-proj₁ (~-⁺ p)
+... | ≋-`tt = ~-proj₁ (~-⁺ p)
 ~-⁺ (~-proj₂ p) with ~→≋ p
 ... | ≋-` = ~-proj₂ (~-⁺ p)
 ... | (≋-λ _) = ~-proj₂ (~-⁺ p)
@@ -83,6 +87,8 @@ open import univTypes.SubjectReduction.LevelEqualityProperties
 ... | (≋-≡ _ _) = ~-proj₂ (~-⁺ p)
 ... | ≋-`refl = ~-proj₂ (~-⁺ p)
 ... | (≋-subst _ _ _) = ~-proj₂ (~-⁺ p)
+... | ≋-`Unit = ~-proj₂ (~-⁺ p)
+... | ≋-`tt = ~-proj₂ (~-⁺ p)
 ~-⁺ (~-subst t p q) with ~→≋ p
 ... | ≋-` = ~-subst (~-⁺ t) (~-⁺ p) (~-⁺ q)
 ... | (≋-λ _) = ~-subst (~-⁺ t) (~-⁺ p) (~-⁺ q)
@@ -99,6 +105,8 @@ open import univTypes.SubjectReduction.LevelEqualityProperties
 ... | (≋-≡ _ _) = ~-subst (~-⁺ t) (~-⁺ p) (~-⁺ q)
 ... | ≋-`refl = ~-⁺ q
 ... | (≋-subst _ _ _) = ~-subst (~-⁺ t) (~-⁺ p) (~-⁺ q)
+... | ≋-`Unit = ~-subst (~-⁺ t) (~-⁺ p) (~-⁺ q)
+... | ≋-`tt = ~-subst (~-⁺ t) (~-⁺ p) (~-⁺ q)
 ~-⁺ (~-latom p) with ~→≋ p
 ... | ≋-` = ~-latom (~-⁺ p)
 ... | (≋-λ _) = ~-latom (~-⁺ p)
@@ -115,6 +123,8 @@ open import univTypes.SubjectReduction.LevelEqualityProperties
 ... | (≋-≡ _ _) = ~-latom (~-⁺ p)
 ... | ≋-`refl = ~-latom (~-⁺ p)
 ... | (≋-subst _ _ _) = ~-latom (~-⁺ p)
+... | ≋-`Unit = ~-latom (~-⁺ p)
+... | ≋-`tt = ~-latom (~-⁺ p)
 --------------------------------------------------------------------------------
 -- Parallel reduction modulo level equality
 

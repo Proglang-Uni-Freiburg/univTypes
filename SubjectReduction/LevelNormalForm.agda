@@ -96,6 +96,8 @@ encode `refl            = node (leaf 15 ∷ [])
 encode (`subst t e₁ e₂) = node (leaf 16 ∷ encode t ∷ encode e₁ ∷ encode e₂ ∷ [])
 encode (`lvl l)         = node (leaf 17 ∷ encode l ∷ [])
 encode (`latom e)       = node (leaf 18 ∷ encode e ∷ [])
+encode `Unit            = node (leaf 19 ∷ [])
+encode `tt              = node (leaf 20 ∷ [])
 
 compare : ∀ {s n} → Tm s n → Tm s n → Ordering
 compare e e' = compareT (encode e) (encode e')
@@ -174,6 +176,8 @@ mutual
   nf (`proj₂ e)       = `proj₂ (nf e)
   nf (e₁ `≡ e₂)       = nf e₁ `≡ nf e₂
   nf `refl            = `refl
+  nf `Unit            = `Unit
+  nf `tt              = `tt
   nf (`subst t e₁ e₂) = `subst (nf t) (nf e₁) (nf e₂)
 
   -- The level normal form of a level expression; atoms are normalised

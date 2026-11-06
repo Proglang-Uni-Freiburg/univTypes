@@ -118,6 +118,8 @@ mutual
   nf-idem (`proj₂ e)       = cong `proj₂ (nf-idem e)
   nf-idem (e₁ `≡ e₂)       = cong₂ _`≡_ (nf-idem e₁) (nf-idem e₂)
   nf-idem `refl            = refl
+  nf-idem `Unit            = refl
+  nf-idem `tt              = refl
   nf-idem (`subst t e₁ e₂) = cong₃ `subst (nf-idem t) (nf-idem e₁) (nf-idem e₂)
 
   wf-flatten : ∀ {n} (l : Lvl n) → WF (flatten l)

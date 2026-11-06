@@ -147,6 +147,8 @@ decode tm n (node (leaf 16 ∷ t ∷ u ∷ v ∷ []))         =
   ap (zipWith `subst (decode tm (suc n) t) (decode tm n u)) (decode tm n v)
 decode tm n (node (leaf 17 ∷ t ∷ []))                 = mapᴹ `lvl (decode lv n t)
 decode lv n (node (leaf 18 ∷ t ∷ []))                 = mapᴹ `latom (decode tm n t)
+decode tm n (node (leaf 19 ∷ []))                     = just `Unit
+decode tm n (node (leaf 20 ∷ []))                     = just `tt
 decode _ _ _                                          = nothing
 
 decode-encode : ∀ {s n} (e : Tm s n) → decode s n (encode e) ≡ just e
@@ -169,6 +171,8 @@ decode-encode `refl = refl
 decode-encode (`subst t e₁ e₂) rewrite decode-encode t | decode-encode e₁ | decode-encode e₂ = refl
 decode-encode (`lvl l) rewrite decode-encode l = refl
 decode-encode (`latom e) rewrite decode-encode e = refl
+decode-encode `Unit = refl
+decode-encode `tt = refl
 
 encode-injective : ∀ {s n} {e e' : Tm s n} → encode e ≡ encode e' → e ≡ e'
 encode-injective {s} {n} {e} {e'} p =
