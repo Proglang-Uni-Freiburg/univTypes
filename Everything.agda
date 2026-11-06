@@ -1,0 +1,34 @@
+module univTypes.Everything where
+
+-- Imports every module of the project, so that typechecking this file
+-- typechecks everything. CI checks that this list is complete.
+
+import univTypes.Examples.Issue
+import univTypes.SubjectReduction.Composition
+import univTypes.SubjectReduction.Confluence
+import univTypes.SubjectReduction.ConfluenceModulo
+import univTypes.SubjectReduction.ConversionProperties
+import univTypes.SubjectReduction.Inversion
+import univTypes.SubjectReduction.LevelEqualityDecision
+import univTypes.SubjectReduction.LevelEqualityProperties
+import univTypes.SubjectReduction.LevelNormalForm
+import univTypes.SubjectReduction.LevelNormalForm.Completeness
+import univTypes.SubjectReduction.LevelNormalForm.Merge
+import univTypes.SubjectReduction.LevelNormalForm.Order
+import univTypes.SubjectReduction.LevelNormalForm.Soundness
+import univTypes.SubjectReduction.Progress
+import univTypes.SubjectReduction.Specification
+import univTypes.SubjectReduction.Specification.Axioms
+import univTypes.SubjectReduction.Specification.Conversion
+import univTypes.SubjectReduction.Specification.LevelEquality
+import univTypes.SubjectReduction.Specification.Reduction
+import univTypes.SubjectReduction.Specification.Substitution
+import univTypes.SubjectReduction.Specification.Syntax
+import univTypes.SubjectReduction.Specification.Typing
+import univTypes.SubjectReduction.Specification.Values
+import univTypes.SubjectReduction.SubjectReduction
+import univTypes.SubjectReduction.SubstitutionPreservesTyping
+import univTypes.Tests.LevelEquality
+import univTypes.Tests.LevelNormalForm
+import univTypes.Tests.Typing
+import univTypes.Util.Equality

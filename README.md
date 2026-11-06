@@ -1,5 +1,7 @@
 # UniverseLevelTypes
 
+[![Typecheck](https://git.narl.io/minze/univTypes/actions/workflows/typecheck.yml/badge.svg?branch=main)](https://git.narl.io/minze/univTypes/actions)
+
 Master Project
 
 ## Motivation
