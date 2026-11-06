@@ -27,19 +27,21 @@ jobs:
 
       - name: Install Agda and stdlib
         run: |
-          if [ ! -x ~/agda-bin/agda ]; then
+          # The release tarball contains Agda-<version>/{bin,data}.
+          if [ ! -x ~/agda-bin/bin/agda ]; then
             mkdir -p ~/agda-bin
             curl -fsSL "https://github.com/agda/agda/releases/download/${AGDA_VERSION}/Agda-${AGDA_VERSION}-linux.tar.xz" \
-              | tar xJ -C ~/agda-bin
+              | tar xJ -C ~/agda-bin --strip-components=1
           fi
           if [ ! -d ~/stdlib ]; then
-            git clone --depth 1 --branch "${STDLIB_VERSION}" https://github.com/agda/agda-stdlib ~/stdlib
+            git -c advice.detachedHead=false clone --depth 1 --branch "${STDLIB_VERSION}" https://github.com/agda/agda-stdlib ~/stdlib
           fi
-          echo "$HOME/agda-bin" >> "$GITHUB_PATH"
+          echo "$HOME/agda-bin/bin" >> "$GITHUB_PATH"
+          echo "Agda_datadir=$HOME/agda-bin/data" >> "$GITHUB_ENV"
           mkdir -p ~/.config/agda
           echo "$HOME/stdlib/standard-library.agda-lib" > ~/.config/agda/libraries
           echo "standard-library"                       > ~/.config/agda/defaults
-          ~/agda-bin/agda --version
+          Agda_datadir=~/agda-bin/data ~/agda-bin/bin/agda --version
 
       - name: Check that Everything.agda imports every module
         working-directory: univTypes
