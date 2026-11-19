@@ -3,6 +3,7 @@ module univTypes.Everything where
 -- Imports every module of the project, so that typechecking this file
 -- typechecks everything. CI checks that this list is complete.
 
+import univTypes.Decidability.Statement
 import univTypes.Examples.Issue
 import univTypes.SubjectReduction.Composition
 import univTypes.SubjectReduction.Confluence
