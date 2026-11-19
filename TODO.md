@@ -85,3 +85,15 @@ Design decisions are in `README.md`; this file tracks the work.
 - [x] **Progress** for open terms: `progress : Γ ⊢ e ⦂ t → Value e ⊎
       ∃[ e' ] e ↪ e'` (with `progressₗ` for levels), and
       `value-normal : Value e → ¬ (e ↪ e')` (`Progress.agda`).
+
+## Decidability of conversion
+
+Statements in `Decidability/Statement.agda`.
+
+- [ ] **Normalisation**: every well-typed term reduces to a normal form
+      (`Value`). Needs a logical relation (reducibility candidates), with
+      the universe hierarchy and level-dependent ∀ in `Setω`.
+- [ ] **Normal forms**: convertible normal forms are `~`-equal (from
+      `confluence-modulo` and `value-normal`).
+- [ ] **`Decidable-≈` / `Decidable-≈ₗ`**: normalise both sides and compare
+      the normal forms with `_~?_` (`LevelEqualityDecision`).

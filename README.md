@@ -56,6 +56,8 @@ treatment of level-dependent sorts for which the property holds.
   normaliser (`LevelNormalForm.agda`, correctness proofs in
   `LevelNormalForm/`) gives decidability of level equality
   (`LevelEqualityDecision.agda`); subject reduction does not depend on it.
+- `Decidability/`: decidability of conversion for well-typed terms
+  (`Statement.agda` states it; the proof is open, see `TODO.md`).
 - `Tests/`: example derivations and computational tests. A test passes if
   its file typechecks.
 
