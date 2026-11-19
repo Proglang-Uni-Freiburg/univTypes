@@ -88,12 +88,66 @@ Design decisions are in `README.md`; this file tracks the work.
 
 ## Decidability of conversion
 
-Statements in `Decidability/Statement.agda`.
+Goal: `Decidable-≈` / `Decidable-≈ₗ` for well-typed terms in well-formed
+contexts (`Decidability/Statement.agda`). Route: strong normalisation via a
+unary logical relation adapted from Abel, Öhman, Vezzosi (POPL 2018), then
+normalise and compare normal forms with `_~?_`.
 
-- [ ] **Normalisation**: every well-typed term reduces to a normal form
-      (`Value`). Needs a logical relation (reducibility candidates), with
-      the universe hierarchy and level-dependent ∀ in `Setω`.
-- [ ] **Normal forms**: convertible normal forms are `~`-equal (from
-      `confluence-modulo` and `value-normal`).
-- [ ] **`Decidable-≈` / `Decidable-≈ₗ`**: normalise both sides and compare
-      the normal forms with `_~?_` (`LevelEqualityDecision`).
+Constraints: existing definitions and theorems stay unchanged; everything
+new lives in `Decidability/`. `⊢-≈` keeps its form, so the fundamental
+theorem is stated *up to conversion* (validity fails: `Γ ⊢ e ⦂ t` does not
+make `t` a type, e.g. `(λy. Set) · Ω ≈ Set`).
+
+The universe / level extension is the focus of the work and comes last.
+Until then the relation is parameterised over the interpretation of
+universes (a module parameter, not a postulate), so every step typechecks.
+
+### Statements and the decision procedure
+
+- [ ] **Well-formed contexts** `⊢ Γ` (`⊢ ∅`; `⊢ Γ → Γ ⊢ A ⦂ Setω m →
+      ⊢ Γ , A`) as a new judgement; add `⊢ Γ` to `Normalisation`,
+      `Decidable-≈` and `Decidable-≈ₗ`. State SN for terms and levels.
+- [ ] **Normal forms are rigid**: `~` preserves `Value`/`Neutral`;
+      `Value v → v ↪~* u → v ~ u` (with `value-normal`).
+- [ ] **Convertible normal forms are `~`-equal** (via
+      `confluence-modulo`).
+- [ ] **Decision from normalisation**: `Normalisation → Decidable-≈`
+      (and for levels), independent of how normalisation is proven.
+- [ ] **Normaliser from SN**: recurse on the SN proof, using `progress`
+      for the next step and `subject-reduction` to keep typing.
+
+### Strong normalisation (core)
+
+- [ ] **`SN~`**: accessibility for `~ ; ↪` (closed under `~` by
+      definition, implies plain SN).
+- [ ] **Closure lemmas**: subterms, renaming (preserved and reflected),
+      neutral terms with `SN~` arguments.
+- [ ] **Weak head expansion** for `β-λ`, `β-proj₁`, `β-proj₂`,
+      `β-subst`, `β-latom`, with `~` steps interleaved.
+- [ ] **Reducible types and their interpretation** (induction-recursion,
+      kit-style as in AÖV) for neutral types, `Level`, `≡`, `∀`, `∃`,
+      Kripke over renamings; universes via the module parameter.
+- [ ] **Properties**: irrelevance; closure under `↪~*` (same
+      interpretation); convertible reducible types have equal
+      interpretations (confluence replaces AÖV's determinism of whnf);
+      CR1–CR3; renaming.
+- [ ] **Reducible substitutions** and the **fundamental theorem** up to
+      conversion, `fundamental`/`fundamentalₗ`, for all rules except the
+      universe and level-specific ones.
+
+### Universes and levels (last; focus of the work)
+
+- [ ] **Strata**: `fin k < … < ω+ m < …` (order type ω·2, well-founded),
+      matching `Setn l` and `Setω m` (`m : ℕ`).
+- [ ] **Semantic levels**: `⟦_⟧` on normal level expressions (neutral
+      atoms ↦ 0); invariant under `~` (the equations hold in
+      `(ℕ, max, suc, 0)`) and under `↪~*` (via confluence).
+- [ ] **Universe cases** of the relation: `Setn l` at `fin ⟦l⟧`,
+      `Setω m` at `ω+ m`; tie the knot by recursion on strata, then
+      discharge the module parameter.
+- [ ] **Cumulativity** of the relation (`α ≤ β`, same interpretation).
+- [ ] **Remaining cases** of the fundamental theorem: `⊢-Setn`,
+      `⊢-Setω`, `⊢-∀`/`⊢-∃` (weakened levels), `⊢-∀ω`/`⊢-∃ω`,
+      `⊢-∀-dep`/`⊢-∃-dep` (open codomain level, finite stratum below
+      `ω+ l₁`), `⊢-Set<Setω`, `⊢-lvl`, `⊢-latom`.
+- [ ] **Conclude** SN, `Normalisation`, `Decidable-≈`, `Decidable-≈ₗ`.
