@@ -63,6 +63,20 @@ Normalisationₗ = ∀ {n} {Γ : Context n} {l : Lvl n}
   → Γ ⊢ₗ l
   → ∃[ v ] l ↪* v × Value v
 
+-- Normalisation up to level equality: reduction may be interleaved with ~
+-- steps. Weaker than Normalisation, and enough for decidability.
+Normalisation~ : Set
+Normalisation~ = ∀ {n} {Γ : Context n} {e t : Term n}
+  → ⊢ Γ
+  → Γ ⊢ e ⦂ t
+  → ∃[ v ] e ↪~* v × Value v
+
+Normalisation~ₗ : Set
+Normalisation~ₗ = ∀ {n} {Γ : Context n} {l : Lvl n}
+  → ⊢ Γ
+  → Γ ⊢ₗ l
+  → ∃[ v ] l ↪~* v × Value v
+
 -- Decidability of conversion -----------------------------------------------------
 
 Decidable-≈ : Set
@@ -81,7 +95,8 @@ Decidable-≈ₗ = ∀ {n} {Γ : Context n} {l₁ l₂ : Lvl n}
   → Γ ⊢ₗ l₂
   → Dec (l₁ ≈ l₂)
 
--- Route (Decidability/Decision): strong normalisation gives normalisation
--- (with progress and subject reduction), and normalisation gives
--- decidability: convertible normal forms are ~-equal
--- (Decidability/NormalForms), which the level normaliser decides.
+-- Route (Decidability/Decision): normalisation up to ~ gives decidability,
+-- since convertible normal forms are ~-equal (Decidability/NormalForms),
+-- which the level normaliser decides. Normalisation up to ~ follows from the
+-- inductive characterisation of SN (Decidability/SN); accessibility (SN
+-- above) also gives it, with progress and subject reduction.

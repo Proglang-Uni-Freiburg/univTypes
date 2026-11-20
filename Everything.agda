@@ -5,6 +5,7 @@ module univTypes.Everything where
 
 import univTypes.Decidability.Decision
 import univTypes.Decidability.NormalForms
+import univTypes.Decidability.SN
 import univTypes.Decidability.Statement
 import univTypes.Examples.Issue
 import univTypes.SubjectReduction.Composition

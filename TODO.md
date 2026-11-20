@@ -121,12 +121,19 @@ universes (a module parameter, not a postulate), so every step typechecks.
 
 ### Strong normalisation (core)
 
-- [ ] **`SN~`**: accessibility for `~ ; ↪` (closed under `~` by
-      definition, implies plain SN).
-- [ ] **Closure lemmas**: subterms, renaming (preserved and reflected),
-      neutral terms with `SN~` arguments.
-- [ ] **Weak head expansion** for `β-λ`, `β-proj₁`, `β-proj₂`,
-      `β-subst`, `β-latom`, with `~` steps interleaved.
+- [x] **Inductive SN** (`Decidability/SN.agda`): `SNe` (neutral), `SN`
+      (introduction forms, weak head expansion `_⇒_` with SN side
+      conditions), closed under `~` by an explicit clause. Accessibility
+      modulo `~` (the earlier `SN~` plan) is false for levels: with
+      `a ↪ a'`, `latom a' ⊔ latom a ~ latom a' ⊔ (latom a ⊔ latom a) ↪
+      latom a' ⊔ (latom a' ⊔ latom a) ~ latom a' ⊔ latom a` is a cycle.
+- [x] **Normal forms from SN**: `nf : SN e → ∃[ v ] e ↪~* v × Value v`;
+      with `Normalisation~→Decidable-≈` this gives `SNᵢ→Decidable-≈`
+      (`Decision.agda`). The goal is now `SNᵢ` / `SNᵢₗ`: every well-typed
+      term (level) has an SN derivation.
+- [ ] **Closure lemmas** for `SN`: inversion (subterms), renaming
+      (preserved and reflected), anti-substitution of variables
+      (`SN (e [ ` x ]) → SN e`), as needed by the relation.
 - [ ] **Reducible types and their interpretation** (induction-recursion,
       kit-style as in AÖV) for neutral types, `Level`, `≡`, `∀`, `∃`,
       Kripke over renamings; universes via the module parameter.
