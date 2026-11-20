@@ -4,6 +4,7 @@ module univTypes.Everything where
 -- typechecks everything. CI checks that this list is complete.
 
 import univTypes.Decidability.Decision
+import univTypes.Decidability.LogRel
 import univTypes.Decidability.NormalForms
 import univTypes.Decidability.SN
 import univTypes.Decidability.SNProperties

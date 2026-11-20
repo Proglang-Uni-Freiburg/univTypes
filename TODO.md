@@ -131,19 +131,27 @@ universes (a module parameter, not a postulate), so every step typechecks.
       with `Normalisation~→Decidable-≈` this gives `SNᵢ→Decidable-≈`
       (`Decision.agda`). The goal is now `SNᵢ` / `SNᵢₗ`: every well-typed
       term (level) has an SN derivation.
-- [ ] **Closure lemmas** for `SN`: inversion (subterms), renaming
-      (preserved and reflected), anti-substitution of variables
-      (`SN (e [ ` x ]) → SN e`), as needed by the relation.
-- [ ] **Reducible types and their interpretation** (induction-recursion,
-      kit-style as in AÖV) for neutral types, `Level`, `≡`, `∀`, `∃`,
-      Kripke over renamings; universes via the module parameter.
-- [ ] **Properties**: irrelevance; closure under `↪~*` (same
-      interpretation); convertible reducible types have equal
-      interpretations (confluence replaces AÖV's determinism of whnf);
-      CR1–CR3; renaming.
+- [x] **Closure lemmas** for `SN` (`SNProperties.agda`): weak head
+      expansion along `⇒*`, renaming. Inversion and anti-substitution are
+      not needed: members of `∀`/`∃` carry their SN proof explicitly.
+- [x] **Reducible types and their members** (`LogRel.agda`):
+      induction-recursion, whnf via `_⇒*_`, cases neutral, `Level`,
+      `Unit`, `≡`, `∀`, `∃` (Kripke over renamings) and universes via a
+      `Kit` (with `KitLaws`), instantiated in the universe stage.
+- [x] **Conversion irrelevance** `conv`: convertible reducible types have
+      the same members (shapes via `≈-head` and `Spine≉head`; confluence
+      replaces AÖV's determinism of whnf). Covers irrelevance.
+- [x] **CR1–CR3**: members are SN (`∋→SN`), SN neutrals are members
+      (`SNe→∋`), closure under weak head expansion (`⇒-∋`, `⇒*-∋`);
+      reducible types are SN (`⊩→SN`).
+- [ ] **Renaming** of reducible types and members (Kripke monotonicity).
+- [ ] **Validity lemmas** per rule (application, λ, pairs, projections,
+      `refl`, `subst`, `latom`, `lvl`, type formers), taking reducibility
+      of the types involved as hypotheses.
 - [ ] **Reducible substitutions** and the **fundamental theorem** up to
-      conversion, `fundamental`/`fundamentalₗ`, for all rules except the
-      universe and level-specific ones.
+      conversion, `fundamental`/`fundamentalₗ`. The theorem ranges over
+      all strata, so it is assembled after the kit is instantiated; the
+      core rules go through the validity lemmas above.
 
 ### Universes and levels (last; focus of the work)
 
