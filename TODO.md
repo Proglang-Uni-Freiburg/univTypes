@@ -104,16 +104,19 @@ universes (a module parameter, not a postulate), so every step typechecks.
 
 ### Statements and the decision procedure
 
-- [ ] **Well-formed contexts** `⊢ Γ` (`⊢ ∅`; `⊢ Γ → Γ ⊢ A ⦂ Setω m →
+- [x] **Well-formed contexts** `⊢ Γ` (`⊢ ∅`; `⊢ Γ → Γ ⊢ A ⦂ Setω m →
       ⊢ Γ , A`) as a new judgement; add `⊢ Γ` to `Normalisation`,
-      `Decidable-≈` and `Decidable-≈ₗ`. State SN for terms and levels.
-- [ ] **Normal forms are rigid**: `~` preserves `Value`/`Neutral`;
-      `Value v → v ↪~* u → v ~ u` (with `value-normal`).
-- [ ] **Convertible normal forms are `~`-equal** (via
-      `confluence-modulo`).
-- [ ] **Decision from normalisation**: `Normalisation → Decidable-≈`
-      (and for levels), independent of how normalisation is proven.
-- [ ] **Normaliser from SN**: recurse on the SN proof, using `progress`
+      `Decidable-≈` and `Decidable-≈ₗ`. State SN for terms and levels
+      (`Statement.agda`).
+- [x] **Normal forms are rigid**: `~` preserves `Value`/`Neutral`;
+      `Value v → v ↪~* u → v ~ u` (with `value-normal`;
+      `NormalForms.agda`).
+- [x] **Convertible normal forms are `~`-equal** (`≈-Value`: the
+      common reduct is reached by `~` steps only).
+- [x] **Decision from normalisation**: `Normalisation → Decidable-≈`
+      (and for levels), independent of how normalisation is proven
+      (`Decision.agda`).
+- [x] **Normaliser from SN**: recurse on the SN proof, using `progress`
       for the next step and `subject-reduction` to keep typing.
 
 ### Strong normalisation (core)
