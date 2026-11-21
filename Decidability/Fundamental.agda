@@ -7,21 +7,21 @@ open import Data.Product using (Σ; _×_; ∃-syntax; proj₁; proj₂) renaming
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; subst)
 
-open import univTypes.SubjectReduction.Specification
-open import univTypes.SubjectReduction.Composition
+open import univTypes.Specification
+open import univTypes.Metatheory.Substitution
   using (_∘ᵣₛ_; _∘ₛₛ_; fusion-∘ᵣₛ; fusion-∘ₛᵣ; fusion-∘ₛₛ; ext-dist-∘ᵣₛ; swap-0↦-extₛ-fusion;
          wk-0↦-fusion; idₛ; sub-id)
-open import univTypes.SubjectReduction.ConversionProperties
+open import univTypes.Metatheory.Confluence.Conversion
   using (≈-refl; ≈-sym; ≈-trans; ≡→≈; ↪→≈; ≈-ren; ≈-sub; ≈σ-sub₁; ≈-·)
-open import univTypes.SubjectReduction.Inversion using (invert-≈-∀; invert-≈-∃; invert-≈-≡)
-open import univTypes.SubjectReduction.SubstitutionPreservesTyping using (natrec-step; natrec-step-sub)
-open import univTypes.SubjectReduction.SubjectReduction using (natrec-suc-type)
+open import univTypes.Metatheory.Typing.Inversion using (invert-≈-∀; invert-≈-∃; invert-≈-≡)
+open import univTypes.Metatheory.Typing.Substitution using (natrec-step; natrec-step-sub)
+open import univTypes.Metatheory.Typing.SubjectReduction using (natrec-suc-type)
 open import univTypes.Decidability.Statement using (⊢_; ⊢∅; ⊢,; Normalisation; Normalisationₗ; Decidable-≈; Decidable-≈ₗ)
-open import univTypes.Decidability.SN
-open import univTypes.Decidability.SNProperties
-open import univTypes.Decidability.Levels
-open import univTypes.Decidability.LogRel
-open import univTypes.Decidability.Universes
+open import univTypes.Decidability.SN.Inductive
+open import univTypes.Decidability.SN.Properties
+open import univTypes.Decidability.LogRel.LevelValue
+open import univTypes.Decidability.LogRel.Core
+open import univTypes.Decidability.LogRel.Universes
 open import univTypes.Decidability.Decision
   using (SNᵢ→Normalisation; SNᵢₗ→Normalisationₗ; SNᵢ→Decidable-≈; SNᵢₗ→Decidable-≈ₗ)
 

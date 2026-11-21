@@ -14,28 +14,28 @@ Design decisions are in `README.md`; this file tracks the work.
       equations (`Specification/LevelEquality.agda`).
 - [x] **Structure of `~` on terms.** `~→≋`: one layer of matching
       constructors; injectivity of every term constructor; different
-      constructors are never `~`-equal (`LevelEqualityProperties.agda`).
+      constructors are never `~`-equal (`Metatheory/Levels/Equality.agda`).
 - [x] **Stability.** `~` is stable under renaming and substitution
       (`~-ren`, `~-sub`, `~σ-sub`, `~-[]`).
 - [x] **Commutation with complete development.** `u ~ u' → u⁺ ~ u'⁺`
-      (`ConfluenceModulo.agda`).
+      (`Metatheory/Confluence/Modulo.agda`).
 - [x] **Church–Rosser modulo `~`.** `_↪~*_` is confluent, via the triangle
-      property of `~ ; ↪ₚ ; ~` (`ConfluenceModulo.agda`).
+      property of `~ ; ↪ₚ ; ~` (`Metatheory/Confluence/Modulo.agda`).
 - [x] **Conversion.** `≈` is a common reduct under `_↪~*_`; equivalence,
-      congruence, renaming, substitution (`ConversionProperties.agda`).
-- [x] **Downstream proofs.** `Inversion.agda`,
-      `SubstitutionPreservesTyping.agda`, `SubjectReduction.agda` (subject
+      congruence, renaming, substitution (`Metatheory/Confluence/Conversion.agda`).
+- [x] **Downstream proofs.** `Metatheory/Typing/Inversion.agda`,
+      `Metatheory/Typing/Substitution.agda`, `Metatheory/Typing/SubjectReduction.agda` (subject
       reduction holds for the full system).
 - [x] **Level normal forms.** `nf`, `compare` and its order laws,
       soundness and completeness, ported to the separate level syntax
-      (`LevelNormalForm.agda`, `LevelNormalForm/`).
+      (`Metatheory/Levels/NormalForm.agda`, `Metatheory/Levels/NormalForm/`).
 - [x] **Decidability.** `_~?_ : Dec (u ~ u')` in
-      `LevelEqualityDecision.agda`, tested by computation. Reference for
+      `Metatheory/Levels/Decision.agda`, tested by computation. Reference for
       the algebra: Bezem & Coquand, *Loop-checking and the uniform word
       problem for join-semilattices with an inflationary endomorphism*
       (TCS 2022).
 - [x] **Injectivity of `lsuc`**: `~-lsuc-inj : lsuc l ~ lsuc l' → l ~ l'`
-      via the normaliser (`LevelEqualityDecision.agda`).
+      via the normaliser (`Metatheory/Levels/Decision.agda`).
 - [ ] **η for the coercions** (optional, only if an example needs it):
       `` `lvl (`latom e) `` and `e` are not convertible (only
       `` `latom (`lvl l) ↪ l `` holds). This matters when level-typed terms
@@ -46,7 +46,7 @@ Design decisions are in `README.md`; this file tracks the work.
         needs only `T ≈ Level` from inverting `⊢-lvl` (plus `Level≉Setn`).
       - Cost: `~` hides η-redexes (`` `lvl (`latom e `⊔ `latom e) ~
         `lvl (`latom e) ↪ e ``), so `~-⁺` fails. `⁺` would have to contract
-        `` `lvl l `` whenever `nf l ≡ `latom e`, making `ConfluenceModulo`
+        `` `lvl l `` whenever `nf l ≡ `latom e`, making `Metatheory/Confluence/Modulo`
         depend on the normaliser's soundness and completeness.
       - As an equation in `~` instead: breaks `~→≋` (different heads become
         `~`-equal), so not recommended.
@@ -82,7 +82,7 @@ Design decisions are in `README.md`; this file tracks the work.
       (`⊢-natrec`) or `Setω m` (`⊢-natrecω`). Covered by level equality
       (`~-suc`, `~-natrec`), confluence, the level normaliser, subject
       reduction, progress and the decidability proofs;
-      `Tests/NatExample.agda` types plus, times and factorial.
+      `Tests/Nat.agda` types plus, times and factorial.
 
 ## Values
 
@@ -95,7 +95,7 @@ Design decisions are in `README.md`; this file tracks the work.
       full reduction relation; `Neutral` the stuck terms.
 - [x] **Progress** for open terms: `progress : Γ ⊢ e ⦂ t → Value e ⊎
       ∃[ e' ] e ↪ e'` (with `progressₗ` for levels), and
-      `value-normal : Value e → ¬ (e ↪ e')` (`Progress.agda`).
+      `value-normal : Value e → ¬ (e ↪ e')` (`Metatheory/Typing/Progress.agda`).
 
 ## Decidability of conversion
 
@@ -111,5 +111,5 @@ Design decisions are in `README.md`; this file tracks the work.
       clause (it was never needed).
 - [x] **Strong normalisation** (accessibility of `↪`):
       `strong-normalisation` / `strong-normalisationₗ`
-      (`Decidability/StrongNormalisation.agda`), by soundness of inductive
+      (`Decidability/SN/Strong.agda`), by soundness of inductive
       SN; the core is backward closure under weak head expansion.

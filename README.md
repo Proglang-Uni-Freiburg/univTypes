@@ -39,28 +39,37 @@ discussion on #5810 suggests separating level-dependent function types
 (always in `Setω`) from ordinary function types with non-dependent sorts.
 
 This project formalises a type theory with universe levels in Agda and
-proves subject reduction for it (see `SubjectReduction/`), aiming at a
+proves subject reduction for it (see `Metatheory/Typing/`), aiming at a
 treatment of level-dependent sorts for which the property holds.
 
 ## Layout and checking
 
-- `SubjectReduction/Specification/`: the specification (syntax,
-  substitution, values, reduction, level equality, conversion, typing);
-  `SubjectReduction/Specification.agda` re-exports all of it.
-- `SubjectReduction/`: the proofs. The main chain is
-  `LevelEqualityProperties` (injectivity, stability under substitution),
-  `Confluence` (Takahashi), `ConfluenceModulo` (Church–Rosser modulo level
-  equality), `ConversionProperties`, `Inversion`,
-  `SubstitutionPreservesTyping` and `SubjectReduction`; `Progress`
-  builds on `ConfluenceModulo` and `ConversionProperties`. The level
-  normaliser (`LevelNormalForm.agda`, correctness proofs in
-  `LevelNormalForm/`) gives decidability of level equality
-  (`LevelEqualityDecision.agda`); subject reduction does not depend on it.
-- `Decidability/`: decidability of conversion for well-typed terms
-  (`Statement.agda` states it, `Fundamental.agda` proves it; see
-  "Decidability of conversion" below).
-- `Tests/`: example derivations and computational tests. A test passes if
-  its file typechecks.
+```
+Theorems.agda          the main results, re-exported in one place
+Specification.agda     re-exports Specification/
+Specification/         definitions only: syntax, substitution, values,
+                       reduction, level equality, conversion, typing
+Metatheory/            proofs about the specification
+├── Substitution       fusion lemmas for renaming and substitution
+├── Levels/            level equality: structure (Equality), the level
+│                      normaliser (NormalForm, NormalForm/), Decision (_~?_)
+├── Confluence/        Parallel (Takahashi), Modulo (Church–Rosser modulo
+│                      level equality), Conversion (≈ is a congruence, …)
+└── Typing/            Inversion, Substitution, SubjectReduction, Progress
+Decidability/          decidability of conversion (see below)
+├── Statement, Decision, NormalForms, Fundamental
+├── SN/                Inductive (inductive SN), Properties, Strong
+└── LogRel/            Core (the logical relation), Lift, LevelValue,
+                       Universes
+Examples/              hand-written examples (for presentations)
+Tests/                 generated regression tests
+Util/
+```
+
+Imports go one way: `Specification` (which uses only `Util`), then
+`Metatheory`, then `Decidability`. Subject reduction does not depend on the
+level normaliser. `Examples/` and `Tests/` both typecheck as part of
+`Everything.agda`; a test passes if its file typechecks.
 
 Modules are named `univTypes.…`, so the library root is the directory
 *containing* this repository (with an `.agda-lib` there that includes `.`
@@ -148,7 +157,7 @@ rule each:
 ```
 
 with `natrec P z s zero ↪ z` and `natrec P z s (suc k) ↪ s · k · natrec P
-z s k`. `Tests/NatExample.agda` defines addition, multiplication and the
+z s k`. `Tests/Nat.agda` defines addition, multiplication and the
 factorial with it.
 An alternative formulation with an explicit `Bad` predicate is described in
 `IDEAS.md`.
@@ -192,7 +201,7 @@ lsuc (l₁ ⊔ l₂) = lsuc l₁ ⊔ lsuc l₂      l ⊔ lsuc l = lsuc l
 these equations on both sorts. The equations only relate level
 expressions, so on terms `_~_` is a pure congruence: `~`-equal terms have
 the same outermost constructor with `~`-equal arguments
-(`LevelEqualityProperties.agda`, via the one-layer relation `_≋_`). This
+(`Metatheory/Levels/Equality.agda`, via the one-layer relation `_≋_`). This
 gives injectivity of every term constructor through `~`, and shows that
 different term constructors are never `~`-equal. In particular a term is a
 redex iff every `~`-equal term is one.
@@ -219,8 +228,8 @@ transitivity hard to prove: `l ⊔ l ~ l` duplicates `l`, and the two copies
 can then be reduced differently.
 
 Transitivity follows from **Church–Rosser modulo level equality**
-(`ConfluenceModulo.agda`), an extension of Takahashi's proof
-(`Confluence.agda`):
+(`Metatheory/Confluence/Modulo.agda`), an extension of Takahashi's proof
+(`Metatheory/Confluence/Parallel.agda`):
 
 1. Complete development respects level equality: `u ~ u' → u⁺ ~ u'⁺`. In
    a redex position both sides have the same constructor (by `_≋_`), and
@@ -242,7 +251,7 @@ cumulativity `Set l₁ ≤ Set l₂`): `l₁ ≤ l₂` iff `l₁ ⊔ l₂ ~ l₂
 
 ### Level normal form
 
-`SubjectReduction/LevelNormalForm.agda` defines `nf : Tm s n → Tm s n`,
+`Metatheory/Levels/NormalForm.agda` defines `nf : Tm s n → Tm s n`,
 which normalises every level expression inside a term. A level expression
 is a tree of `lzero`, `lsuc` and `_⊔_` over *atoms* `` `latom a ``; it
 denotes `max(c, a₁ + k₁, …, aₘ + kₘ)` and is brought into a canonical shape:
@@ -264,14 +273,14 @@ All other constructors are normalised componentwise, so e.g.
 `nf (∀[x⦂ A ] B) = ∀[x⦂ nf A ] nf B`. The theorem is
 `u ~ u' ⇔ nf u ≡ nf u'`, proven in two halves:
 
-- **Soundness**, `sound : u ~ nf u` (`LevelNormalForm/Soundness.agda`).
+- **Soundness**, `sound : u ~ nf u` (`Metatheory/Levels/NormalForm/Soundness.agda`).
   A normal form `(c, [(a₁,k₁), …])` denotes the level
   `a₁+k₁ ⊔ (… ⊔ c)`; `flatten l` denotes a level `~`-equal to `l`,
   `shift` and `join` denote `lsuc` and `⊔`, and `readback` produces a level
   `~`-equal to the denotation (dropping `c` uses
   `c ≤ k → lsucᶜ lzero ⊔ lsucᵏ a ~ lsucᵏ a`).
 - **Completeness**, `complete : u ~ u' → nf u ≡ nf u'`
-  (`LevelNormalForm/Completeness.agda`), one case per equation and
+  (`Metatheory/Levels/NormalForm/Completeness.agda`), one case per equation and
   congruence. The level normal forms built by `flatten` are *well formed*:
   sorted, every offset at most the constant `c` (an atom starts at
   `c = 0`, offset 0; `shift` raises both, `join` takes maxima), and every
@@ -282,13 +291,13 @@ All other constructors are normalised componentwise, so e.g.
 
 The order on terms is defined by encoding terms as trees
 (`encode : Tm s n → Tree`, injective since it has a left inverse) and
-comparing trees lexicographically, so the order laws (`LevelNormalForm/Order.agda`)
+comparing trees lexicographically, so the order laws (`Metatheory/Levels/NormalForm/Order.agda`)
 are proven once for trees instead of for every pair of constructors.
 `merge` is commutative and idempotent on all lists; associativity holds on
 sorted lists and is proven through lookup: two sorted lists with the same
-lookup function are equal (`LevelNormalForm/Merge.agda`).
+lookup function are equal (`Metatheory/Levels/NormalForm/Merge.agda`).
 
-`LevelEqualityDecision.agda` concludes that `_~?_` decides `~`, and proves
+`Metatheory/Levels/Decision.agda` concludes that `_~?_` decides `~`, and proves
 injectivity of `lsuc` (`~-lsuc-inj : lsuc l ~ lsuc l' → l ~ l'`): `lsuc`
 takes part in the level equations, so this does not follow from the
 one-layer structure of `~`; instead `nf (lsuc l) = readback (shift
@@ -302,7 +311,7 @@ Alternatives considered are described in `IDEAS.md`.
 Reduction is full (ξ rules under every constructor, including binders), so
 `Value` describes *normal forms* and `Neutral` the stuck terms: a variable
 under applications, projections and `subst`, with normal arguments.
-`Progress.agda` proves progress for open terms:
+`Metatheory/Typing/Progress.agda` proves progress for open terms:
 
 ```agda
 progress  : Γ ⊢ e ⦂ t → Value e ⊎ ∃[ e' ] e ↪ e'
@@ -338,7 +347,7 @@ compare the normal forms with the level normaliser (`_~?_`). This is
 complete because a normal form only takes `~` steps under `↪~*`, and `~`
 preserves normal forms, so convertible normal forms are `~`-equal.
 
-**Strong normalisation** (`SN.agda`), inductively: neutral terms with SN
+**Strong normalisation** (`SN/Inductive.agda`), inductively: neutral terms with SN
 arguments, introduction forms with SN components, and closure under weak
 head expansion (with SN side conditions for discarded parts). A
 derivation yields a normal form by plain reduction (`normalisation`). SN
@@ -346,7 +355,7 @@ is about `↪` alone: accessibility modulo `~` is false for levels, since
 `~` can duplicate an atom and one copy can then be reduced, returning to a
 `~`-equal level.
 
-**Logical relation** (`LogRel.agda`), unary and untyped, adapted from
+**Logical relation** (`LogRel/Core.agda`), unary and untyped, adapted from
 Abel, Öhman, Vezzosi (POPL 2018). A reducible type weak-head reduces to a
 neutral type, `Level`, `Unit`, `ℕ`, `≡`, a universe, `∀` or `∃`; members are
 defined by induction-recursion, Kripke-style over renamings. Differences to
@@ -366,7 +375,7 @@ AÖV:
   `natrec` is reducible by induction on it, using the motive's reducible
   type at every member.
 
-**Universes** (`Universes.agda`, `Levels.agda`, `Lift.agda`). Strata
+**Universes** (`LogRel/Universes.agda`, `LogRel/LevelValue.agda`, `LogRel/Lift.agda`). Strata
 `fin 0 < fin 1 < … < ω+ 0 < ω+ 1 < …`; the relation at a stratum knows the
 universes below it, built by structural recursion (`Set k` added at
 `fin (k + 1)`, all `Set j` at `ω+ 0`, `Setω m` added at `ω+ (m + 1)`).
@@ -387,7 +396,7 @@ well-typed terms and hence `decidable-≈` and `normalisation`.
 
 **Strong normalisation** in the classical sense, every reduction sequence
 from a well-typed term is finite (`strong-normalisation`,
-`StrongNormalisation.agda`), follows by soundness of inductive SN for
+`SN/Strong.agda`), follows by soundness of inductive SN for
 accessibility. The core is backward closure under weak head expansion: a
 step from a weak head redex is the head step itself or commutes with it,
 either reducing the contractum or only the part the head step discards, so

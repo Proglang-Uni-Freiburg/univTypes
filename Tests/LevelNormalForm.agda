@@ -5,8 +5,8 @@ module univTypes.Tests.LevelNormalForm where
 
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Data.Fin using (zero; suc)
-open import univTypes.SubjectReduction.Specification hiding (_,_)
-open import univTypes.SubjectReduction.LevelNormalForm
+open import univTypes.Specification hiding (_,_)
+open import univTypes.Metatheory.Levels.NormalForm
 
 -- three level variables (term variables used as levels)
 x y z : Lvl 3
@@ -64,7 +64,7 @@ idem-nf = refl
 -- The decision procedure for level equality computes
 open import Data.Bool using (true; false)
 open import Relation.Nullary using (does)
-open import univTypes.SubjectReduction.LevelEqualityDecision using (_~?_)
+open import univTypes.Metatheory.Levels.Decision using (_~?_)
 
 d1 : does ((x `⊔ `lsuc y) ~? (`lsuc y `⊔ (x `⊔ x))) ≡ true
 d1 = refl

@@ -4,7 +4,7 @@ module univTypes.Tests.LevelEquality where
 
 open import Relation.Binary.PropositionalEquality using (refl)
 open import Data.Fin using (zero)
-open import univTypes.SubjectReduction.Specification
+open import univTypes.Specification
 
 ~→≈ : ∀ {s n} {e e' : Tm s n} → e ~ e' → e ≈ e'
 ~→≈ p = mk-≈ _ (↪~*-step (↪~-~ p) ↪~*-refl) ↪~*-refl

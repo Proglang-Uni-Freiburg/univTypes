@@ -5,7 +5,7 @@ module univTypes.Examples.Issue where
 
 open import Relation.Binary.PropositionalEquality using (refl)
 open import Data.Fin using (zero; suc)
-open import univTypes.SubjectReduction.Specification
+open import univTypes.Specification
 
 open import Agda.Primitive
 open import Agda.Builtin.Unit

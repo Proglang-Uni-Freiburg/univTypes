@@ -4,7 +4,7 @@ open import Data.Nat using (ℕ)
 open import Data.Product using (∃-syntax; _×_)
 open import Relation.Nullary using (Dec)
 
-open import univTypes.SubjectReduction.Specification
+open import univTypes.Specification
 
 -- Decidability of conversion, stated as types (to be inhabited).
 --

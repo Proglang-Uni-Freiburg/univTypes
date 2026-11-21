@@ -2,8 +2,8 @@ module univTypes.Decidability.NormalForms where
 
 open import Data.Empty using (⊥-elim)
 
-open import univTypes.SubjectReduction.Specification
-open import univTypes.SubjectReduction.Progress using (value-normal)
+open import univTypes.Specification
+open import univTypes.Metatheory.Typing.Progress using (value-normal)
 
 -- Normal forms are rigid: level equality maps normal forms to normal forms,
 -- and a normal form only reaches ~-equal terms under _↪~*_. So convertible

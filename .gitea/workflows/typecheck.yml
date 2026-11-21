@@ -55,7 +55,7 @@ jobs:
         working-directory: univTypes
         run: |
           bad=$(grep -rlE '^\s*postulate|TERMINATING|NO_POSITIVITY_CHECK|NO_UNIVERSE_CHECK|trustMe' \
-                  --include='*.agda' . | grep -v 'SubjectReduction/Specification/Axioms\.agda$' || true)
+                  --include='*.agda' . | grep -v 'Specification/Axioms\.agda$' || true)
           if [ -n "$bad" ]; then echo "Unsafe constructs found in:"; echo "$bad"; exit 1; fi
 
       # Run from the parent directory: Agda resolves `univTypes.…` relative to it.

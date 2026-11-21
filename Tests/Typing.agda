@@ -5,7 +5,7 @@ module univTypes.Tests.Typing where
 
 open import Relation.Binary.PropositionalEquality using (refl)
 open import Data.Fin using (zero; suc)
-open import univTypes.SubjectReduction.Specification
+open import univTypes.Specification
 
 ⊢Set : ∀ {n} {Γ : Context n} → Γ ⊢ `Set ⦂ `Setn (`lsuc `lzero)
 ⊢Set = ⊢-Setn ⊢-lzero
@@ -65,7 +65,7 @@ pair = ⊢-, (⊢-lvl ⊢-lzero) ⊢-tt (⊢-Set<Setω ⊢-Unit)
 open import Data.Product using () renaming (_,_ to ⟨_,_⟩)
 open import Data.Sum using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using (_≡_)
-open import univTypes.SubjectReduction.Progress using (progress)
+open import univTypes.Metatheory.Typing.Progress using (progress)
 
 -- (λ l. Set l) · lzero  :  Set (lsuc lzero), and it β-reduces
 app : ∅ ⊢ (`λ `Setn (`latom (` zero))) · `lvl `lzero ⦂ `Setn (`lsuc (`latom (`lvl `lzero)))

@@ -4,15 +4,15 @@ open import Data.Product using (∃-syntax; _×_) renaming (_,_ to ⟨_,_⟩)
 open import Data.Sum using (inj₁; inj₂)
 open import Relation.Nullary using (Dec; yes; no)
 
-open import univTypes.SubjectReduction.Specification
-open import univTypes.SubjectReduction.ConversionProperties using (≈-sym; ≈-trans)
-open import univTypes.SubjectReduction.ConfluenceModulo using (↪*→↪~*; ~→↪~*)
-open import univTypes.SubjectReduction.Progress using (progress; progressₗ)
-open import univTypes.SubjectReduction.SubjectReduction using (subject-reduction; subject-reductionₗ)
-open import univTypes.SubjectReduction.LevelEqualityDecision using (_~?_)
+open import univTypes.Specification
+open import univTypes.Metatheory.Confluence.Conversion using (≈-sym; ≈-trans)
+open import univTypes.Metatheory.Confluence.Modulo using (↪*→↪~*; ~→↪~*)
+open import univTypes.Metatheory.Typing.Progress using (progress; progressₗ)
+open import univTypes.Metatheory.Typing.SubjectReduction using (subject-reduction; subject-reductionₗ)
+open import univTypes.Metatheory.Levels.Decision using (_~?_)
 open import univTypes.Decidability.Statement
 open import univTypes.Decidability.NormalForms using (≈-Value)
-import univTypes.Decidability.SN as I
+import univTypes.Decidability.SN.Inductive as I
 
 -- The reductions of the proof, independent of how normalisation is proven:
 --   strong normalisation → normalisation → normalisation up to ~
