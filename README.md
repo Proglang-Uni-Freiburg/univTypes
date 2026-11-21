@@ -134,6 +134,22 @@ Function types get one of three rules:
 - Equality is small, as in Agda: `e₁ ≡ e₂ : Set l` for `t : Set l`, and
   the motive of `subst` is in `Set (ren wk l)`.
 
+Natural numbers (`ℕ : Set`, `zero`, `suc`) have a non-dependent-syntax
+eliminator `natrec P z s t`: the motive `P` is an ordinary term of function
+type, not a binder, and the instances of the motive are applications
+`P · t`. As for `∀`, the motive lives in `Set l` or in `Setω m`, with one
+rule each:
+
+```agda
+⊢-natrec  : Γ ⊢ P ⦂ ∀[x⦂ ℕ ] Set (ren wk l) → Γ ⊢ z ⦂ P · zero
+          → Γ ⊢ s ⦂ ∀[x⦂ ℕ ] ∀[x⦂ ren wk P · x ] (ren wk (ren wk P) · suc x)
+          → Γ ⊢ t ⦂ ℕ → Γ ⊢ natrec P z s t ⦂ P · t
+⊢-natrecω : Γ ⊢ P ⦂ ∀[x⦂ ℕ ] Setω m → …    (same premises otherwise)
+```
+
+with `natrec P z s zero ↪ z` and `natrec P z s (suc k) ↪ s · k · natrec P
+z s k`. `Tests/NatExample.agda` defines addition, multiplication and the
+factorial with it.
 An alternative formulation with an explicit `Bad` predicate is described in
 `IDEAS.md`.
 
@@ -332,7 +348,7 @@ is about `↪` alone: accessibility modulo `~` is false for levels, since
 
 **Logical relation** (`LogRel.agda`), unary and untyped, adapted from
 Abel, Öhman, Vezzosi (POPL 2018). A reducible type weak-head reduces to a
-neutral type, `Level`, `Unit`, `≡`, a universe, `∀` or `∃`; members are
+neutral type, `Level`, `Unit`, `ℕ`, `≡`, a universe, `∀` or `∃`; members are
 defined by induction-recursion, Kripke-style over renamings. Differences to
 AÖV:
 
@@ -345,6 +361,10 @@ AÖV:
   types well-formed (`(λy. Set) · Ω ≈ Set`), and the fundamental theorem
   is stated up to conversion. Reducible types are therefore not SN
   themselves; members of universes carry SN separately.
+- Members of `ℕ` are given by an inductive predicate (`Nat`): they
+  weak-head reduce to `zero`, to `suc` of a member, or to a neutral term.
+  `natrec` is reducible by induction on it, using the motive's reducible
+  type at every member.
 
 **Universes** (`Universes.agda`, `Levels.agda`, `Lift.agda`). Strata
 `fin 0 < fin 1 < … < ω+ 0 < ω+ 1 < …`; the relation at a stratum knows the

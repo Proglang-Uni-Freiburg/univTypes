@@ -77,6 +77,12 @@ Design decisions are in `README.md`; this file tracks the work.
       realigned with `wk-extᵣ-fusion` / `wk-extₛ-fusion`), inversion
       through the lifting rules (universes are never convertible to `∀`,
       `∃` or `≡`), subject reduction.
+- [x] Natural numbers: `` `ℕ : Set ``, `` `zero ``, `` `suc ``, and
+      `` `natrec P z s t `` with the motive as a function term, at `Set l`
+      (`⊢-natrec`) or `Setω m` (`⊢-natrecω`). Covered by level equality
+      (`~-suc`, `~-natrec`), confluence, the level normaliser, subject
+      reduction, progress and the decidability proofs;
+      `Tests/NatExample.agda` types plus, times and factorial.
 
 ## Values
 
