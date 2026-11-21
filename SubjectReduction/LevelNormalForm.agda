@@ -98,6 +98,10 @@ encode (`lvl l)         = node (leaf 17 ∷ encode l ∷ [])
 encode (`latom e)       = node (leaf 18 ∷ encode e ∷ [])
 encode `Unit            = node (leaf 19 ∷ [])
 encode `tt              = node (leaf 20 ∷ [])
+encode `ℕ               = node (leaf 0 ∷ leaf 0 ∷ [])
+encode `zero            = node (leaf 0 ∷ leaf 1 ∷ [])
+encode (`suc k)         = node (leaf 0 ∷ leaf 2 ∷ encode k ∷ [])
+encode (`natrec P z s t) = node (leaf 0 ∷ leaf 3 ∷ encode P ∷ encode z ∷ encode s ∷ encode t ∷ [])
 
 compare : ∀ {s n} → Tm s n → Tm s n → Ordering
 compare e e' = compareT (encode e) (encode e')
@@ -178,6 +182,10 @@ mutual
   nf `refl            = `refl
   nf `Unit            = `Unit
   nf `tt              = `tt
+  nf `ℕ               = `ℕ
+  nf `zero            = `zero
+  nf (`suc k)         = `suc (nf k)
+  nf (`natrec P z s t) = `natrec (nf P) (nf z) (nf s) (nf t)
   nf (`subst t e₁ e₂) = `subst (nf t) (nf e₁) (nf e₂)
 
   -- The level normal form of a level expression; atoms are normalised

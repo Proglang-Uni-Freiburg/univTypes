@@ -32,6 +32,11 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
     → t ~ t' → e₁ ~ e₁' → e₂ ~ e₂' → `subst t e₁ e₂ ≋ `subst t' e₁' e₂'
   ≋-`Unit : ∀ {n} → `Unit {n} ≋ `Unit
   ≋-`tt : ∀ {n} → `tt {n} ≋ `tt
+  ≋-ℕ    : ∀ {n} → `ℕ {n} ≋ `ℕ
+  ≋-zero : ∀ {n} → `zero {n} ≋ `zero
+  ≋-suc  : ∀ {n} {k k' : Term n} → k ~ k' → `suc k ≋ `suc k'
+  ≋-natrec : ∀ {n} {P P' z z' s s' t t' : Term n}
+    → P ~ P' → z ~ z' → s ~ s' → t ~ t' → `natrec P z s t ≋ `natrec P' z' s' t'
   -- level expressions are not decomposed
   ≋-level : ∀ {n} {l l' : Lvl n} → l ~ l' → l ≋ l'
 
@@ -56,6 +61,10 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ≋-reflexive `refl            = ≋-`refl
 ≋-reflexive `tt              = ≋-`tt
 ≋-reflexive `Unit            = ≋-`Unit
+≋-reflexive `ℕ               = ≋-ℕ
+≋-reflexive `zero            = ≋-zero
+≋-reflexive (`suc k)         = ≋-suc ~-refl
+≋-reflexive (`natrec P z s t) = ≋-natrec ~-refl ~-refl ~-refl ~-refl
 ≋-reflexive (`subst t e₁ e₂) = ≋-subst ~-refl ~-refl ~-refl
 
 ≋-sym : ∀ {s n} {e e' : Tm s n} → e ≋ e' → e' ≋ e
@@ -77,6 +86,10 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ≋-sym (≋-level p)     = ≋-level (~-sym p)
 ≋-sym ≋-`tt           = ≋-`tt
 ≋-sym ≋-`Unit         = ≋-`Unit
+≋-sym ≋-ℕ             = ≋-ℕ
+≋-sym ≋-zero          = ≋-zero
+≋-sym (≋-suc p)       = ≋-suc (~-sym p)
+≋-sym (≋-natrec p q r u) = ≋-natrec (~-sym p) (~-sym q) (~-sym r) (~-sym u)
 
 ≋-trans : ∀ {s n} {e₁ e₂ e₃ : Tm s n} → e₁ ≋ e₂ → e₂ ≋ e₃ → e₁ ≋ e₃
 ≋-trans ≋-`               ≋-`                  = ≋-`
@@ -97,6 +110,11 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ≋-trans (≋-level p)       (≋-level p')         = ≋-level (~-trans p p')
 ≋-trans ≋-`tt             ≋-`tt                = ≋-`tt
 ≋-trans ≋-`Unit           ≋-`Unit              = ≋-`Unit
+≋-trans ≋-ℕ               ≋-ℕ                  = ≋-ℕ
+≋-trans ≋-zero            ≋-zero               = ≋-zero
+≋-trans (≋-suc p)         (≋-suc p')           = ≋-suc (~-trans p p')
+≋-trans (≋-natrec p q r u) (≋-natrec p' q' r' u') =
+  ≋-natrec (~-trans p p') (~-trans q q') (~-trans r r') (~-trans u u')
 
 ~→≋ : ∀ {s n} {e e' : Tm s n} → e ~ e' → e ≋ e'
 ~→≋ {e = e} ~-refl  = ≋-reflexive e
@@ -122,6 +140,8 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ~→≋ (~-proj₂ p)     = ≋-proj₂ p
 ~→≋ (~-≡ p q)       = ≋-≡ p q
 ~→≋ (~-subst p q r) = ≋-subst p q r
+~→≋ (~-suc p)       = ≋-suc p
+~→≋ (~-natrec p q r u) = ≋-natrec p q r u
 
 -- Injectivity. Different term constructors are never ~-equal: ~→≋ of such
 -- an equation is an absurd pattern.
@@ -175,6 +195,15 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ~-subst-inj p with ~→≋ p
 ... | ≋-subst q r r' = ⟨ q , ⟨ r , r' ⟩ ⟩
 
+~-suc-inj : ∀ {n} {k k' : Term n} → `suc k ~ `suc k' → k ~ k'
+~-suc-inj p with ~→≋ p
+... | ≋-suc q = q
+
+~-natrec-inj : ∀ {n} {P P' z z' s s' t t' : Term n}
+  → `natrec P z s t ~ `natrec P' z' s' t' → P ~ P' × z ~ z' × s ~ s' × t ~ t'
+~-natrec-inj p with ~→≋ p
+... | ≋-natrec a b c d = ⟨ a , ⟨ b , ⟨ c , d ⟩ ⟩ ⟩
+
 -- Level equality is stable under renaming and substitution: the equations
 -- are schematic in their level variables.
 
@@ -202,6 +231,8 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ~-ren ρ (~-proj₂ p)     = ~-proj₂ (~-ren ρ p)
 ~-ren ρ (~-≡ p q)       = ~-≡ (~-ren ρ p) (~-ren ρ q)
 ~-ren ρ (~-subst p q r) = ~-subst (~-ren (extᵣ ρ) p) (~-ren ρ q) (~-ren ρ r)
+~-ren ρ (~-suc p)       = ~-suc (~-ren ρ p)
+~-ren ρ (~-natrec p q r u) = ~-natrec (~-ren ρ p) (~-ren ρ q) (~-ren ρ r) (~-ren ρ u)
 
 ~-sub : ∀ {s m n} {e e' : Tm s m} (σ : Sub m n) → e ~ e' → sub σ e ~ sub σ e'
 ~-sub σ ~-refl          = ~-refl
@@ -227,6 +258,8 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ~-sub σ (~-proj₂ p)     = ~-proj₂ (~-sub σ p)
 ~-sub σ (~-≡ p q)       = ~-≡ (~-sub σ p) (~-sub σ q)
 ~-sub σ (~-subst p q r) = ~-subst (~-sub (extₛ σ) p) (~-sub σ q) (~-sub σ r)
+~-sub σ (~-suc p)       = ~-suc (~-sub σ p)
+~-sub σ (~-natrec p q r u) = ~-natrec (~-sub σ p) (~-sub σ q) (~-sub σ r) (~-sub σ u)
 
 -- Substituting ~-equal terms
 
@@ -260,6 +293,10 @@ _~σ_ : ∀ {m n} → Sub m n → Sub m n → Set
 ~σ-sub p (`subst t e₁ e₂) = ~-subst (~σ-sub (~σ-ext p) t) (~σ-sub p e₁) (~σ-sub p e₂)
 ~σ-sub p `tt              = ~-refl
 ~σ-sub p `Unit            = ~-refl
+~σ-sub p `ℕ               = ~-refl
+~σ-sub p `zero            = ~-refl
+~σ-sub p (`suc k)         = ~-suc (~σ-sub p k)
+~σ-sub p (`natrec P z s t) = ~-natrec (~σ-sub p P) (~σ-sub p z) (~σ-sub p s) (~σ-sub p t)
 
 ~-[] : ∀ {s n} {e₁ e₁' : Tm s (suc n)} {e₂ e₂' : Term n}
   → e₁ ~ e₁' → e₂ ~ e₂' → e₁ [ e₂ ] ~ e₁' [ e₂' ]

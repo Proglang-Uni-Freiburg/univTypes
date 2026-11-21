@@ -44,6 +44,9 @@ mutual
   ~-Value (~-≡ p q)       (val-≡ a b)             = val-≡ (~-Value p a) (~-Value q b)
   ~-Value (~-≡ p q)       (val-neu ())
   ~-Value (~-subst p q r) (val-neu n)             = val-neu (~-Neutral (~-subst p q r) n)
+  ~-Value (~-suc p)       (val-suc v)             = val-suc (~-Value p v)
+  ~-Value (~-suc p)       (val-neu ())
+  ~-Value (~-natrec a b c d) (val-neu n)          = val-neu (~-Neutral (~-natrec a b c d) n)
 
   ~-Value⁻ : ∀ {s n} {e e' : Tm s n} → e ~ e' → Value e' → Value e
   ~-Value⁻ ~-refl          v                                 = v
@@ -76,6 +79,9 @@ mutual
   ~-Value⁻ (~-≡ p q)       (val-≡ a b)                       = val-≡ (~-Value⁻ p a) (~-Value⁻ q b)
   ~-Value⁻ (~-≡ p q)       (val-neu ())
   ~-Value⁻ (~-subst p q r) (val-neu n)                       = val-neu (~-Neutral⁻ (~-subst p q r) n)
+  ~-Value⁻ (~-suc p)       (val-suc v)                       = val-suc (~-Value⁻ p v)
+  ~-Value⁻ (~-suc p)       (val-neu ())
+  ~-Value⁻ (~-natrec a b c d) (val-neu n)                    = val-neu (~-Neutral⁻ (~-natrec a b c d) n)
 
   ~-Neutral : ∀ {n} {e e' : Term n} → e ~ e' → Neutral e → Neutral e'
   ~-Neutral ~-refl          n                 = n
@@ -92,6 +98,9 @@ mutual
   ~-Neutral (~-∃ _ _)       ()
   ~-Neutral (~-, _ _)       ()
   ~-Neutral (~-≡ _ _)       ()
+  ~-Neutral (~-suc _)       ()
+  ~-Neutral (~-natrec a b c d) (neu-natrec vP vz vs n) =
+    neu-natrec (~-Value a vP) (~-Value b vz) (~-Value c vs) (~-Neutral d n)
 
   ~-Neutral⁻ : ∀ {n} {e e' : Term n} → e ~ e' → Neutral e' → Neutral e
   ~-Neutral⁻ ~-refl          n                 = n
@@ -108,6 +117,9 @@ mutual
   ~-Neutral⁻ (~-∃ _ _)       ()
   ~-Neutral⁻ (~-, _ _)       ()
   ~-Neutral⁻ (~-≡ _ _)       ()
+  ~-Neutral⁻ (~-suc _)       ()
+  ~-Neutral⁻ (~-natrec a b c d) (neu-natrec vP vz vs n) =
+    neu-natrec (~-Value⁻ a vP) (~-Value⁻ b vz) (~-Value⁻ c vs) (~-Neutral⁻ d n)
 
 -- Convertible normal forms are ~-equal ------------------------------------------------
 

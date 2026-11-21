@@ -119,6 +119,17 @@ open import Data.Fin using (Fin; zero; suc)
 ≈-⊔ : ∀ {n} {l₁ l₁' l₂ l₂' : Lvl n} → l₁ ≈ l₁' → l₂ ≈ l₂' → l₁ `⊔ l₂ ≈ l₁' `⊔ l₂'
 ≈-⊔ p q = ≈-trans (≈-map (_`⊔ _) ξ-⊔₁ (λ r → ~-⊔ r ~-refl) p) (≈-map (_ `⊔_) ξ-⊔₂ (~-⊔ ~-refl) q)
 
+≈-suc : ∀ {n} {k k' : Term n} → k ≈ k' → `suc k ≈ `suc k'
+≈-suc = ≈-map `suc_ ξ-suc ~-suc
+
+≈-natrec : ∀ {n} {P P' z z' s s' t t' : Term n}
+  → P ≈ P' → z ≈ z' → s ≈ s' → t ≈ t' → `natrec P z s t ≈ `natrec P' z' s' t'
+≈-natrec a b c d =
+  ≈-trans (≈-map (λ x → `natrec x _ _ _) ξ-natrec₁ (λ r → ~-natrec r ~-refl ~-refl ~-refl) a)
+  (≈-trans (≈-map (λ x → `natrec _ x _ _) ξ-natrec₂ (λ r → ~-natrec ~-refl r ~-refl ~-refl) b)
+  (≈-trans (≈-map (λ x → `natrec _ _ x _) ξ-natrec₃ (λ r → ~-natrec ~-refl ~-refl r ~-refl) c)
+           (≈-map (λ x → `natrec _ _ _ x) ξ-natrec₄ (λ r → ~-natrec ~-refl ~-refl ~-refl r) d)))
+
 --------------------------------------------------------------------------------
 -- "Substituting two convertible terms into another term, yields again convertible terms."
 
@@ -169,6 +180,13 @@ _≈σ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
 ↪-ren ρ (ξ-⊔₂ x) = ξ-⊔₂ (↪-ren ρ x)
 ↪-ren ρ (ξ-lsuc x) = ξ-lsuc (↪-ren ρ x)
 ↪-ren ρ (ξ-Setn x) = ξ-Setn (↪-ren ρ x)
+↪-ren ρ (ξ-suc x) = ξ-suc (↪-ren ρ x)
+↪-ren ρ β-natrec-zero = β-natrec-zero
+↪-ren ρ β-natrec-suc = β-natrec-suc
+↪-ren ρ (ξ-natrec₁ x) = ξ-natrec₁ (↪-ren ρ x)
+↪-ren ρ (ξ-natrec₂ x) = ξ-natrec₂ (↪-ren ρ x)
+↪-ren ρ (ξ-natrec₃ x) = ξ-natrec₃ (↪-ren ρ x)
+↪-ren ρ (ξ-natrec₄ x) = ξ-natrec₄ (↪-ren ρ x)
 
 -- Renaming preserves convertibility
 
@@ -211,6 +229,13 @@ _≈σ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
 ↪-sub σ (ξ-⊔₂ x) = ξ-⊔₂ (↪-sub σ x)
 ↪-sub σ (ξ-lsuc x) = ξ-lsuc (↪-sub σ x)
 ↪-sub σ (ξ-Setn x) = ξ-Setn (↪-sub σ x)
+↪-sub σ (ξ-suc x) = ξ-suc (↪-sub σ x)
+↪-sub σ β-natrec-zero = β-natrec-zero
+↪-sub σ β-natrec-suc = β-natrec-suc
+↪-sub σ (ξ-natrec₁ x) = ξ-natrec₁ (↪-sub σ x)
+↪-sub σ (ξ-natrec₂ x) = ξ-natrec₂ (↪-sub σ x)
+↪-sub σ (ξ-natrec₃ x) = ξ-natrec₃ (↪-sub σ x)
+↪-sub σ (ξ-natrec₄ x) = ξ-natrec₄ (↪-sub σ x)
 
 -- Substitution preserves convertibility
 
@@ -250,6 +275,11 @@ ext-≈σ ≈ₛ (suc x) = ≈-ren wk (≈ₛ x)
 ≈σ-sub {e = `refl} p = ≈-refl
 ≈σ-sub {e = `tt} p = ≈-refl
 ≈σ-sub {e = `Unit} p = ≈-refl
+≈σ-sub {e = `ℕ} p = ≈-refl
+≈σ-sub {e = `zero} p = ≈-refl
+≈σ-sub {e = `suc k} p = ≈-suc (≈σ-sub {e = k} p)
+≈σ-sub {e = `natrec P z s t} p =
+  ≈-natrec (≈σ-sub {e = P} p) (≈σ-sub {e = z} p) (≈σ-sub {e = s} p) (≈σ-sub {e = t} p)
 ≈σ-sub {e = `subst t e₁ e₂} p = ≈-subst (≈σ-sub {e = t} (ext-≈σ p)) (≈σ-sub {e = e₁} p) (≈σ-sub {e = e₂} p)
 
 ≈→≈σ : ∀ {n} {e e' : Term n}
@@ -322,6 +352,13 @@ _≈ᶜ_ : ∀ {n} → Context n → Context n → Set
 ≈-Γ-⊢ Γ₁≈Γ₂ (⊢-Set<Setω ⊢A) = ⊢-Set<Setω (≈-Γ-⊢ Γ₁≈Γ₂ ⊢A)
 ≈-Γ-⊢ Γ₁≈Γ₂ ⊢-tt = ⊢-tt
 ≈-Γ-⊢ Γ₁≈Γ₂ ⊢-Unit = ⊢-Unit
+≈-Γ-⊢ Γ₁≈Γ₂ ⊢-ℕ = ⊢-ℕ
+≈-Γ-⊢ Γ₁≈Γ₂ ⊢-zero = ⊢-zero
+≈-Γ-⊢ Γ₁≈Γ₂ (⊢-suc ⊢k) = ⊢-suc (≈-Γ-⊢ Γ₁≈Γ₂ ⊢k)
+≈-Γ-⊢ Γ₁≈Γ₂ (⊢-natrec ⊢P ⊢z ⊢s ⊢t) =
+  ⊢-natrec (≈-Γ-⊢ Γ₁≈Γ₂ ⊢P) (≈-Γ-⊢ Γ₁≈Γ₂ ⊢z) (≈-Γ-⊢ Γ₁≈Γ₂ ⊢s) (≈-Γ-⊢ Γ₁≈Γ₂ ⊢t)
+≈-Γ-⊢ Γ₁≈Γ₂ (⊢-natrecω ⊢P ⊢z ⊢s ⊢t) =
+  ⊢-natrecω (≈-Γ-⊢ Γ₁≈Γ₂ ⊢P) (≈-Γ-⊢ Γ₁≈Γ₂ ⊢z) (≈-Γ-⊢ Γ₁≈Γ₂ ⊢s) (≈-Γ-⊢ Γ₁≈Γ₂ ⊢t)
 
 ≈-Γ-⊢ₗ Γ₁≈Γ₂ (⊢-latom ⊢e) = ⊢-latom (≈-Γ-⊢ Γ₁≈Γ₂ ⊢e)
 ≈-Γ-⊢ₗ Γ₁≈Γ₂ ⊢-lzero = ⊢-lzero

@@ -65,6 +65,17 @@ wk-Setn-ren : ∀ {m n} (ρ : Ren m n) (l : Lvl m)
   → `Setn ren (extᵣ ρ) (ren wk l) ≈ `Setn ren wk (ren ρ l)
 wk-Setn-ren ρ l = ≡→≈ (cong `Setn_ (sym (wk-extᵣ-fusion ρ l)))
 
+-- The type of the step function of natrec (see ⊢-natrec).
+natrec-step : ∀ {n} → Term n → Term n
+natrec-step P = ∀[x⦂ `ℕ ] ∀[x⦂ ren wk P · ` zero ] (ren wk (ren wk P) · `suc (` suc zero))
+
+natrec-step-ren : ∀ {m n} (ρ : Ren m n) (P : Term m) → ren ρ (natrec-step P) ≡ natrec-step (ren ρ P)
+natrec-step-ren ρ P rewrite sym (wk-extᵣ-fusion (extᵣ ρ) (ren wk P)) | sym (wk-extᵣ-fusion ρ P) = refl
+
+motive-ren : ∀ {m n} (ρ : Ren m n) (l : Lvl m)
+  → ren ρ (∀[x⦂ `ℕ ] `Setn (ren wk l)) ≈ ∀[x⦂ `ℕ ] `Setn (ren wk (ren ρ l))
+motive-ren ρ l = ≡→≈ (cong (λ x → ∀[x⦂ `ℕ ] `Setn x) (sym (wk-extᵣ-fusion ρ l)))
+
 ⊢ren ⊢ρ (⊢-refl ⊢-e) = ⊢-refl (⊢ren ⊢ρ ⊢-e)
 ⊢ren ⊢ρ (⊢-` x refl) = ⊢-` _ (⊢ρ x)
 ⊢ren ⊢ρ (⊢-≡ ⊢t ⊢l ⊢r) = ⊢-≡ (⊢ren ⊢ρ ⊢t) (⊢ren ⊢ρ ⊢l) (⊢ren ⊢ρ ⊢r)
@@ -95,6 +106,14 @@ wk-Setn-ren ρ l = ≡→≈ (cong `Setn_ (sym (wk-extᵣ-fusion ρ l)))
 ⊢ren ⊢ρ (⊢-Set<Setω ⊢A) = ⊢-Set<Setω (⊢ren ⊢ρ ⊢A)
 ⊢ren ⊢ρ ⊢-tt = ⊢-tt
 ⊢ren ⊢ρ ⊢-Unit = ⊢-Unit
+⊢ren ⊢ρ ⊢-ℕ = ⊢-ℕ
+⊢ren ⊢ρ ⊢-zero = ⊢-zero
+⊢ren ⊢ρ (⊢-suc ⊢k) = ⊢-suc (⊢ren ⊢ρ ⊢k)
+⊢ren {ρ = ρ} ⊢ρ (⊢-natrec {P = P} {l = l} ⊢P ⊢z ⊢s ⊢t) =
+  ⊢-natrec {l = ren ρ l} (⊢-≈ (motive-ren ρ l) (⊢ren ⊢ρ ⊢P)) (⊢ren ⊢ρ ⊢z)
+    (⊢-≈ (≡→≈ (natrec-step-ren ρ P)) (⊢ren ⊢ρ ⊢s)) (⊢ren ⊢ρ ⊢t)
+⊢ren {ρ = ρ} ⊢ρ (⊢-natrecω {P = P} ⊢P ⊢z ⊢s ⊢t) =
+  ⊢-natrecω (⊢ren ⊢ρ ⊢P) (⊢ren ⊢ρ ⊢z) (⊢-≈ (≡→≈ (natrec-step-ren ρ P)) (⊢ren ⊢ρ ⊢s)) (⊢ren ⊢ρ ⊢t)
 
 ⊢renₗ ⊢ρ (⊢-latom ⊢e) = ⊢-latom (⊢ren ⊢ρ ⊢e)
 ⊢renₗ ⊢ρ ⊢-lzero = ⊢-lzero
@@ -133,6 +152,13 @@ wk-Setn-sub : ∀ {m n} (σ : Sub m n) (l : Lvl m)
   → `Setn sub (extₛ σ) (ren wk l) ≈ `Setn ren wk (sub σ l)
 wk-Setn-sub σ l = ≡→≈ (cong `Setn_ (sym (wk-extₛ-fusion σ l)))
 
+natrec-step-sub : ∀ {m n} (σ : Sub m n) (P : Term m) → sub σ (natrec-step P) ≡ natrec-step (sub σ P)
+natrec-step-sub σ P rewrite sym (wk-extₛ-fusion (extₛ σ) (ren wk P)) | sym (wk-extₛ-fusion σ P) = refl
+
+motive-sub : ∀ {m n} (σ : Sub m n) (l : Lvl m)
+  → sub σ (∀[x⦂ `ℕ ] `Setn (ren wk l)) ≈ ∀[x⦂ `ℕ ] `Setn (ren wk (sub σ l))
+motive-sub σ l = ≡→≈ (cong (λ x → ∀[x⦂ `ℕ ] `Setn x) (sym (wk-extₛ-fusion σ l)))
+
 ⊢sub ⊢σ (⊢-` x refl) = ⊢σ x
 ⊢sub ⊢σ (⊢-refl e) = ⊢-refl (⊢sub ⊢σ e)
 ⊢sub {σ = σ} ⊢σ (⊢-· ⊢l ⊢r) = ⊢-≈ (≡→≈ (swap-0↦-extₛ-fusion σ (term ⊢r) (∀-type ⊢l))) (⊢-· (⊢sub ⊢σ ⊢l) (⊢sub ⊢σ ⊢r))
@@ -163,6 +189,14 @@ wk-Setn-sub σ l = ≡→≈ (cong `Setn_ (sym (wk-extₛ-fusion σ l)))
 ⊢sub ⊢σ (⊢-Set<Setω ⊢A) = ⊢-Set<Setω (⊢sub ⊢σ ⊢A)
 ⊢sub ⊢σ ⊢-tt = ⊢-tt
 ⊢sub ⊢σ ⊢-Unit = ⊢-Unit
+⊢sub ⊢σ ⊢-ℕ = ⊢-ℕ
+⊢sub ⊢σ ⊢-zero = ⊢-zero
+⊢sub ⊢σ (⊢-suc ⊢k) = ⊢-suc (⊢sub ⊢σ ⊢k)
+⊢sub {σ = σ} ⊢σ (⊢-natrec {P = P} {l = l} ⊢P ⊢z ⊢s ⊢t) =
+  ⊢-natrec {l = sub σ l} (⊢-≈ (motive-sub σ l) (⊢sub ⊢σ ⊢P)) (⊢sub ⊢σ ⊢z)
+    (⊢-≈ (≡→≈ (natrec-step-sub σ P)) (⊢sub ⊢σ ⊢s)) (⊢sub ⊢σ ⊢t)
+⊢sub {σ = σ} ⊢σ (⊢-natrecω {P = P} ⊢P ⊢z ⊢s ⊢t) =
+  ⊢-natrecω (⊢sub ⊢σ ⊢P) (⊢sub ⊢σ ⊢z) (⊢-≈ (≡→≈ (natrec-step-sub σ P)) (⊢sub ⊢σ ⊢s)) (⊢sub ⊢σ ⊢t)
 
 ⊢subₗ ⊢σ (⊢-latom ⊢e) = ⊢-latom (⊢sub ⊢σ ⊢e)
 ⊢subₗ ⊢σ ⊢-lzero = ⊢-lzero

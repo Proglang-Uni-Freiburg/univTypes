@@ -247,3 +247,12 @@ invert-⊢lvl : ∀ {n} {Γ : Context n} {l : Lvl n} {t : Term n}
 invert-⊢lvl (⊢-lvl ⊢l) = ⊢l
 invert-⊢lvl (⊢-≈ _ ⊢l) = invert-⊢lvl ⊢l
 invert-⊢lvl (⊢-Set<Setω ⊢l) = invert-⊢lvl ⊢l
+
+-- Inversion for suc: whatever the type, the predecessor is a natural number.
+
+invert-⊢suc : ∀ {n} {Γ : Context n} {k t : Term n}
+  → Γ ⊢ `suc k ⦂ t
+  → Γ ⊢ k ⦂ `ℕ
+invert-⊢suc (⊢-suc ⊢k) = ⊢k
+invert-⊢suc (⊢-≈ _ ⊢k) = invert-⊢suc ⊢k
+invert-⊢suc (⊢-Set<Setω ⊢k) = invert-⊢suc ⊢k

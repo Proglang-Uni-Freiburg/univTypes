@@ -119,3 +119,14 @@ data _~_ : ∀ {s n} → Tm s n → Tm s n → Set where
     → e₁ ~ e₁'
     → e₂ ~ e₂'
     → `subst t e₁ e₂ ~ `subst t' e₁' e₂'
+
+  ~-suc : ∀ {n} {k k' : Term n}
+    → k ~ k'
+    → `suc k ~ `suc k'
+
+  ~-natrec : ∀ {n} {P P' z z' s s' t t' : Term n}
+    → P ~ P'
+    → z ~ z'
+    → s ~ s'
+    → t ~ t'
+    → `natrec P z s t ~ `natrec P' z' s' t'

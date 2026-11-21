@@ -153,6 +153,10 @@ mutual
   sound `refl            = ~-refl
   sound `Unit            = ~-refl
   sound `tt              = ~-refl
+  sound `ℕ               = ~-refl
+  sound `zero            = ~-refl
+  sound (`suc k)         = ~-suc (sound k)
+  sound (`natrec P z s t) = ~-natrec (sound P) (sound z) (sound s) (sound t)
   sound (`subst t e₁ e₂) = ~-subst (sound t) (sound e₁) (sound e₂)
 
   sem-flatten : ∀ {n} (l : Lvl n) → l ~ ⟦ flatten l ⟧

@@ -171,6 +171,27 @@ open import Data.Fin using (Fin; zero; suc)
 --------------------------------------------------------------------------------
 -- Parallel Reduction
 
+ξ*-suc : ∀ {n} {k k' : Term n} → k ↪* k' → `suc k ↪* `suc k'
+ξ*-suc ↪*-refl = ↪*-refl
+ξ*-suc (↪*-step x r) = ↪*-step (ξ-suc x) (ξ*-suc r)
+
+ξ*-natrec : ∀ {n} {P P' z z' s s' t t' : Term n}
+  → P ↪* P' → z ↪* z' → s ↪* s' → t ↪* t' → `natrec P z s t ↪* `natrec P' z' s' t'
+ξ*-natrec rP rz rs rt = ↪*-trans (a rP) (↪*-trans (b rz) (↪*-trans (c rs) (d rt)))
+  where
+    a : ∀ {n} {P P' z s t : Term n} → P ↪* P' → `natrec P z s t ↪* `natrec P' z s t
+    a ↪*-refl = ↪*-refl
+    a (↪*-step x r) = ↪*-step (ξ-natrec₁ x) (a r)
+    b : ∀ {n} {P z z' s t : Term n} → z ↪* z' → `natrec P z s t ↪* `natrec P z' s t
+    b ↪*-refl = ↪*-refl
+    b (↪*-step x r) = ↪*-step (ξ-natrec₂ x) (b r)
+    c : ∀ {n} {P z s s' t : Term n} → s ↪* s' → `natrec P z s t ↪* `natrec P z s' t
+    c ↪*-refl = ↪*-refl
+    c (↪*-step x r) = ↪*-step (ξ-natrec₃ x) (c r)
+    d : ∀ {n} {P z s t t' : Term n} → t ↪* t' → `natrec P z s t ↪* `natrec P z s t'
+    d ↪*-refl = ↪*-refl
+    d (↪*-step x r) = ↪*-step (ξ-natrec₄ x) (d r)
+
 infix   3  _↪ₚ_
 data _↪ₚ_ : ∀ {s n} → Tm s n → Tm s n → Set where
   ξ-` : ∀ {n} {x : Fin n} →
@@ -254,6 +275,22 @@ data _↪ₚ_ : ∀ {s n} → Tm s n → Tm s n → Set where
     `tt ↪ₚ (`tt {n = n})
   ξ-Unit : ∀ {n} →
     `Unit ↪ₚ (`Unit {n = n})
+  ξ-ℕ : ∀ {n} →
+    `ℕ ↪ₚ (`ℕ {n = n})
+  ξ-zero : ∀ {n} →
+    `zero ↪ₚ (`zero {n = n})
+  ξ-suc : ∀ {n} {k k' : Term n} →
+    k ↪ₚ k' →
+    `suc k ↪ₚ `suc k'
+  ξ-natrec : ∀ {n} {P P' z z' s s' t t' : Term n} →
+    P ↪ₚ P' → z ↪ₚ z' → s ↪ₚ s' → t ↪ₚ t' →
+    `natrec P z s t ↪ₚ `natrec P' z' s' t'
+  β-natrec-zero : ∀ {n} {P z z' s : Term n} →
+    z ↪ₚ z' →
+    `natrec P z s `zero ↪ₚ z'
+  β-natrec-suc : ∀ {n} {P P' z z' s s' k k' : Term n} →
+    P ↪ₚ P' → z ↪ₚ z' → s ↪ₚ s' → k ↪ₚ k' →
+    `natrec P z s (`suc k) ↪ₚ s' · k' · `natrec P' z' s' k'
 
 ↪ₚ₁ : ∀ {s n} {fst snd : Tm s n} → (fst ↪ₚ snd) → Tm s n
 ↪ₚ₁ {fst = fst} _ = fst
@@ -312,6 +349,10 @@ module ↪ₚ*-Reasoning where
 ↪ₚ-refl {n = n} {`refl} = ξ-refl
 ↪ₚ-refl {n = n} {`tt} = ξ-tt
 ↪ₚ-refl {n = n} {`Unit} = ξ-Unit
+↪ₚ-refl {n = n} {`ℕ} = ξ-ℕ
+↪ₚ-refl {n = n} {`zero} = ξ-zero
+↪ₚ-refl {n = n} {`suc k} = ξ-suc ↪ₚ-refl
+↪ₚ-refl {n = n} {`natrec P z s t} = ξ-natrec ↪ₚ-refl ↪ₚ-refl ↪ₚ-refl ↪ₚ-refl
 ↪ₚ-refl {n = n} {` x} = ξ-`
 ↪ₚ-refl {n = n} {`proj₁ t} = ξ-proj₁ ↪ₚ-refl
 ↪ₚ-refl {n = n} {`proj₂ t} = ξ-proj₂ ↪ₚ-refl 
@@ -366,6 +407,13 @@ module ↪ₚ*-Reasoning where
 ↪→↪ₚ β-latom = β-latom ↪ₚ-refl
 ↪→↪ₚ (ξ-lvl x) = ξ-lvl (↪→↪ₚ x)
 ↪→↪ₚ (ξ-latom x) = ξ-latom (↪→↪ₚ x)
+↪→↪ₚ (ξ-suc x) = ξ-suc (↪→↪ₚ x)
+↪→↪ₚ β-natrec-zero = β-natrec-zero ↪ₚ-refl
+↪→↪ₚ β-natrec-suc = β-natrec-suc ↪ₚ-refl ↪ₚ-refl ↪ₚ-refl ↪ₚ-refl
+↪→↪ₚ (ξ-natrec₁ x) = ξ-natrec (↪→↪ₚ x) ↪ₚ-refl ↪ₚ-refl ↪ₚ-refl
+↪→↪ₚ (ξ-natrec₂ x) = ξ-natrec ↪ₚ-refl (↪→↪ₚ x) ↪ₚ-refl ↪ₚ-refl
+↪→↪ₚ (ξ-natrec₃ x) = ξ-natrec ↪ₚ-refl ↪ₚ-refl (↪→↪ₚ x) ↪ₚ-refl
+↪→↪ₚ (ξ-natrec₄ x) = ξ-natrec ↪ₚ-refl ↪ₚ-refl ↪ₚ-refl (↪→↪ₚ x)
 
 ↪*→↪ₚ* : ∀ {s n} {t t' : Tm s n}
   → t ↪* t'
@@ -430,6 +478,15 @@ module ↪ₚ*-Reasoning where
 ↪ₚ→↪* (ξ-lvl x↪x') = ξ*-lvl (↪ₚ→↪* x↪x')
 ↪ₚ→↪* (ξ-latom x↪x') = ξ*-latom (↪ₚ→↪* x↪x')
 ↪ₚ→↪* (β-latom x↪x') = ↪*-step β-latom (↪ₚ→↪* x↪x')
+↪ₚ→↪* ξ-ℕ = ↪*-refl
+↪ₚ→↪* ξ-zero = ↪*-refl
+↪ₚ→↪* (ξ-suc x) = ξ*-suc (↪ₚ→↪* x)
+↪ₚ→↪* (ξ-natrec a b c d) = ξ*-natrec (↪ₚ→↪* a) (↪ₚ→↪* b) (↪ₚ→↪* c) (↪ₚ→↪* d)
+↪ₚ→↪* (β-natrec-zero x) = ↪*-step β-natrec-zero (↪ₚ→↪* x)
+↪ₚ→↪* (β-natrec-suc a b c d) =
+  ↪*-step β-natrec-suc
+    (↪*-trans (ξ*-·₁ (↪*-trans (ξ*-·₁ (↪ₚ→↪* c)) (ξ*-·₂ (↪ₚ→↪* d))))
+              (ξ*-·₂ (ξ*-natrec (↪ₚ→↪* a) (↪ₚ→↪* b) (↪ₚ→↪* c) (↪ₚ→↪* d))))
 ↪ₚ→↪* (ξ-⊔ l↪l' r↪r') = ↪*-trans a b
   where
     a = ξ*-⊔₁ (↪ₚ→↪* l↪l') 
@@ -480,6 +537,12 @@ module ↪ₚ*-Reasoning where
 ↪ₚ-ren ρ (ξ-latom x) = ξ-latom (↪ₚ-ren ρ x)
 ↪ₚ-ren ρ (β-latom x) = β-latom (↪ₚ-ren ρ x)
 ↪ₚ-ren ρ (ξ-⊔ l r) = ξ-⊔ (↪ₚ-ren ρ l) (↪ₚ-ren ρ r)
+↪ₚ-ren ρ ξ-ℕ = ξ-ℕ
+↪ₚ-ren ρ ξ-zero = ξ-zero
+↪ₚ-ren ρ (ξ-suc x) = ξ-suc (↪ₚ-ren ρ x)
+↪ₚ-ren ρ (ξ-natrec a b c d) = ξ-natrec (↪ₚ-ren ρ a) (↪ₚ-ren ρ b) (↪ₚ-ren ρ c) (↪ₚ-ren ρ d)
+↪ₚ-ren ρ (β-natrec-zero x) = β-natrec-zero (↪ₚ-ren ρ x)
+↪ₚ-ren ρ (β-natrec-suc a b c d) = β-natrec-suc (↪ₚ-ren ρ a) (↪ₚ-ren ρ b) (↪ₚ-ren ρ c) (↪ₚ-ren ρ d)
 
 ------------------------------------------------------------------------------
 
@@ -529,6 +592,12 @@ _↪ₚσ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
 ↪ₚσ-sub ↪σ (ξ-latom x) = ξ-latom (↪ₚσ-sub ↪σ x)
 ↪ₚσ-sub ↪σ (β-latom x) = β-latom (↪ₚσ-sub ↪σ x)
 ↪ₚσ-sub ↪σ (ξ-⊔ x x₁) = ξ-⊔ (↪ₚσ-sub ↪σ x) (↪ₚσ-sub ↪σ x₁)
+↪ₚσ-sub ↪σ ξ-ℕ = ξ-ℕ
+↪ₚσ-sub ↪σ ξ-zero = ξ-zero
+↪ₚσ-sub ↪σ (ξ-suc x) = ξ-suc (↪ₚσ-sub ↪σ x)
+↪ₚσ-sub ↪σ (ξ-natrec a b c d) = ξ-natrec (↪ₚσ-sub ↪σ a) (↪ₚσ-sub ↪σ b) (↪ₚσ-sub ↪σ c) (↪ₚσ-sub ↪σ d)
+↪ₚσ-sub ↪σ (β-natrec-zero x) = β-natrec-zero (↪ₚσ-sub ↪σ x)
+↪ₚσ-sub ↪σ (β-natrec-suc a b c d) = β-natrec-suc (↪ₚσ-sub ↪σ a) (↪ₚσ-sub ↪σ b) (↪ₚσ-sub ↪σ c) (↪ₚσ-sub ↪σ d)
 
 ↪ₚσ-0↦ : ∀ {n} {e₁ e₂ : Term n} →
   e₁ ↪ₚ e₂ →
@@ -571,6 +640,12 @@ _⁺ : ∀ {s n} → Tm s n → Tm s n
 `lzero ⁺ = `lzero
 `lsuc x ⁺ = `lsuc (x ⁺)
 (x `⊔ x₁) ⁺ = (x ⁺) `⊔ (x₁ ⁺)
+`ℕ ⁺ = `ℕ
+`zero ⁺ = `zero
+(`suc k) ⁺ = `suc (k ⁺)
+(`natrec P z s `zero) ⁺ = z ⁺
+(`natrec P z s (`suc k)) ⁺ = (s ⁺) · (k ⁺) · `natrec (P ⁺) (z ⁺) (s ⁺) (k ⁺)
+(`natrec P z s t) ⁺ = `natrec (P ⁺) (z ⁺) (s ⁺) (t ⁺)
 
 -- Note, in part 4, this proof might have *many* cases. That's to be
 -- expected, and most of them are actually very similar.
@@ -706,6 +781,71 @@ par-triangle (ξ-latom d@ξ-Unit) = ξ-latom (par-triangle d)
 par-triangle (ξ-latom d@ξ-tt) = ξ-latom (par-triangle d)
 par-triangle (ξ-latom d@(ξ-Setn _)) = ξ-latom (par-triangle d)
 par-triangle (ξ-latom d@ξ-Level) = ξ-latom (par-triangle d)
+par-triangle ξ-ℕ = ξ-ℕ
+par-triangle ξ-zero = ξ-zero
+par-triangle (ξ-suc x) = ξ-suc (par-triangle x)
+par-triangle (β-natrec-zero z) = par-triangle z
+par-triangle (β-natrec-suc P z s k) =
+  ξ-· (ξ-· (par-triangle s) (par-triangle k))
+      (ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle k))
+par-triangle (ξ-natrec P z s ξ-zero) = β-natrec-zero (par-triangle z)
+par-triangle (ξ-natrec P z s (ξ-suc k)) =
+  β-natrec-suc (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle k)
+par-triangle (ξ-natrec P z s d@ξ-`) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(β-proj₁ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(β-proj₂ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(ξ-proj₁ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(ξ-proj₂ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(β-λ _ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(ξ-λ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(ξ-∀ _ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(ξ-∃ _ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(ξ-· _ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(ξ-≡ _ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(ξ-, _ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(ξ-subst _ _ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(β-subst _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@ξ-refl) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@ξ-Setω) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(ξ-Setn _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@ξ-Level) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(ξ-lvl _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@ξ-tt) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@ξ-Unit) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@ξ-ℕ) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(ξ-natrec _ _ _ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(β-natrec-zero _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(β-natrec-suc _ _ _ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-· d@ξ-ℕ r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-proj₁ d@ξ-ℕ) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₂ d@ξ-ℕ) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-subst t d@ξ-ℕ e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-latom d@ξ-ℕ) = ξ-latom (par-triangle d)
+par-triangle (ξ-· d@ξ-zero r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-proj₁ d@ξ-zero) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₂ d@ξ-zero) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-subst t d@ξ-zero e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-latom d@ξ-zero) = ξ-latom (par-triangle d)
+par-triangle (ξ-· d@(ξ-suc _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-proj₁ d@(ξ-suc _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₂ d@(ξ-suc _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-subst t d@(ξ-suc _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-latom d@(ξ-suc _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-· d@(ξ-natrec _ _ _ _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-proj₁ d@(ξ-natrec _ _ _ _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₂ d@(ξ-natrec _ _ _ _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-subst t d@(ξ-natrec _ _ _ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-latom d@(ξ-natrec _ _ _ _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-· d@(β-natrec-zero _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-proj₁ d@(β-natrec-zero _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₂ d@(β-natrec-zero _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-subst t d@(β-natrec-zero _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-latom d@(β-natrec-zero _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-· d@(β-natrec-suc _ _ _ _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-proj₁ d@(β-natrec-suc _ _ _ _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₂ d@(β-natrec-suc _ _ _ _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-subst t d@(β-natrec-suc _ _ _ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-latom d@(β-natrec-suc _ _ _ _)) = ξ-latom (par-triangle d)
 
 1→* : ∀ {s m} {e e' : Tm s m} → e ↪ₚ e' → (e ↪ₚ* e')
 1→* e↪ₚe' = ↪ₚ*-step e↪ₚe' ↪ₚ*-refl 
