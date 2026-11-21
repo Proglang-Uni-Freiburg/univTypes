@@ -3,6 +3,7 @@ module univTypes.Everything where
 -- Imports every module of the project, so that typechecking this file
 -- typechecks everything. CI checks that this list is complete.
 
+import univTypes.Decidability.Canonicity
 import univTypes.Decidability.Decision
 import univTypes.Decidability.Fundamental
 import univTypes.Decidability.LogRel.Core

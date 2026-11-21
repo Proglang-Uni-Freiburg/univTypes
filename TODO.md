@@ -113,3 +113,7 @@ Design decisions are in `README.md`; this file tracks the work.
       `strong-normalisation` / `strong-normalisationₗ`
       (`Decidability/SN/Strong.agda`), by soundness of inductive
       SN; the core is backward closure under weak head expansion.
+- [x] **Canonicity**: closed terms reduce to introduction forms
+      (`canonicity`), closed natural numbers to numerals (`canonicity-ℕ`)
+      (`Decidability/Canonicity.agda`). Not computational, since the
+      substitution lemmas use `fun-ext`.

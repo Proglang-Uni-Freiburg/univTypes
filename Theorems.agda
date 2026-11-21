@@ -23,3 +23,8 @@ open import univTypes.Decidability.Fundamental public
 -- Strong normalisation: every reduction sequence is finite.
 open import univTypes.Decidability.SN.Strong public
   using (strong-normalisation; strong-normalisationₗ)
+
+-- Canonicity: closed terms reduce to introduction forms, closed natural
+-- numbers to numerals.
+open import univTypes.Decidability.Canonicity public
+  using (canonicity; canonicity-ℕ; ⌜_⌝)

@@ -57,7 +57,7 @@ Metatheory/            proofs about the specification
 │                      level equality), Conversion (≈ is a congruence, …)
 └── Typing/            Inversion, Substitution, SubjectReduction, Progress
 Decidability/          decidability of conversion (see below)
-├── Statement, Decision, NormalForms, Fundamental
+├── Statement, Decision, NormalForms, Fundamental, Canonicity
 ├── SN/                Inductive (inductive SN), Properties, Strong
 └── LogRel/            Core (the logical relation), Lift, LevelValue,
                        Universes
@@ -403,6 +403,19 @@ either reducing the contractum or only the part the head step discards, so
 the proof recurses lexicographically on the discarded part and the
 contractum.
 
+**Canonicity** (`Canonicity.agda`): a closed well-typed term whose type
+has head `h` reduces to an introduction form for `h`, and a closed natural
+number reduces to a numeral:
+
+```agda
+canonicity   : ∅ ⊢ e ⦂ T → head T ≡ just h → ∃[ v ] e ↪* v × Canonical h v
+canonicity-ℕ : ∅ ⊢ e ⦂ ℕ → Σ ℕ λ k → e ↪* ⌜ k ⌝
+```
+
+It follows from normalisation, subject reduction and canonical forms,
+since a closed normal form is never neutral. The proof does not compute
+inside Agda (e.g. to evaluate `fac 3`): transports along substitution
+lemmas proven with `fun-ext` block evaluation.
 The pair rule `⊢-,` requires its codomain to be a type, as in Agda: without
 that premise `(λz. Unit , tt) : ∃[x⦂ ∀ (z : Level) → Setω 0 ] (x · x)` is
 derivable although `x · x` is not a type, and no reducible type is
