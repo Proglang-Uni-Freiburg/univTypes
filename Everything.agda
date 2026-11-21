@@ -41,5 +41,6 @@ import univTypes.SubjectReduction.SubjectReduction
 import univTypes.SubjectReduction.SubstitutionPreservesTyping
 import univTypes.Tests.LevelEquality
 import univTypes.Tests.LevelNormalForm
+import univTypes.Tests.NatExample
 import univTypes.Tests.Typing
 import univTypes.Util.Equality
