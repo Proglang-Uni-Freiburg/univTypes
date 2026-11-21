@@ -93,93 +93,22 @@ Design decisions are in `README.md`; this file tracks the work.
 
 ## Decidability of conversion
 
-Goal: `Decidable-≈` / `Decidable-≈ₗ` for well-typed terms in well-formed
-contexts (`Decidability/Statement.agda`). Route: strong normalisation via a
-unary logical relation adapted from Abel, Öhman, Vezzosi (POPL 2018), then
-normalise and compare normal forms with `_~?_`.
+- [x] **Decidability of conversion** for well-typed terms in well-formed
+      contexts: `decidable-≈ : Decidable-≈` and
+      `decidable-≈ₗ : Decidable-≈ₗ` (`Decidability/Fundamental.agda`).
+      Existing theorems are unchanged; `⊢-,` gained the premise that its
+      codomain is a type (see above). The proof is described in the
+      README, "Decidability of conversion".
 
-Constraints: existing definitions and theorems stay unchanged; everything
-new lives in `Decidability/`. `⊢-≈` keeps its form, so the fundamental
-theorem is stated *up to conversion* (validity fails: `Γ ⊢ e ⦂ t` does not
-make `t` a type, e.g. `(λy. Set) · Ω ≈ Set`).
+Possible follow-ups:
 
-The universe / level extension is the focus of the work and comes last.
-Until then the relation is parameterised over the interpretation of
-universes (a module parameter, not a postulate), so every step typechecks.
-
-### Statements and the decision procedure
-
-- [x] **Well-formed contexts** `⊢ Γ` (`⊢ ∅`; `⊢ Γ → Γ ⊢ A ⦂ Setω m →
-      ⊢ Γ , A`) as a new judgement; add `⊢ Γ` to `Normalisation`,
-      `Decidable-≈` and `Decidable-≈ₗ`. State SN for terms and levels
-      (`Statement.agda`).
-- [x] **Normal forms are rigid**: `~` preserves `Value`/`Neutral`;
-      `Value v → v ↪~* u → v ~ u` (with `value-normal`;
-      `NormalForms.agda`).
-- [x] **Convertible normal forms are `~`-equal** (`≈-Value`: the
-      common reduct is reached by `~` steps only).
-- [x] **Decision from normalisation**: `Normalisation → Decidable-≈`
-      (and for levels), independent of how normalisation is proven
-      (`Decision.agda`).
-- [x] **Normaliser from SN**: recurse on the SN proof, using `progress`
-      for the next step and `subject-reduction` to keep typing.
-
-### Strong normalisation (core)
-
-- [x] **Inductive SN** (`Decidability/SN.agda`): `SNe` (neutral), `SN`
-      (introduction forms, weak head expansion `_⇒_` with SN side
-      conditions), closed under `~` by an explicit clause. Accessibility
-      modulo `~` (the earlier `SN~` plan) is false for levels: with
-      `a ↪ a'`, `latom a' ⊔ latom a ~ latom a' ⊔ (latom a ⊔ latom a) ↪
-      latom a' ⊔ (latom a' ⊔ latom a) ~ latom a' ⊔ latom a` is a cycle.
-- [x] **Normal forms from SN**: `nf : SN e → ∃[ v ] e ↪~* v × Value v`;
-      with `Normalisation~→Decidable-≈` this gives `SNᵢ→Decidable-≈`
-      (`Decision.agda`). The goal is now `SNᵢ` / `SNᵢₗ`: every well-typed
-      term (level) has an SN derivation.
-- [x] **Closure lemmas** for `SN` (`SNProperties.agda`): weak head
-      expansion along `⇒*`, renaming. Inversion and anti-substitution are
-      not needed: members of `∀`/`∃` carry their SN proof explicitly.
-- [x] **Reducible types and their members** (`LogRel.agda`):
-      induction-recursion, whnf via `_⇒*_`, cases neutral, `Level`,
-      `Unit`, `≡`, `∀`, `∃` (Kripke over renamings) and universes via a
-      `Kit` (with `KitLaws`), instantiated in the universe stage.
-- [x] **Conversion irrelevance** `conv`: convertible reducible types have
-      the same members (shapes via `≈-head` and `Spine≉head`; confluence
-      replaces AÖV's determinism of whnf). Covers irrelevance.
-- [x] **CR1–CR3**: members are SN (`∋→SN`), SN neutrals are members
-      (`SNe→∋`), closure under weak head expansion (`⇒-∋`, `⇒*-∋`);
-      reducible types are SN (`⊩→SN`).
-- [ ] **Renaming** of reducible types and members (Kripke monotonicity).
-- [ ] **Validity lemmas** per rule (application, λ, pairs, projections,
-      `refl`, `subst`, `latom`, `lvl`, type formers), taking reducibility
-      of the types involved as hypotheses.
-- [ ] **Closure of reducibility under reduction** (CR2 for types):
-      `⊩ A → A ↪~* A' → ⊩ A'` with the same members. Needed to reduce a
-      type convertible to `∀`/`∃` to that shape (application,
-      projections). Requires SN closed under `↪` and `~`, and weak head
-      reduction commuting with `↪`.
-- [ ] **Uniform type witnesses**: the fundamental theorem produces, from
-      the derivation alone, a type `T ≈ t` with `⊩ (sub σ T)` for *every*
-      reducible `σ`. Needed for `λ`: the codomain family of a reducible `∀`
-      is one term, chosen before the substitution.
-- [ ] **Reducible substitutions** and the **fundamental theorem** up to
-      conversion, `fundamental`/`fundamentalₗ`. The theorem ranges over
-      all strata, so it is assembled after the kit is instantiated; the
-      core rules go through the validity lemmas above.
-
-### Universes and levels (last; focus of the work)
-
-- [ ] **Strata**: `fin k < … < ω+ m < …` (order type ω·2, well-founded),
-      matching `Setn l` and `Setω m` (`m : ℕ`).
-- [ ] **Semantic levels**: `⟦_⟧` on normal level expressions (neutral
-      atoms ↦ 0); invariant under `~` (the equations hold in
-      `(ℕ, max, suc, 0)`) and under `↪~*` (via confluence).
-- [ ] **Universe cases** of the relation: `Setn l` at `fin ⟦l⟧`,
-      `Setω m` at `ω+ m`; tie the knot by recursion on strata, then
-      discharge the module parameter.
-- [ ] **Cumulativity** of the relation (`α ≤ β`, same interpretation).
-- [ ] **Remaining cases** of the fundamental theorem: `⊢-Setn`,
-      `⊢-Setω`, `⊢-∀`/`⊢-∃` (weakened levels), `⊢-∀ω`/`⊢-∃ω`,
-      `⊢-∀-dep`/`⊢-∃-dep` (open codomain level, finite stratum below
-      `ω+ l₁`), `⊢-Set<Setω`, `⊢-lvl`, `⊢-latom`.
-- [ ] **Conclude** SN, `Normalisation`, `Decidable-≈`, `Decidable-≈ₗ`.
+- [ ] **Accessibility SN** (`StrongNormalisation` in `Statement.agda`):
+      inductive SN with the `~` clause does not directly give
+      accessibility of `↪`; it would need closure of inductive SN under
+      `↪` and a standardisation argument.
+- [ ] **Normalisation by `↪*` alone** (`Normalisation`): the proof gives
+      normal forms up to `~` (`Normalisation~`), which is what
+      decidability needs.
+- [ ] **Efficient decision procedure**: the current one computes full
+      normal forms; a type-directed algorithm comparing weak head normal
+      forms (as in AÖV) would need a binary relation.

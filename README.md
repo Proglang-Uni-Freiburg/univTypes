@@ -57,7 +57,8 @@ treatment of level-dependent sorts for which the property holds.
   `LevelNormalForm/`) gives decidability of level equality
   (`LevelEqualityDecision.agda`); subject reduction does not depend on it.
 - `Decidability/`: decidability of conversion for well-typed terms
-  (`Statement.agda` states it; the proof is open, see `TODO.md`).
+  (`Statement.agda` states it, `Fundamental.agda` proves it; see
+  "Decidability of conversion" below).
 - `Tests/`: example derivations and computational tests. A test passes if
   its file typechecks.
 
@@ -303,3 +304,68 @@ generic head lemma, `≈-head`: reduction and level equality preserve the
 outermost constructor of a type former, so convertible type formers have
 the same head (`Setn` and `Setω` share one, since the cumulativity rules
 move between them).
+
+## Decidability of conversion
+
+```agda
+decidable-≈  : ⊢ Γ → Γ ⊢ e₁ ⦂ t₁ → Γ ⊢ e₂ ⦂ t₂ → Dec (e₁ ≈ e₂)
+decidable-≈ₗ : ⊢ Γ → Γ ⊢ₗ l₁ → Γ ⊢ₗ l₂ → Dec (l₁ ≈ l₂)
+```
+
+`⊢ Γ` says that every context entry is a type (`Statement.agda`); the
+typing rules themselves do not check contexts. On untyped terms
+conversion is undecidable, so the statements require typing.
+
+**Decision procedure** (`Decision.agda`, `NormalForms.agda`). Normalise
+both sides up to level equality (`e ↪~* v` with `v` a `Value`), then
+compare the normal forms with the level normaliser (`_~?_`). This is
+complete because a normal form only takes `~` steps under `↪~*`, and `~`
+preserves normal forms, so convertible normal forms are `~`-equal.
+
+**Strong normalisation** (`SN.agda`), inductively: neutral terms with SN
+arguments, introduction forms with SN components, and closure under weak
+head expansion (with SN side conditions for discarded parts). An explicit
+clause closes it under `~`; plain accessibility modulo `~` is false for
+levels, since `~` can duplicate an atom and one copy can then be reduced,
+returning to a `~`-equal level. A derivation yields a normal form up to
+`~` directly.
+
+**Logical relation** (`LogRel.agda`), unary and untyped, adapted from
+Abel, Öhman, Vezzosi (POPL 2018). A reducible type weak-head reduces to a
+neutral type, `Level`, `Unit`, `≡`, a universe, `∀` or `∃`; members are
+defined by induction-recursion, Kripke-style over renamings. Differences to
+AÖV:
+
+- Conversion is untyped, so the relation is unary, and *conversion
+  irrelevance* (convertible reducible types have the same members) uses
+  confluence modulo `~` and the head lemmas instead of the determinism of
+  weak head reduction.
+- The domain and codomain families of `∀`/`∃` are reducible only up to
+  conversion: `⊢-≈` accepts any convertible type, so typing does not make
+  types well-formed (`(λy. Set) · Ω ≈ Set`), and the fundamental theorem
+  is stated up to conversion. Reducible types are therefore not SN
+  themselves; members of universes carry SN separately.
+
+**Universes** (`Universes.agda`, `Levels.agda`, `Lift.agda`). Strata
+`fin 0 < fin 1 < … < ω+ 0 < ω+ 1 < …`; the relation at a stratum knows the
+universes below it, built by structural recursion (`Set k` added at
+`fin (k + 1)`, all `Set j` at `ω+ 0`, `Setω m` added at `ω+ (m + 1)`).
+The stratum of `Set l` is the value of `l`: the value of its normal form,
+with neutral atoms counted as 0. That is sound because typing only uses
+level equations valid for all values of the atoms, and a substitution
+replaces an atom before it is evaluated. Levels are evaluated after one
+weakening, so that the codomain level of `⊢-∀`, known only under the
+binder, can be strengthened back by a renaming. Type annotations use the
+relation of all universes at once (`kit∞`); universe members are reducible
+at their exact stratum, and cumulativity lifts them along the strata.
+
+**Fundamental theorem** (`Fundamental.agda`): under a reducible
+substitution, every well-typed term is a member of a reducible type
+convertible to its type, and every well-formed level is SN. The identity
+substitution is reducible for a well-formed context, which gives SN of
+well-typed terms and hence `decidable-≈`.
+
+The pair rule `⊢-,` requires its codomain to be a type, as in Agda: without
+that premise `(λz. Unit , tt) : ∃[x⦂ ∀ (z : Level) → Setω 0 ] (x · x)` is
+derivable although `x · x` is not a type, and no reducible type is
+convertible to the pair's type.
