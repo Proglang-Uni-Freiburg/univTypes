@@ -200,7 +200,7 @@ invert-⊢,' : ∀ {n} {Γ : Context n} {l r t : Term n} →
 invert-⊢,' (⊢-≈ t₁≈t ⊢lr) with invert-⊢,' ⊢lr
 ... | ⟨ x₁ , ⟨ x₂ , ⟨ t≈∃ , ⟨ ⊢l , ⊢r ⟩ ⟩ ⟩ ⟩
   = ⟨ x₁ , ⟨ x₂ , ⟨ ≈-sym (≈-trans (≈-sym t≈∃) t₁≈t) , ⟨ ⊢l , ⊢r ⟩ ⟩ ⟩ ⟩
-invert-⊢,' (⊢-, {t₁ = t₁} {t₂} ⊢l ⊢r) = ⟨ t₁ , ⟨ t₂ , ⟨  ≈-refl , ⟨ ⊢l , ⊢r ⟩ ⟩ ⟩ ⟩
+invert-⊢,' (⊢-, {t₁ = t₁} {t₂} ⊢l ⊢r _) = ⟨ t₁ , ⟨ t₂ , ⟨  ≈-refl , ⟨ ⊢l , ⊢r ⟩ ⟩ ⟩ ⟩
 invert-⊢,' (⊢-Set<Setω ⊢lr) with invert-⊢,' ⊢lr
 ... | ⟨ _ , ⟨ _ , ⟨ Set≈∃ , _ ⟩ ⟩ ⟩ = ⊥-elim (Setn≉∃ Set≈∃)
 

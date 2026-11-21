@@ -55,11 +55,11 @@ subject-reduction (⊢-∃ω ⊢t ⊢e) (ξ-∃₁ t↪t') = ⊢-∃ω (subject-
 subject-reduction (⊢-∃ω ⊢t ⊢e) (ξ-∃₂ e↪e') = ⊢-∃ω ⊢t (subject-reduction ⊢e e↪e')
 subject-reduction (⊢-∃-dep ⊢t ⊢e) (ξ-∃₁ t↪t') = ⊢-∃-dep (subject-reduction ⊢t t↪t') (≈-Γ-⊢₁ (↪→≈ t↪t') ⊢e)
 subject-reduction (⊢-∃-dep ⊢t ⊢e) (ξ-∃₂ e↪e') = ⊢-∃-dep ⊢t (subject-reduction ⊢e e↪e')
-subject-reduction (⊢-, {t₂ = t₂} ⊢l ⊢r) (ξ-,₁ l↪l')
+subject-reduction (⊢-, {t₂ = t₂} ⊢l ⊢r ⊢t) (ξ-,₁ l↪l')
   = ⊢-, (subject-reduction ⊢l l↪l')
-    (⊢-≈ (≈σ-sub₁ {e = t₂} (↪→≈ l↪l')) ⊢r)
+    (⊢-≈ (≈σ-sub₁ {e = t₂} (↪→≈ l↪l')) ⊢r) ⊢t
 -- t₂ [ e₁ ] ≈ t₂ [ e₁' ]
-subject-reduction (⊢-, ⊢l ⊢r) (ξ-,₂ r↪r') = ⊢-, ⊢l (subject-reduction ⊢r r↪r')
+subject-reduction (⊢-, ⊢l ⊢r ⊢t) (ξ-,₂ r↪r') = ⊢-, ⊢l (subject-reduction ⊢r r↪r') ⊢t
 subject-reduction (⊢-proj₁ ⊢e) β-proj₁ with invert-⊢, ⊢e
 ... | ⟨ t₁ , ⟨ t₂ , ⟨ t≈t₁ , ⟨ t₃≈t₂ , ⟨ ⊢e' , ⊢e₂ ⟩ ⟩ ⟩ ⟩ ⟩
   = ⊢e'

@@ -92,9 +92,11 @@ data _⊢_⦂_ where
       ------------------------------
     → Γ ⊢ ∃[x⦂ t₁ ] t₂ ⦂ `Setω l₁
 
-  ⊢-, : ∀ {n} {Γ : Context n} {e₁ e₂ : Term n} {t₁ : Term n} {t₂ : Term (suc n)}
+  -- The codomain must be a type (the second component only fixes it at e₁).
+  ⊢-, : ∀ {n} {Γ : Context n} {e₁ e₂ : Term n} {t₁ : Term n} {t₂ : Term (suc n)} {l : ℕ}
     → Γ ⊢ e₁ ⦂ t₁
     → Γ ⊢ e₂ ⦂ t₂ [ e₁ ]
+    → Γ , t₁ ⊢ t₂ ⦂ `Setω l
       -----------------------
     → Γ ⊢ (e₁ `, e₂) ⦂ ∃[x⦂ t₁ ] t₂
 

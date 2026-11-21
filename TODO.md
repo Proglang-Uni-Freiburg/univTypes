@@ -65,6 +65,11 @@ Design decisions are in `README.md`; this file tracks the work.
 - [x] `⊢-∃` mirrors `⊢-∀`: `⊢-∃`, `⊢-∃ω`, `⊢-∃-dep`.
 - [x] `⊢-≡` requires `Γ ⊢ t ⦂ Set l` and lives in `Set l`; the motive of
       `⊢-subst` is in `Set (ren wk l)`.
+- [x] `⊢-,` requires its codomain to be a type, `Γ , t₁ ⊢ t₂ ⦂ Setω l`, as
+      in Agda. Without it, `(λz. Unit , tt) : ∃[x⦂ ∀ (z : Level) → Setω 0 ]
+      (x · x)` is derivable, although `x · x` is not a type, so no
+      reducible type is convertible to the pair's type (see the
+      decidability section).
 - [x] Unit type: `` `Unit : Set `` (`⊢-Unit`) with `` `tt : `Unit `` (`⊢-tt`);
       both are values, inert under reduction and `~`, and covered by
       confluence, the level normaliser, subject reduction and progress.
@@ -148,6 +153,15 @@ universes (a module parameter, not a postulate), so every step typechecks.
 - [ ] **Validity lemmas** per rule (application, λ, pairs, projections,
       `refl`, `subst`, `latom`, `lvl`, type formers), taking reducibility
       of the types involved as hypotheses.
+- [ ] **Closure of reducibility under reduction** (CR2 for types):
+      `⊩ A → A ↪~* A' → ⊩ A'` with the same members. Needed to reduce a
+      type convertible to `∀`/`∃` to that shape (application,
+      projections). Requires SN closed under `↪` and `~`, and weak head
+      reduction commuting with `↪`.
+- [ ] **Uniform type witnesses**: the fundamental theorem produces, from
+      the derivation alone, a type `T ≈ t` with `⊩ (sub σ T)` for *every*
+      reducible `σ`. Needed for `λ`: the codomain family of a reducible `∀`
+      is one term, chosen before the substitution.
 - [ ] **Reducible substitutions** and the **fundamental theorem** up to
       conversion, `fundamental`/`fundamentalₗ`. The theorem ranges over
       all strata, so it is assembled after the kit is instantiated; the

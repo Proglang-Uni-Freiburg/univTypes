@@ -116,7 +116,7 @@ typed-canonical : ∀ {n} {Γ : Context n} {e T : Term n} {h}
   → Canonical h e
   → ∃[ T' ] T ≈ T' × head T' ≡ just h
 typed-canonical (⊢-λ _ _)       can-λ     = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
-typed-canonical (⊢-, _ _)       can-,     = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
+typed-canonical (⊢-, _ _ _)     can-,     = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical (⊢-refl _)      can-refl  = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical (⊢-lvl _)       can-lvl   = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical (⊢-∀ _ _)       can-∀     = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
@@ -185,7 +185,7 @@ mutual
   progress (⊢-∃ ⊢t₁ ⊢t₂)     = progress-∃ (progress ⊢t₁) (progress ⊢t₂)
   progress (⊢-∃ω ⊢t₁ ⊢t₂)    = progress-∃ (progress ⊢t₁) (progress ⊢t₂)
   progress (⊢-∃-dep ⊢t₁ ⊢t₂) = progress-∃ (progress ⊢t₁) (progress ⊢t₂)
-  progress (⊢-, ⊢e₁ ⊢e₂) with progress ⊢e₁ | progress ⊢e₂
+  progress (⊢-, ⊢e₁ ⊢e₂ _) with progress ⊢e₁ | progress ⊢e₂
   ... | inj₂ ⟨ _ , r ⟩ | _              = inj₂ ⟨ _ , ξ-,₁ r ⟩
   ... | inj₁ _         | inj₂ ⟨ _ , r ⟩ = inj₂ ⟨ _ , ξ-,₂ r ⟩
   ... | inj₁ v₁        | inj₁ v₂        = inj₁ (val-, v₁ v₂)

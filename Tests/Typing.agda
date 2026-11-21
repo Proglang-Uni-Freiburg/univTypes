@@ -57,6 +57,10 @@ setω-value = val-Setω
 atom-value : Value {n = 1} (`latom (` zero) `⊔ `lzero)
 atom-value = val-⊔ (val-latom neu-`) val-lzero
 
+-- (lvl lzero , tt)  :  ∃ (l : Level) → Unit; the codomain must be a type.
+pair : ∅ ⊢ `lvl `lzero `, `tt ⦂ ∃[x⦂ `Level ] `Unit
+pair = ⊢-, (⊢-lvl ⊢-lzero) ⊢-tt (⊢-Set<Setω ⊢-Unit)
+
 -- Progress
 open import Data.Product using () renaming (_,_ to ⟨_,_⟩)
 open import Data.Sum using (inj₁; inj₂)
