@@ -124,6 +124,21 @@ data _↪_ : ∀ {s n} → Tm s n → Tm s n → Set where
     → l ↪ l'
     → `Setn l ↪ `Setn l'
 
+  ξ-suc :  ∀ {n} {k k' : Term n}
+    → k ↪  k'
+    → `suc k ↪  `suc k'
+
+  β-natrec-zero : ∀ {n} {P z s : Term n}
+    → `natrec P z s `zero ↪ z
+
+  β-natrec-suc : ∀ {n} {P z s k : Term n}
+    → `natrec P z s (`suc k) ↪ s · k · `natrec P z s k
+
+  ξ-natrec₁ : ∀ {n} {P P' z s t : Term n} → P ↪ P' → `natrec P z s t ↪ `natrec P' z s t
+  ξ-natrec₂ : ∀ {n} {P z z' s t : Term n} → z ↪ z' → `natrec P z s t ↪ `natrec P z' s t
+  ξ-natrec₃ : ∀ {n} {P z s s' t : Term n} → s ↪ s' → `natrec P z s t ↪ `natrec P z s' t
+  ξ-natrec₄ : ∀ {n} {P z s t t' : Term n} → t ↪ t' → `natrec P z s t ↪ `natrec P z s t'
+
 -- Reflexive, Transitive Closure of Reduction
 
 data _↪*_ : ∀ {s n} → Tm s n → Tm s n → Set where

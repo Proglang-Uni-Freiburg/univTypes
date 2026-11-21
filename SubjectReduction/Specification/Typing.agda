@@ -158,8 +158,33 @@ data _⊢_⦂_ where
 
   ⊢-tt : ∀ {n} {Γ : Context n}
     → Γ ⊢ `tt ⦂ `Unit
+
   ⊢-Unit : ∀ {n} {Γ : Context n}
     → Γ ⊢ `Unit ⦂ `Set
+
+  ⊢-zero : ∀ {n} {Γ : Context n}
+    → Γ ⊢ `zero ⦂ `ℕ
+
+  ⊢-suc : ∀ {n} {Γ : Context n} {k : Term n}
+    → Γ ⊢ k ⦂ `ℕ
+    → Γ ⊢ (`suc k) ⦂ `ℕ
+
+  ⊢-ℕ : ∀ {n} {Γ : Context n}
+    → Γ ⊢ `ℕ ⦂ `Set
+
+  ⊢-natrec : ∀ {n} {Γ : Context n} {P z s t : Term n} {l : Lvl n}
+    → Γ ⊢ P ⦂ ∀[x⦂ `ℕ ] `Setn (ren wk l)
+    → Γ ⊢ z ⦂ P · `zero
+    → Γ ⊢ s ⦂ ∀[x⦂ `ℕ ] ∀[x⦂ ren wk P · ` zero ] (ren wk (ren wk P) · `suc (` suc zero))
+    → Γ ⊢ t ⦂ `ℕ
+    → Γ ⊢ `natrec P z s t ⦂ P · t
+
+  ⊢-natrecω : ∀ {n} {Γ : Context n} {P z s t : Term n} {m : ℕ}
+    → Γ ⊢ P ⦂ ∀[x⦂ `ℕ ] `Setω m
+    → Γ ⊢ z ⦂ P · `zero
+    → Γ ⊢ s ⦂ ∀[x⦂ `ℕ ] ∀[x⦂ ren wk P · ` zero ] (ren wk (ren wk P) · `suc (` suc zero))
+    → Γ ⊢ t ⦂ `ℕ
+    → Γ ⊢ `natrec P z s t ⦂ P · t
 
 data _⊢ₗ_ where
   ⊢-latom : ∀ {n} {Γ : Context n} {e}

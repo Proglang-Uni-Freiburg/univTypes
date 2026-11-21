@@ -40,6 +40,10 @@ ren ρ (e₁ `≡ e₂)           = ren ρ e₁ `≡ ren ρ e₂
 ren ρ (`subst t e₁ e₂)     = `subst (ren (extᵣ ρ) t) (ren ρ e₁) (ren ρ e₂)
 ren ρ `tt                  = `tt
 ren ρ `Unit                = `Unit
+ren ρ `zero                = `zero
+ren ρ `ℕ                   = `ℕ
+ren ρ (`suc k)             = `suc (ren ρ k)
+ren ρ (`natrec P z s t)      = `natrec (ren ρ P) (ren ρ z) (ren ρ s) (ren ρ t)
 
 wk : ∀ {n} → Ren n (suc n)
 wk x = suc x
@@ -77,6 +81,10 @@ sub σ (e₁ `≡ e₂)           = sub σ e₁ `≡ sub σ e₂
 sub σ (`subst t e₁ e₂)     = `subst (sub (extₛ σ) t) (sub σ e₁) (sub σ e₂)
 sub σ `tt                  = `tt
 sub σ `Unit                = `Unit
+sub σ `zero                = `zero
+sub σ `ℕ                   = `ℕ
+sub σ (`suc k)             = `suc (sub σ k)
+sub σ (`natrec P z s t)      = `natrec (sub σ P) (sub σ z) (sub σ s) (sub σ t)
 
 0↦ : ∀ {n} → Term n → Sub (suc n) n
 (0↦ e) zero    = e

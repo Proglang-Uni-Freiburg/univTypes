@@ -76,6 +76,16 @@ mutual
     val-Unit : ∀ {n}
       → Value {n = n} `Unit
 
+    val-zero : ∀ {n}
+      → Value {n = n} `zero
+
+    val-suc : ∀ {n} {k : Term n}
+      → Value {n = n} k
+      → Value {n = n} (`suc k)
+
+    val-ℕ : ∀ {n}
+      → Value {n = n} `ℕ
+
   data Neutral : ∀ {n} → Term n → Set where
     neu-` : ∀ {n} {x : Fin n}
       → Neutral (` x)
@@ -98,3 +108,7 @@ mutual
       → Value e₂
         ------------------------
       → Neutral (`subst t e₁ e₂)
+
+    neu-natrec : ∀ {n} {P z s t : Term n}
+      → Value P → Value z → Value s → Neutral t
+      → Neutral (`natrec P z s t)

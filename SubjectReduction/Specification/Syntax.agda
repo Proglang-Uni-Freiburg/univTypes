@@ -45,6 +45,11 @@ data Tm where
   `Unit   : ∀ {n : ℕ} → Term n
   `tt     : ∀ {n : ℕ} → Term n
 
+  `ℕ      : ∀ {n : ℕ} → Term n
+  `zero   : ∀ {n : ℕ} → Term n
+  `suc_   : ∀ {n : ℕ} (k : Term n) → Term n
+  `natrec : ∀ {n : ℕ} (F z s t : Term n) → Term n
+
   `Setω_  : ∀ {n : ℕ} (l : ℕ) → Term n
   `Setn_  : ∀ {n} (l : Lvl n) → Term n
   `Level  : ∀ {n} → Term n
