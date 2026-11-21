@@ -100,15 +100,10 @@ Design decisions are in `README.md`; this file tracks the work.
       codomain is a type (see above). The proof is described in the
       README, "Decidability of conversion".
 
-Possible follow-ups:
-
-- [ ] **Accessibility SN** (`StrongNormalisation` in `Statement.agda`):
-      inductive SN with the `~` clause does not directly give
-      accessibility of `↪`; it would need closure of inductive SN under
-      `↪` and a standardisation argument.
 - [x] **Normalisation by `↪*` alone**: `normalisation` /
-      `normalisationₗ` (`Fundamental.agda`); inductive SN no longer has a
-      `~` clause (it was never needed).
-- [ ] **Efficient decision procedure**: the current one computes full
-      normal forms; a type-directed algorithm comparing weak head normal
-      forms (as in AÖV) would need a binary relation.
+      `normalisationₗ` (`Fundamental.agda`); inductive SN has no `~`
+      clause (it was never needed).
+- [x] **Strong normalisation** (accessibility of `↪`):
+      `strong-normalisation` / `strong-normalisationₗ`
+      (`Decidability/StrongNormalisation.agda`), by soundness of inductive
+      SN; the core is backward closure under weak head expansion.

@@ -363,7 +363,16 @@ at their exact stratum, and cumulativity lifts them along the strata.
 substitution, every well-typed term is a member of a reducible type
 convertible to its type, and every well-formed level is SN. The identity
 substitution is reducible for a well-formed context, which gives SN of
-well-typed terms and hence `decidable-≈`.
+well-typed terms and hence `decidable-≈` and `normalisation`.
+
+**Strong normalisation** in the classical sense, every reduction sequence
+from a well-typed term is finite (`strong-normalisation`,
+`StrongNormalisation.agda`), follows by soundness of inductive SN for
+accessibility. The core is backward closure under weak head expansion: a
+step from a weak head redex is the head step itself or commutes with it,
+either reducing the contractum or only the part the head step discards, so
+the proof recurses lexicographically on the discarded part and the
+contractum.
 
 The pair rule `⊢-,` requires its codomain to be a type, as in Agda: without
 that premise `(λz. Unit , tt) : ∃[x⦂ ∀ (z : Level) → Setω 0 ] (x · x)` is

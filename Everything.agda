@@ -12,6 +12,7 @@ import univTypes.Decidability.NormalForms
 import univTypes.Decidability.SN
 import univTypes.Decidability.SNProperties
 import univTypes.Decidability.Statement
+import univTypes.Decidability.StrongNormalisation
 import univTypes.Decidability.Universes
 import univTypes.Examples.Issue
 import univTypes.SubjectReduction.Composition
