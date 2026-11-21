@@ -10,7 +10,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 open import univTypes.SubjectReduction.Specification
 open import univTypes.SubjectReduction.Composition using (wk-extᵣ-fusion; fusion-∘ᵣᵣ; _∘ᵣᵣ_)
 open import univTypes.SubjectReduction.ConversionProperties using (↪~*-map; ↪-ren; ≈-ren)
-open import univTypes.SubjectReduction.ConfluenceModulo using (confluence-modulo)
+open import univTypes.SubjectReduction.ConfluenceModulo using (confluence-modulo; ↪*→↪~*)
 open import univTypes.SubjectReduction.LevelEqualityProperties using (~-ren)
 open import univTypes.Decidability.NormalForms using (~-Value; Value-↪~*)
 open import univTypes.Decidability.SN using (SN; nf)
@@ -145,4 +145,4 @@ l ⟦≡⟧⁺ j = ren wk l ⟦≡⟧ j
 -- Every SN level has a value.
 SN→⟦≡⟧⁺ : ∀ {n} {l : Lvl n} → SN l → Σ ℕ (λ j → l ⟦≡⟧⁺ j)
 SN→⟦≡⟧⁺ s with nf (SN-ren wk s)
-... | ⟨ v , ⟨ r , V ⟩ ⟩ = ⟨ eval v , ⟨ v , ⟨ r , ⟨ V , refl ⟩ ⟩ ⟩ ⟩
+... | ⟨ v , ⟨ r , V ⟩ ⟩ = ⟨ eval v , ⟨ v , ⟨ ↪*→↪~* r , ⟨ V , refl ⟩ ⟩ ⟩ ⟩

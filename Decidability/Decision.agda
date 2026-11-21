@@ -84,8 +84,8 @@ Normalisationₗ→Decidable-≈ₗ N = Normalisation~ₗ→Decidable-≈ₗ (No
 
 -- From the inductive characterisation of SN -----------------------------------------
 
--- What the fundamental theorem will provide: every well-typed term (level)
--- has an inductive SN derivation. That already decides conversion.
+-- What the fundamental theorem provides: every well-typed term (level) has
+-- an inductive SN derivation, which yields its normal form.
 
 SNᵢ : Set
 SNᵢ = ∀ {n} {Γ : Context n} {e t : Term n} → ⊢ Γ → Γ ⊢ e ⦂ t → I.SN e
@@ -93,8 +93,14 @@ SNᵢ = ∀ {n} {Γ : Context n} {e t : Term n} → ⊢ Γ → Γ ⊢ e ⦂ t �
 SNᵢₗ : Set
 SNᵢₗ = ∀ {n} {Γ : Context n} {l : Lvl n} → ⊢ Γ → Γ ⊢ₗ l → I.SN l
 
+SNᵢ→Normalisation : SNᵢ → Normalisation
+SNᵢ→Normalisation S ⊢Γ ⊢e = I.nf (S ⊢Γ ⊢e)
+
+SNᵢₗ→Normalisationₗ : SNᵢₗ → Normalisationₗ
+SNᵢₗ→Normalisationₗ S ⊢Γ ⊢l = I.nf (S ⊢Γ ⊢l)
+
 SNᵢ→Decidable-≈ : SNᵢ → Decidable-≈
-SNᵢ→Decidable-≈ S = Normalisation~→Decidable-≈ λ ⊢Γ ⊢e → I.nf (S ⊢Γ ⊢e)
+SNᵢ→Decidable-≈ S = Normalisation→Decidable-≈ (SNᵢ→Normalisation S)
 
 SNᵢₗ→Decidable-≈ₗ : SNᵢₗ → Decidable-≈ₗ
-SNᵢₗ→Decidable-≈ₗ S = Normalisation~ₗ→Decidable-≈ₗ λ ⊢Γ ⊢l → I.nf (S ⊢Γ ⊢l)
+SNᵢₗ→Decidable-≈ₗ S = Normalisationₗ→Decidable-≈ₗ (SNᵢₗ→Normalisationₗ S)

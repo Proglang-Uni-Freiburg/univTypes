@@ -70,7 +70,6 @@ mutual
   SNe-ren ρ (ne-proj₂ s)     = ne-proj₂ (SNe-ren ρ s)
   SNe-ren ρ (ne-subst s₁ s₂ s₃) =
     ne-subst (SN-ren (extᵣ ρ) s₁) (SNe-ren ρ s₂) (SN-ren ρ s₃)
-  SNe-ren ρ (ne-~ p s)       = ne-~ (~-ren ρ p) (SNe-ren ρ s)
 
   SN-ren : ∀ {s m n} {e : Tm s m} (ρ : Ren m n) → SN e → SN (ren ρ e)
   SN-ren ρ (sn-λ s)       = sn-λ (SN-ren (extᵣ ρ) s)
@@ -91,7 +90,6 @@ mutual
   SN-ren ρ (sn-latom s)   = sn-latom (SNe-ren ρ s)
   SN-ren ρ (sn-ne s)      = sn-ne (SNe-ren ρ s)
   SN-ren ρ (sn-⇒ r s)     = sn-⇒ (⇒-ren ρ r) (SN-ren ρ s)
-  SN-ren ρ (sn-~ p s)     = sn-~ (~-ren ρ p) (SN-ren ρ s)
 
 ⇒*-ren : ∀ {s m n} {e e' : Tm s m} (ρ : Ren m n) → e ⇒* e' → ren ρ e ⇒* ren ρ e'
 ⇒*-ren ρ ⇒*-refl        = ⇒*-refl
@@ -201,7 +199,6 @@ SNe→Spine (ne-· s _)       = sp-· (SNe→Spine s)
 SNe→Spine (ne-proj₁ s)     = sp-proj₁ (SNe→Spine s)
 SNe→Spine (ne-proj₂ s)     = sp-proj₂ (SNe→Spine s)
 SNe→Spine (ne-subst _ s _) = sp-subst (SNe→Spine s)
-SNe→Spine (ne-~ p s)       = ~-Spine (SNe→Spine s) p
 
 Spine-head : ∀ {n} {e : Term n} → Spine e → head e ≡ nothing
 Spine-head sp-`         = refl

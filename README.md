@@ -317,18 +317,18 @@ typing rules themselves do not check contexts. On untyped terms
 conversion is undecidable, so the statements require typing.
 
 **Decision procedure** (`Decision.agda`, `NormalForms.agda`). Normalise
-both sides up to level equality (`e ↪~* v` with `v` a `Value`), then
+both sides (`e ↪* v` with `v` a `Value`), then
 compare the normal forms with the level normaliser (`_~?_`). This is
 complete because a normal form only takes `~` steps under `↪~*`, and `~`
 preserves normal forms, so convertible normal forms are `~`-equal.
 
 **Strong normalisation** (`SN.agda`), inductively: neutral terms with SN
 arguments, introduction forms with SN components, and closure under weak
-head expansion (with SN side conditions for discarded parts). An explicit
-clause closes it under `~`; plain accessibility modulo `~` is false for
-levels, since `~` can duplicate an atom and one copy can then be reduced,
-returning to a `~`-equal level. A derivation yields a normal form up to
-`~` directly.
+head expansion (with SN side conditions for discarded parts). A
+derivation yields a normal form by plain reduction (`normalisation`). SN
+is about `↪` alone: accessibility modulo `~` is false for levels, since
+`~` can duplicate an atom and one copy can then be reduced, returning to a
+`~`-equal level.
 
 **Logical relation** (`LogRel.agda`), unary and untyped, adapted from
 Abel, Öhman, Vezzosi (POPL 2018). A reducible type weak-head reduces to a

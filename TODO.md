@@ -106,9 +106,9 @@ Possible follow-ups:
       inductive SN with the `~` clause does not directly give
       accessibility of `↪`; it would need closure of inductive SN under
       `↪` and a standardisation argument.
-- [ ] **Normalisation by `↪*` alone** (`Normalisation`): the proof gives
-      normal forms up to `~` (`Normalisation~`), which is what
-      decidability needs.
+- [x] **Normalisation by `↪*` alone**: `normalisation` /
+      `normalisationₗ` (`Fundamental.agda`); inductive SN no longer has a
+      `~` clause (it was never needed).
 - [ ] **Efficient decision procedure**: the current one computes full
       normal forms; a type-directed algorithm comparing weak head normal
       forms (as in AÖV) would need a binary relation.

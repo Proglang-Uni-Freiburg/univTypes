@@ -14,13 +14,14 @@ open import univTypes.SubjectReduction.Composition
 open import univTypes.SubjectReduction.ConversionProperties
   using (≈-refl; ≈-sym; ≈-trans; ≡→≈; ↪→≈; ≈-ren; ≈-sub; ≈σ-sub₁)
 open import univTypes.SubjectReduction.Inversion using (invert-≈-∀; invert-≈-∃; invert-≈-≡)
-open import univTypes.Decidability.Statement using (⊢_; ⊢∅; ⊢,; Decidable-≈; Decidable-≈ₗ)
+open import univTypes.Decidability.Statement using (⊢_; ⊢∅; ⊢,; Normalisation; Normalisationₗ; Decidable-≈; Decidable-≈ₗ)
 open import univTypes.Decidability.SN
 open import univTypes.Decidability.SNProperties
 open import univTypes.Decidability.Levels
 open import univTypes.Decidability.LogRel
 open import univTypes.Decidability.Universes
-open import univTypes.Decidability.Decision using (SNᵢ→Decidable-≈; SNᵢₗ→Decidable-≈ₗ)
+open import univTypes.Decidability.Decision
+  using (SNᵢ→Normalisation; SNᵢₗ→Normalisationₗ; SNᵢ→Decidable-≈; SNᵢₗ→Decidable-≈ₗ)
 
 open R∞
 open P∞
@@ -423,7 +424,13 @@ sn-wt {e = e} wf d = subst SN (sub-id e) (sem-SN (fund (idRed wf) d))
 sn-wtₗ : ∀ {n} {Γ : Context n} {l : Lvl n} → ⊢ Γ → Γ ⊢ₗ l → SN l
 sn-wtₗ {l = l} wf d = subst SN (sub-id l) (fundₗ (idRed wf) d)
 
--- Decidability of conversion ---------------------------------------------------------------------
+-- Normalisation and decidability of conversion -----------------------------------------------------
+
+normalisation : Normalisation
+normalisation = SNᵢ→Normalisation sn-wt
+
+normalisationₗ : Normalisationₗ
+normalisationₗ = SNᵢₗ→Normalisationₗ sn-wtₗ
 
 decidable-≈ : Decidable-≈
 decidable-≈ = SNᵢ→Decidable-≈ sn-wt
