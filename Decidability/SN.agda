@@ -46,6 +46,12 @@ data _⇒_ where
     → `latom (`lvl l) ⇒ l
   ⇒latom-cong : ∀ {n} {e e' : Term n}
     → e ⇒ e' → `latom e ⇒ `latom e'
+  ⇒natrec-zero : ∀ {n} {P z s : Term n}
+    → SN P → SN s → `natrec P z s `zero ⇒ z
+  ⇒natrec-suc  : ∀ {n} {P z s k : Term n}
+    → `natrec P z s (`suc k) ⇒ s · k · `natrec P z s k
+  ⇒natrec      : ∀ {n} {P z s t t' : Term n}
+    → t ⇒ t' → `natrec P z s t ⇒ `natrec P z s t'
 
 -- Strongly normalising neutral terms.
 data SNe where
@@ -55,6 +61,8 @@ data SNe where
   ne-proj₂ : ∀ {n} {e : Term n} → SNe e → SNe (`proj₂ e)
   ne-subst : ∀ {n} {t : Term (suc n)} {e₁ e₂ : Term n}
     → SN t → SNe e₁ → SN e₂ → SNe (`subst t e₁ e₂)
+  ne-natrec : ∀ {n} {P z s t : Term n}
+    → SN P → SN z → SN s → SNe t → SNe (`natrec P z s t)
 
 -- Strongly normalising terms and level expressions.
 data SN where
@@ -74,6 +82,9 @@ data SN where
   sn-lsuc  : ∀ {n} {l : Lvl n} → SN l → SN (`lsuc l)
   sn-⊔     : ∀ {n} {l₁ l₂ : Lvl n} → SN l₁ → SN l₂ → SN (l₁ `⊔ l₂)
   sn-latom : ∀ {n} {e : Term n} → SNe e → SN (`latom e)
+  sn-ℕ     : ∀ {n} → SN (`ℕ {n})
+  sn-zero  : ∀ {n} → SN (`zero {n})
+  sn-suc   : ∀ {n} {k : Term n} → SN k → SN (`suc k)
   sn-ne    : ∀ {n} {e : Term n} → SNe e → SN e
   sn-⇒     : ∀ {s n} {e e' : Tm s n} → e ⇒ e' → SN e' → SN e
 
@@ -88,6 +99,9 @@ data SN where
 ⇒→↪ (⇒subst r)      = ξ-subst₂ (⇒→↪ r)
 ⇒→↪ ⇒latom          = β-latom
 ⇒→↪ (⇒latom-cong r) = ξ-latom (⇒→↪ r)
+⇒→↪ (⇒natrec-zero _ _) = β-natrec-zero
+⇒→↪ ⇒natrec-suc     = β-natrec-suc
+⇒→↪ (⇒natrec r)     = ξ-natrec₄ (⇒→↪ r)
 
 -- Normal forms -------------------------------------------------------------------
 
@@ -143,6 +157,10 @@ mutual
   ... | ⟨ v , ⟨ rs , N ⟩ ⟩ = ⟨ v , ⟨ rs , val-neu N ⟩ ⟩
   nf (sn-⇒ r s) with nf s
   ... | ⟨ v , ⟨ rs , V ⟩ ⟩ = ⟨ v , ⟨ ↪*-step (⇒→↪ r) rs , V ⟩ ⟩
+  nf sn-ℕ    = ⟨ _ , ⟨ ↪*-refl , val-ℕ ⟩ ⟩
+  nf sn-zero = ⟨ _ , ⟨ ↪*-refl , val-zero ⟩ ⟩
+  nf (sn-suc s) with nf s
+  ... | ⟨ v , ⟨ rs , V ⟩ ⟩ = ⟨ `suc v , ⟨ ↪*-map `suc_ ξ-suc rs , val-suc V ⟩ ⟩
 
   -- Neutral terms have neutral normal forms.
   nfₑ : ∀ {n} {e : Term n} → SNe e → ∃[ v ] e ↪* v × Neutral v
@@ -160,3 +178,9 @@ mutual
     , ⟨ ↪*-trans (↪*-map (λ x → `subst x _ e₂) ξ-subst₁ rs₁)
                  (map₂ (`subst v₁) ξ-subst₂ ξ-subst₃ rs₂ rs₃)
       , neu-subst V₁ N V₃ ⟩ ⟩
+  nfₑ (ne-natrec {z = z} {s = s} {t = t} s₁ s₂ s₃ s₄) with nf s₁ | nf s₂ | nf s₃ | nfₑ s₄
+  ... | ⟨ v₁ , ⟨ rs₁ , V₁ ⟩ ⟩ | ⟨ v₂ , ⟨ rs₂ , V₂ ⟩ ⟩ | ⟨ v₃ , ⟨ rs₃ , V₃ ⟩ ⟩ | ⟨ v₄ , ⟨ rs₄ , N ⟩ ⟩ =
+    ⟨ `natrec v₁ v₂ v₃ v₄
+    , ⟨ ↪*-trans (map₂ (λ x y → `natrec x y s t) ξ-natrec₁ ξ-natrec₂ rs₁ rs₂)
+                 (map₂ (`natrec v₁ v₂) ξ-natrec₃ ξ-natrec₄ rs₃ rs₄)
+      , neu-natrec V₁ V₂ V₃ N ⟩ ⟩

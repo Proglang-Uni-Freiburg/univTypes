@@ -12,8 +12,10 @@ open import univTypes.SubjectReduction.Composition
   using (_∘ᵣₛ_; _∘ₛₛ_; fusion-∘ᵣₛ; fusion-∘ₛᵣ; fusion-∘ₛₛ; ext-dist-∘ᵣₛ; swap-0↦-extₛ-fusion;
          wk-0↦-fusion; idₛ; sub-id)
 open import univTypes.SubjectReduction.ConversionProperties
-  using (≈-refl; ≈-sym; ≈-trans; ≡→≈; ↪→≈; ≈-ren; ≈-sub; ≈σ-sub₁)
+  using (≈-refl; ≈-sym; ≈-trans; ≡→≈; ↪→≈; ≈-ren; ≈-sub; ≈σ-sub₁; ≈-·)
 open import univTypes.SubjectReduction.Inversion using (invert-≈-∀; invert-≈-∃; invert-≈-≡)
+open import univTypes.SubjectReduction.SubstitutionPreservesTyping using (natrec-step; natrec-step-sub)
+open import univTypes.SubjectReduction.SubjectReduction using (natrec-suc-type)
 open import univTypes.Decidability.Statement using (⊢_; ⊢∅; ⊢,; Normalisation; Normalisationₗ; Decidable-≈; Decidable-≈ₗ)
 open import univTypes.Decidability.SN
 open import univTypes.Decidability.SNProperties
@@ -168,6 +170,54 @@ sem-≡ (sem _ _ (⊩U _ _) _)              | ()
 sem-≡ (sem _ _ (⊩∀ _ _ _ _ _ _ _) _)    | ()
 sem-≡ (sem _ _ (⊩∃ _ _ _ _ _ _ _) _)    | ()
 
+-- Natural numbers.
+sem-ℕ : ∀ {n} {e : Term n} → e ⊨ `ℕ → Nat e
+sem-ℕ (sem X X≈ p m) with tag-≈ p X≈ refl
+sem-ℕ (sem _ _ (⊩ℕ _) x)                 | refl = x
+sem-ℕ (sem _ _ (⊩ne _ _) _)              | ()
+sem-ℕ (sem _ _ (⊩Level _) _)             | ()
+sem-ℕ (sem _ _ (⊩Unit _) _)              | ()
+sem-ℕ (sem _ _ (⊩≡ _) _)                 | ()
+sem-ℕ (sem _ _ (⊩U _ _) _)               | ()
+sem-ℕ (sem _ _ (⊩∀ _ _ _ _ _ _ _) _)     | ()
+sem-ℕ (sem _ _ (⊩∃ _ _ _ _ _ _ _) _)     | ()
+
+nat⊨ : ∀ {n} {e : Term n} → Nat e → e ⊨ `ℕ
+nat⊨ x = sem _ ≈-refl (⊩ℕ ⇒*-refl) x
+
+-- natrec, by induction on the members of ℕ, given a reducible type for every
+-- instance of the motive.
+sem-natrec : ∀ {n} {P z s t : Term n}
+  → (∀ {u} → u ⊨ `ℕ → ⊩ P · u)
+  → SN P → z ⊨ P · `zero → s ⊨ natrec-step P → Nat t
+  → `natrec P z s t ⊨ P · t
+sem-natrec {P = P} {z} {s} mot sP z⊨ s⊨ nt = sem _ ≈-refl (mot (nat⊨ nt)) (go nt)
+  where
+  sz = sem-SN z⊨
+  ss = sem-SN s⊨
+  steps : ∀ {t t'} → t ⇒* t' → `natrec P z s t ⇒* `natrec P z s t'
+  steps = ⇒*-map (`natrec P z s) ⇒natrec
+  -- A semantic inhabitant of P · t', moved to the motive at t ⇒* t'.
+  back : ∀ {t t' e} (nt : Nat t) → t ⇒* t' → e ⊨ P · t' → mot (nat⊨ nt) ∋ e
+  back nt rs e⊨ = conv (⊩X e⊨) (mot (nat⊨ nt)) (≈-trans (X≈ e⊨) (≈-· ≈-refl (≈-sym (⇒*→≈ rs)))) (∋X e⊨)
+  go : ∀ {t} (nt : Nat t) → mot (nat⊨ nt) ∋ `natrec P z s t
+  go nt@(nat-zero rs) = ⇒*-∋ (mot _) (steps rs) (⇒-∋ (mot _) (⇒natrec-zero sP ss) (back nt rs z⊨))
+  go nt@(nat-suc {k = k} rs nk) =
+    ⇒*-∋ (mot _) (steps rs) (⇒-∋ (mot _) ⇒natrec-suc (back nt rs app))
+    where
+    ih : `natrec P z s k ⊨ sub (0↦ k) (ren wk P) · k
+    ih = sem _ (≡→≈ (cong (_· k) (sym (wk-0↦-fusion k P)))) (mot (nat⊨ nk)) (go nk)
+    app : s · k · `natrec P z s k ⊨ P · `suc k
+    app = sem-conv (sem-app (sem-app s⊨ (nat⊨ nk)) ih) (≡→≈ (natrec-suc-type P k (`natrec P z s k)))
+  go (nat-ne rs w) = ⇒*-∋ (mot _) (steps rs) (SNe→∋ (mot _) (ne-natrec sP sz ss w))
+
+-- The motive, at every natural number.
+motiveF : ∀ {n} {P : Term n} {L} → P ⊨ ∀[x⦂ `ℕ ] `Setn L → ∀ {u} → u ⊨ `ℕ → ⊩ P · u
+motiveF P⊨ u⊨ with elimF (sem-app P⊨ u⊨)
+... | ⟨ j , ⟨ _ , ⟨ p , _ ⟩ ⟩ ⟩ = to∞ (fin j) p
+
+motiveW : ∀ {n} {P : Term n} {m} → P ⊨ ∀[x⦂ `ℕ ] `Setω m → ∀ {u} → u ⊨ `ℕ → ⊩ P · u
+motiveW {m = m} P⊨ u⊨ = to∞ (ω+ m) (proj₁ (elimW (sem-app P⊨ u⊨)))
 -- Introductions --------------------------------------------------------------------------
 
 -- λ, given the body for every renaming and argument.
@@ -398,6 +448,15 @@ fund θ (⊢-Set<Setω d) with elimF (fund θ d)
 ... | ⟨ j , ⟨ _ , ⟨ p , s ⟩ ⟩ ⟩ = introW ⟨ Up.lift finω p , s ⟩
 fund θ ⊢-tt = sem _ ≈-refl (⊩Unit ⇒*-refl) sn-tt
 fund θ ⊢-Unit = introF ⟦≡⟧⁺-lzero ⟨ LogRel.⊩Unit ⇒*-refl , sn-Unit ⟩
+fund θ ⊢-ℕ = introF ⟦≡⟧⁺-lzero ⟨ LogRel.⊩ℕ ⇒*-refl , sn-ℕ ⟩
+fund θ ⊢-zero = nat⊨ (nat-zero ⇒*-refl)
+fund θ (⊢-suc d) = nat⊨ (nat-suc ⇒*-refl (sem-ℕ (fund θ d)))
+fund {σ = σ} θ (⊢-natrec {P = P} dP dz ds dt) =
+  sem-natrec (motiveF (fund θ dP)) (sem-SN (fund θ dP)) (fund θ dz)
+             (sem-conv (fund θ ds) (≡→≈ (natrec-step-sub σ P))) (sem-ℕ (fund θ dt))
+fund {σ = σ} θ (⊢-natrecω {P = P} dP dz ds dt) =
+  sem-natrec (motiveW (fund θ dP)) (sem-SN (fund θ dP)) (fund θ dz)
+             (sem-conv (fund θ ds) (≡→≈ (natrec-step-sub σ P))) (sem-ℕ (fund θ dt))
 
 fundₗ θ (⊢-latom d) = sem-Level (fund θ d)
 fundₗ θ ⊢-lzero     = sn-lzero

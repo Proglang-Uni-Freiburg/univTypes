@@ -14,7 +14,7 @@ open import univTypes.SubjectReduction.ConversionProperties
   using (≈-refl; ≈-sym; ≈-trans; ↪→≈; ≡→≈; ≈-ren; ≈-sub; ≈σ-sub₁)
 open import univTypes.SubjectReduction.Inversion using (invert-≈-∀; invert-≈-∃; invert-≈-≡)
 open import univTypes.SubjectReduction.Progress
-  using (Head; h∀; h∃; h≡; hSet; hLevel; hUnit; head; ≈-head)
+  using (Head; h∀; h∃; h≡; hSet; hLevel; hUnit; hℕ; head; ≈-head)
 open import univTypes.Decidability.SN
 open import univTypes.Decidability.SNProperties
 
@@ -38,6 +38,29 @@ open import univTypes.Decidability.SNProperties
 -- are their members (the reducible types of a lower stratum). The kit is
 -- instantiated by recursion on strata (Decidability/Universes).
 
+-- Natural numbers: members of ℕ weak-head reduce to zero, to suc of a
+-- member, or to a neutral term. Defined before (and independently of) the
+-- relation.
+
+data Nat {n} : Term n → Set where
+  nat-zero : ∀ {e} → e ⇒* `zero → Nat e
+  nat-suc  : ∀ {e k} → e ⇒* `suc k → Nat k → Nat e
+  nat-ne   : ∀ {e w} → e ⇒* w → SNe w → Nat e
+
+Nat→SN : ∀ {n} {e : Term n} → Nat e → SN e
+Nat→SN (nat-zero rs)   = SN-⇒* rs sn-zero
+Nat→SN (nat-suc rs nk) = SN-⇒* rs (sn-suc (Nat→SN nk))
+Nat→SN (nat-ne rs w)   = SN-⇒* rs (sn-ne w)
+
+Nat-⇒ : ∀ {n} {e e' : Term n} → e ⇒ e' → Nat e' → Nat e
+Nat-⇒ r (nat-zero rs)   = nat-zero (⇒*-step r rs)
+Nat-⇒ r (nat-suc rs nk) = nat-suc (⇒*-step r rs) nk
+Nat-⇒ r (nat-ne rs w)   = nat-ne (⇒*-step r rs) w
+
+Nat-ren : ∀ {m n} {e : Term m} (ρ : Ren m n) → Nat e → Nat (ren ρ e)
+Nat-ren ρ (nat-zero rs)   = nat-zero (⇒*-ren ρ rs)
+Nat-ren ρ (nat-suc rs nk) = nat-suc (⇒*-ren ρ rs) (Nat-ren ρ nk)
+Nat-ren ρ (nat-ne rs w)   = nat-ne (⇒*-ren ρ rs) (SNe-ren ρ w)
 record Kit : Set₁ where
   field
     Univ : ∀ {n} → Term n → Set
@@ -67,6 +90,7 @@ module LogRel (K : Kit) where
     ⊩ne    : ∀ {n} {A N : Term n} → A ⇒* N → SNe N → ⊩ A
     ⊩Level : ∀ {n} {A : Term n} → A ⇒* `Level → ⊩ A
     ⊩Unit  : ∀ {n} {A : Term n} → A ⇒* `Unit → ⊩ A
+    ⊩ℕ     : ∀ {n} {A : Term n} → A ⇒* `ℕ → ⊩ A
     ⊩≡     : ∀ {n} {A a b : Term n} → A ⇒* (a `≡ b) → ⊩ A
     ⊩U     : ∀ {n} {A U : Term n} → A ⇒* U → Univ U → ⊩ A
     ⊩∀     : ∀ {n} {A B : Term n} {C : Term (suc n)} → A ⇒* ∀[x⦂ B ] C
@@ -89,6 +113,7 @@ module LogRel (K : Kit) where
   ⊩ne _ _                 ∋ e = SN e
   ⊩Level _                ∋ e = SN e × SN (`latom e)
   ⊩Unit _                 ∋ e = SN e
+  ⊩ℕ _                    ∋ e = Nat e
   ⊩≡ {a = a} {b} _        ∋ e = SN e × ∃[ w ] e ⇒* w × ((w ≡ `refl × a ≈ b) ⊎ SNe w)
   ⊩U _ u                  ∋ e = u ∋ᵁ e
   ⊩∀ _ _ _ ⊩B _ _ ⊩C      ∋ f = SN f × (∀ {m} ρ {u : Term m} (u∈ : ⊩B ρ ∋ u) → ⊩C ρ u∈ ∋ ren ρ f · u)
@@ -100,6 +125,7 @@ module LogRel (K : Kit) where
   whnf (⊩ne {N = N} _ _)              = N
   whnf (⊩Level _)                     = `Level
   whnf (⊩Unit _)                      = `Unit
+  whnf (⊩ℕ _)                        = `ℕ
   whnf (⊩≡ {a = a} {b} _)             = a `≡ b
   whnf (⊩U {U = U} _ _)               = U
   whnf (⊩∀ {B = B} {C} _ _ _ _ _ _ _) = ∀[x⦂ B ] C
@@ -109,6 +135,7 @@ module LogRel (K : Kit) where
   whnf⇒ (⊩ne r _)              = r
   whnf⇒ (⊩Level r)             = r
   whnf⇒ (⊩Unit r)              = r
+  whnf⇒ (⊩ℕ r)                = r
   whnf⇒ (⊩≡ r)                 = r
   whnf⇒ (⊩U r _)               = r
   whnf⇒ (⊩∀ r _ _ _ _ _ _)     = r
@@ -119,6 +146,7 @@ module LogRel (K : Kit) where
   ⇒*-⊩ q (⊩ne r s)                   = ⊩ne (⇒*-trans q r) s
   ⇒*-⊩ q (⊩Level r)                  = ⊩Level (⇒*-trans q r)
   ⇒*-⊩ q (⊩Unit r)                   = ⊩Unit (⇒*-trans q r)
+  ⇒*-⊩ q (⊩ℕ r)                     = ⊩ℕ (⇒*-trans q r)
   ⇒*-⊩ q (⊩≡ r)                      = ⊩≡ (⇒*-trans q r)
   ⇒*-⊩ q (⊩U r u)                    = ⊩U (⇒*-trans q r) u
   ⇒*-⊩ q (⊩∀ r XB XB≈ ⊩B XC XC≈ ⊩C) = ⊩∀ (⇒*-trans q r) XB XB≈ ⊩B XC XC≈ ⊩C
@@ -128,6 +156,7 @@ module LogRel (K : Kit) where
   ⇒*-⊩-∋ q (⊩ne _ _)          x = x
   ⇒*-⊩-∋ q (⊩Level _)         x = x
   ⇒*-⊩-∋ q (⊩Unit _)          x = x
+  ⇒*-⊩-∋ q (⊩ℕ _)            x = x
   ⇒*-⊩-∋ q (⊩≡ _)             x = x
   ⇒*-⊩-∋ q (⊩U _ _)           x = x
   ⇒*-⊩-∋ q (⊩∀ _ _ _ _ _ _ _) x = x
@@ -138,6 +167,7 @@ module LogRel (K : Kit) where
   tag (⊩ne _ _)          = nothing
   tag (⊩Level _)         = just hLevel
   tag (⊩Unit _)          = just hUnit
+  tag (⊩ℕ _)             = just hℕ
   tag (⊩≡ _)             = just h≡
   tag (⊩U _ _)           = just hSet
   tag (⊩∀ _ _ _ _ _ _ _) = just h∀
@@ -159,6 +189,7 @@ module LogRel (K : Kit) where
     tag-≈ (⊩ne r s)          eq hY = ⊥-elim (Spine≉head (SNe→Spine s) (≈-trans (≈-sym (⇒*→≈ r)) eq) hY)
     tag-≈ (⊩Level r)         eq hY = cong just (≈-head (≈-trans (≈-sym (⇒*→≈ r)) eq) refl hY)
     tag-≈ (⊩Unit r)          eq hY = cong just (≈-head (≈-trans (≈-sym (⇒*→≈ r)) eq) refl hY)
+    tag-≈ (⊩ℕ r)             eq hY = cong just (≈-head (≈-trans (≈-sym (⇒*→≈ r)) eq) refl hY)
     tag-≈ (⊩≡ r)             eq hY = cong just (≈-head (≈-trans (≈-sym (⇒*→≈ r)) eq) refl hY)
     tag-≈ (⊩U r u)           eq hY = cong just (≈-head (≈-trans (≈-sym (⇒*→≈ r)) eq) (⊩U-head u) hY)
     tag-≈ (⊩∀ r _ _ _ _ _ _) eq hY = cong just (≈-head (≈-trans (≈-sym (⇒*→≈ r)) eq) refl hY)
@@ -242,6 +273,21 @@ module LogRel (K : Kit) where
     conv (⊩∃ r _ _ _ _ _ _) (⊩≡ r')      eq _ = ⊥-elim (clash (whnf≈ r r' eq) refl refl λ ())
     conv (⊩∃ r _ _ _ _ _ _) (⊩U r' u')   eq _ = ⊥-elim (clash (whnf≈ r r' eq) refl (⊩U-head u') λ ())
     conv (⊩∃ r _ _ _ _ _ _) (⊩∀ r' _ _ _ _ _ _) eq _ = ⊥-elim (clash (whnf≈ r r' eq) refl refl λ ())
+    conv (⊩ℕ r)       (⊩ℕ r')          eq x = x
+    conv (⊩ℕ r) (⊩ne r' s') eq _ = ⊥-elim (Spine≉head (SNe→Spine s') (≈-sym (whnf≈ r r' eq)) refl)
+    conv (⊩ne r s) (⊩ℕ r') eq _ = ⊥-elim (Spine≉head (SNe→Spine s) (whnf≈ r r' eq) refl)
+    conv (⊩ℕ r) (⊩Level r') eq _ = ⊥-elim (clash (whnf≈ r r' eq) refl refl λ ())
+    conv (⊩Level r) (⊩ℕ r') eq _ = ⊥-elim (clash (whnf≈ r r' eq) refl refl λ ())
+    conv (⊩ℕ r) (⊩Unit r') eq _ = ⊥-elim (clash (whnf≈ r r' eq) refl refl λ ())
+    conv (⊩Unit r) (⊩ℕ r') eq _ = ⊥-elim (clash (whnf≈ r r' eq) refl refl λ ())
+    conv (⊩ℕ r) (⊩≡ r') eq _ = ⊥-elim (clash (whnf≈ r r' eq) refl refl λ ())
+    conv (⊩≡ r) (⊩ℕ r') eq _ = ⊥-elim (clash (whnf≈ r r' eq) refl refl λ ())
+    conv (⊩ℕ r) (⊩U r' u') eq _ = ⊥-elim (clash (whnf≈ r r' eq) refl (⊩U-head u') λ ())
+    conv (⊩U r u) (⊩ℕ r') eq _ = ⊥-elim (clash (whnf≈ r r' eq) (⊩U-head u) refl λ ())
+    conv (⊩ℕ r) (⊩∀ r' _ _ _ _ _ _) eq _ = ⊥-elim (clash (whnf≈ r r' eq) refl refl λ ())
+    conv (⊩∀ r _ _ _ _ _ _) (⊩ℕ r') eq _ = ⊥-elim (clash (whnf≈ r r' eq) refl refl λ ())
+    conv (⊩ℕ r) (⊩∃ r' _ _ _ _ _ _) eq _ = ⊥-elim (clash (whnf≈ r r' eq) refl refl λ ())
+    conv (⊩∃ r _ _ _ _ _ _) (⊩ℕ r') eq _ = ⊥-elim (clash (whnf≈ r r' eq) refl refl λ ())
 
     -- Candidate properties ------------------------------------------------------------
 
@@ -250,6 +296,7 @@ module LogRel (K : Kit) where
     ∋→SN (⊩ne _ _)            s = s
     ∋→SN (⊩Level _)           x = proj₁ x
     ∋→SN (⊩Unit _)            s = s
+    ∋→SN (⊩ℕ _)              x = Nat→SN x
     ∋→SN (⊩≡ _)               x = proj₁ x
     ∋→SN (⊩U _ u)             x = ∋ᵁ-SN u x
     ∋→SN (⊩∀ _ _ _ _ _ _ _)   x = proj₁ x
@@ -260,6 +307,7 @@ module LogRel (K : Kit) where
     SNe→∋ (⊩ne _ _)      s = sn-ne s
     SNe→∋ (⊩Level _)     s = ⟨ sn-ne s , sn-latom s ⟩
     SNe→∋ (⊩Unit _)      s = sn-ne s
+    SNe→∋ (⊩ℕ _)        s = nat-ne ⇒*-refl s
     SNe→∋ (⊩≡ _)         s = ⟨ sn-ne s , ⟨ _ , ⟨ ⇒*-refl , inj₂ s ⟩ ⟩ ⟩
     SNe→∋ (⊩U _ u)       s = ∋ᵁ-SNe u s
     SNe→∋ (⊩∀ _ _ _ ⊩B _ _ ⊩C) s =
@@ -273,6 +321,7 @@ module LogRel (K : Kit) where
     ⇒-∋ (⊩ne _ _)     r s = sn-⇒ r s
     ⇒-∋ (⊩Level _)    r ⟨ s , s' ⟩ = ⟨ sn-⇒ r s , sn-⇒ (⇒latom-cong r) s' ⟩
     ⇒-∋ (⊩Unit _)     r s = sn-⇒ r s
+    ⇒-∋ (⊩ℕ _)       r x = Nat-⇒ r x
     ⇒-∋ (⊩≡ _)        r ⟨ s , ⟨ w , ⟨ rs , c ⟩ ⟩ ⟩ = ⟨ sn-⇒ r s , ⟨ w , ⟨ ⇒*-step r rs , c ⟩ ⟩ ⟩
     ⇒-∋ (⊩U _ u)      r x = ∋ᵁ-⇒ u r x
     ⇒-∋ (⊩∀ _ _ _ ⊩B _ _ ⊩C) r ⟨ s , app ⟩ =
@@ -306,6 +355,7 @@ module LogRel (K : Kit) where
     ren-⊩ ρ (⊩ne r s)  = ⊩ne (⇒*-ren ρ r) (SNe-ren ρ s)
     ren-⊩ ρ (⊩Level r) = ⊩Level (⇒*-ren ρ r)
     ren-⊩ ρ (⊩Unit r)  = ⊩Unit (⇒*-ren ρ r)
+    ren-⊩ ρ (⊩ℕ r)     = ⊩ℕ (⇒*-ren ρ r)
     ren-⊩ ρ (⊩≡ r)     = ⊩≡ (⇒*-ren ρ r)
     ren-⊩ ρ (⊩U r u)   = ⊩U (⇒*-ren ρ r) (ren-⊩U ρ u)
     ren-⊩ ρ (⊩∀ {B = B} {C} r XB XB≈ ⊩B XC XC≈ ⊩C) =
@@ -329,6 +379,7 @@ module LogRel (K : Kit) where
     ren-∋ ρ (⊩ne _ _)    s = SN-ren ρ s
     ren-∋ ρ (⊩Level _)   ⟨ s , s' ⟩ = ⟨ SN-ren ρ s , SN-ren ρ s' ⟩
     ren-∋ ρ (⊩Unit _)    s = SN-ren ρ s
+    ren-∋ ρ (⊩ℕ _)      x = Nat-ren ρ x
     ren-∋ ρ (⊩≡ _)       ⟨ s , ⟨ w , ⟨ rs , inj₁ ⟨ refl , a≈b ⟩ ⟩ ⟩ ⟩ =
       ⟨ SN-ren ρ s , ⟨ `refl , ⟨ ⇒*-ren ρ rs , inj₁ ⟨ refl , ≈-ren ρ a≈b ⟩ ⟩ ⟩ ⟩
     ren-∋ ρ (⊩≡ _)       ⟨ s , ⟨ w , ⟨ rs , inj₂ n ⟩ ⟩ ⟩ =

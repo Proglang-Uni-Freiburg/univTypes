@@ -62,6 +62,9 @@ mutual
   ⇒-ren ρ (⇒subst r)      = ⇒subst (⇒-ren ρ r)
   ⇒-ren ρ ⇒latom          = ⇒latom
   ⇒-ren ρ (⇒latom-cong r) = ⇒latom-cong (⇒-ren ρ r)
+  ⇒-ren ρ (⇒natrec-zero s₁ s₂) = ⇒natrec-zero (SN-ren ρ s₁) (SN-ren ρ s₂)
+  ⇒-ren ρ ⇒natrec-suc     = ⇒natrec-suc
+  ⇒-ren ρ (⇒natrec r)     = ⇒natrec (⇒-ren ρ r)
 
   SNe-ren : ∀ {m n} {e : Term m} (ρ : Ren m n) → SNe e → SNe (ren ρ e)
   SNe-ren ρ ne-`             = ne-`
@@ -70,6 +73,8 @@ mutual
   SNe-ren ρ (ne-proj₂ s)     = ne-proj₂ (SNe-ren ρ s)
   SNe-ren ρ (ne-subst s₁ s₂ s₃) =
     ne-subst (SN-ren (extᵣ ρ) s₁) (SNe-ren ρ s₂) (SN-ren ρ s₃)
+  SNe-ren ρ (ne-natrec s₁ s₂ s₃ s₄) =
+    ne-natrec (SN-ren ρ s₁) (SN-ren ρ s₂) (SN-ren ρ s₃) (SNe-ren ρ s₄)
 
   SN-ren : ∀ {s m n} {e : Tm s m} (ρ : Ren m n) → SN e → SN (ren ρ e)
   SN-ren ρ (sn-λ s)       = sn-λ (SN-ren (extᵣ ρ) s)
@@ -88,6 +93,9 @@ mutual
   SN-ren ρ (sn-lsuc s)    = sn-lsuc (SN-ren ρ s)
   SN-ren ρ (sn-⊔ s₁ s₂)   = sn-⊔ (SN-ren ρ s₁) (SN-ren ρ s₂)
   SN-ren ρ (sn-latom s)   = sn-latom (SNe-ren ρ s)
+  SN-ren ρ sn-ℕ           = sn-ℕ
+  SN-ren ρ sn-zero        = sn-zero
+  SN-ren ρ (sn-suc s)     = sn-suc (SN-ren ρ s)
   SN-ren ρ (sn-ne s)      = sn-ne (SNe-ren ρ s)
   SN-ren ρ (sn-⇒ r s)     = sn-⇒ (⇒-ren ρ r) (SN-ren ρ s)
 
@@ -131,6 +139,11 @@ ren-id' ρ h (`proj₁ e)       = cong `proj₁ (ren-id' ρ h e)
 ren-id' ρ h (`proj₂ e)       = cong `proj₂ (ren-id' ρ h e)
 ren-id' ρ h (e₁ `≡ e₂)       = cong₂ _`≡_ (ren-id' ρ h e₁) (ren-id' ρ h e₂)
 ren-id' ρ h `refl            = refl
+ren-id' ρ h `ℕ               = refl
+ren-id' ρ h `zero            = refl
+ren-id' ρ h (`suc k)         = cong `suc_ (ren-id' ρ h k)
+ren-id' ρ h (`natrec P z s t)
+  rewrite ren-id' ρ h P | ren-id' ρ h z | ren-id' ρ h s | ren-id' ρ h t = refl
 ren-id' ρ h (`subst t e₁ e₂) =
   cong₂ (λ t' p → `subst t' (proj p) (proj' p)) (ren-id' (extᵣ ρ) (ext h) t)
         (cong₂ pair (ren-id' ρ h e₁) (ren-id' ρ h e₂))
@@ -165,6 +178,7 @@ data Spine {n} : Term n → Set where
   sp-proj₁ : ∀ {e : Term n} → Spine e → Spine (`proj₁ e)
   sp-proj₂ : ∀ {e : Term n} → Spine e → Spine (`proj₂ e)
   sp-subst : ∀ {t : Term (suc n)} {e₁ e₂ : Term n} → Spine e₁ → Spine (`subst t e₁ e₂)
+  sp-natrec : ∀ {P z s t : Term n} → Spine t → Spine (`natrec P z s t)
 
 ↪-Spine : ∀ {n} {e e' : Term n} → Spine e → e ↪ e' → Spine e'
 ↪-Spine sp-`            ()
@@ -179,6 +193,12 @@ data Spine {n} : Term n → Set where
 ↪-Spine (sp-subst sp)   (ξ-subst₁ r) = sp-subst sp
 ↪-Spine (sp-subst sp)   (ξ-subst₂ r) = sp-subst (↪-Spine sp r)
 ↪-Spine (sp-subst sp)   (ξ-subst₃ r) = sp-subst sp
+↪-Spine (sp-natrec ())  β-natrec-zero
+↪-Spine (sp-natrec ())  β-natrec-suc
+↪-Spine (sp-natrec sp)  (ξ-natrec₁ r) = sp-natrec sp
+↪-Spine (sp-natrec sp)  (ξ-natrec₂ r) = sp-natrec sp
+↪-Spine (sp-natrec sp)  (ξ-natrec₃ r) = sp-natrec sp
+↪-Spine (sp-natrec sp)  (ξ-natrec₄ r) = sp-natrec (↪-Spine sp r)
 
 ~-Spine : ∀ {n} {e e' : Term n} → Spine e → e ~ e' → Spine e'
 ~-Spine sp p with ~→≋ p
@@ -187,6 +207,7 @@ data Spine {n} : Term n → Set where
 ~-Spine (sp-proj₁ sp) p | ≋-proj₁ q     = sp-proj₁ (~-Spine sp q)
 ~-Spine (sp-proj₂ sp) p | ≋-proj₂ q     = sp-proj₂ (~-Spine sp q)
 ~-Spine (sp-subst sp) p | ≋-subst _ q _ = sp-subst (~-Spine sp q)
+~-Spine (sp-natrec sp) p | ≋-natrec _ _ _ q = sp-natrec (~-Spine sp q)
 
 ↪~*-Spine : ∀ {n} {e e' : Term n} → Spine e → e ↪~* e' → Spine e'
 ↪~*-Spine sp ↪~*-refl                = sp
@@ -199,6 +220,7 @@ SNe→Spine (ne-· s _)       = sp-· (SNe→Spine s)
 SNe→Spine (ne-proj₁ s)     = sp-proj₁ (SNe→Spine s)
 SNe→Spine (ne-proj₂ s)     = sp-proj₂ (SNe→Spine s)
 SNe→Spine (ne-subst _ s _) = sp-subst (SNe→Spine s)
+SNe→Spine (ne-natrec _ _ _ s) = sp-natrec (SNe→Spine s)
 
 Spine-head : ∀ {n} {e : Term n} → Spine e → head e ≡ nothing
 Spine-head sp-`         = refl
@@ -206,6 +228,7 @@ Spine-head (sp-· _)     = refl
 Spine-head (sp-proj₁ _) = refl
 Spine-head (sp-proj₂ _) = refl
 Spine-head (sp-subst _) = refl
+Spine-head (sp-natrec _) = refl
 
 -- A neutral term is never convertible to a type former.
 Spine≉head : ∀ {n} {N W : Term n} {h} → Spine N → N ≈ W → head W ≡ just h → ⊥

@@ -73,6 +73,9 @@ mutual
   Value-ren ρ val-refl      = val-refl
   Value-ren ρ val-tt        = val-tt
   Value-ren ρ val-Unit      = val-Unit
+  Value-ren ρ val-ℕ         = val-ℕ
+  Value-ren ρ val-zero      = val-zero
+  Value-ren ρ (val-suc v)   = val-suc (Value-ren ρ v)
 
   Neutral-ren : ∀ {m n} {e : Term m} (ρ : Ren m n) → Neutral e → Neutral (ren ρ e)
   Neutral-ren ρ neu-`             = neu-`
@@ -80,6 +83,8 @@ mutual
   Neutral-ren ρ (neu-proj₁ n)     = neu-proj₁ (Neutral-ren ρ n)
   Neutral-ren ρ (neu-proj₂ n)     = neu-proj₂ (Neutral-ren ρ n)
   Neutral-ren ρ (neu-subst v n w) = neu-subst (Value-ren (extᵣ ρ) v) (Neutral-ren ρ n) (Value-ren ρ w)
+  Neutral-ren ρ (neu-natrec a b c n) =
+    neu-natrec (Value-ren ρ a) (Value-ren ρ b) (Value-ren ρ c) (Neutral-ren ρ n)
 
 -- The value of a level ------------------------------------------------------------
 
