@@ -78,7 +78,7 @@ toℕ (suc x) = suc (toℕ x)
 
 encode : ∀ {s n} → Tm s n → Tree
 encode (` x)            = leaf (toℕ x)
-encode (`λ e)           = node (leaf 1 ∷ encode e ∷ [])
+encode (`λ[x⦂ A ] e)    = node (leaf 1 ∷ encode A ∷ encode e ∷ [])
 encode (e₁ · e₂)        = node (leaf 2 ∷ encode e₁ ∷ encode e₂ ∷ [])
 encode (∀[x⦂ t₁ ] t₂)   = node (leaf 3 ∷ encode t₁ ∷ encode t₂ ∷ [])
 encode (`Setω l)        = node (leaf 4 ∷ leaf l ∷ [])
@@ -163,7 +163,7 @@ mutual
   -- Normalise every level expression in a term.
   nf : ∀ {s n} → Tm s n → Tm s n
   nf (` x)            = ` x
-  nf (`λ e)           = `λ (nf e)
+  nf (`λ[x⦂ A ] e)    = `λ[x⦂ nf A ] nf e
   nf (e₁ · e₂)        = nf e₁ · nf e₂
   nf (∀[x⦂ t₁ ] t₂)   = ∀[x⦂ nf t₁ ] nf t₂
   nf (`Setω l)        = `Setω l

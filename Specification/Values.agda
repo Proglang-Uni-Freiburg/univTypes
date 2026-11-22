@@ -7,10 +7,11 @@ open import univTypes.Specification.Syntax
 
 mutual
   data Value : ∀ {s n} → Tm s n → Set where
-    val-λ : ∀ {n} {e : Term (suc n)}
+    val-λ : ∀ {n} {A : Term n} {e : Term (suc n)}
+      → Value A
       → Value e
         ------------
-      → Value (`λ e)
+      → Value (`λ[x⦂ A ] e)
     val-∀ : ∀ {n} {e₁ : Term n} {e₂ : Term (suc n)}
       → Value e₁
       → Value e₂

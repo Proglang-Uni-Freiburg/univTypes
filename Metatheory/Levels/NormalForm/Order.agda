@@ -128,7 +128,7 @@ fin?-toℕ (suc x) rewrite fin?-toℕ x = refl
 
 decode : ∀ s n → Tree → Maybe (Tm s n)
 decode tm n (leaf i)                                  = mapᴹ `_ (fin? n i)
-decode tm n (node (leaf 1 ∷ t ∷ []))                  = mapᴹ `λ_ (decode tm (suc n) t)
+decode tm n (node (leaf 1 ∷ t ∷ u ∷ []))              = zipWith `λ[x⦂_]_ (decode tm n t) (decode tm (suc n) u)
 decode tm n (node (leaf 2 ∷ t ∷ u ∷ []))              = zipWith _·_ (decode tm n t) (decode tm n u)
 decode tm n (node (leaf 3 ∷ t ∷ u ∷ []))              = zipWith ∀[x⦂_]_ (decode tm n t) (decode tm (suc n) u)
 decode tm n (node (leaf 4 ∷ leaf l ∷ []))             = just (`Setω l)
@@ -158,7 +158,7 @@ decode _ _ _                                          = nothing
 
 decode-encode : ∀ {s n} (e : Tm s n) → decode s n (encode e) ≡ just e
 decode-encode (` x) rewrite fin?-toℕ x = refl
-decode-encode (`λ e) rewrite decode-encode e = refl
+decode-encode (`λ[x⦂ A ] e) rewrite decode-encode A | decode-encode e = refl
 decode-encode (e₁ · e₂) rewrite decode-encode e₁ | decode-encode e₂ = refl
 decode-encode (∀[x⦂ t₁ ] t₂) rewrite decode-encode t₁ | decode-encode t₂ = refl
 decode-encode (`Setω l) = refl

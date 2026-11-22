@@ -43,8 +43,8 @@ c6 : nf (`lsuc (`lzero {3}) `⊔ `lsuc (`lsuc `lzero)) ≡ `lsuc (`lsuc `lzero)
 c6 = refl
 
 -- Atoms: the terms under `latom are normalised inside, and compared after that
-a1 : nf (`latom (`λ `lvl (`latom (` zero) `⊔ `latom (` zero))) `⊔ `lzero {3})
-     ≡ `latom (`λ `lvl (`latom (` zero)))
+a1 : nf (`latom (`λ[x⦂ `Level ] `lvl (`latom (` zero) `⊔ `latom (` zero))) `⊔ `lzero {3})
+     ≡ `latom (`λ[x⦂ `Level ] `lvl (`latom (` zero)))
 a1 = refl
 a2 : nf (`latom (` zero · `lvl (y `⊔ y)) `⊔ `latom (` zero · `lvl y)) ≡ `latom (` zero · `lvl y)
 a2 = refl

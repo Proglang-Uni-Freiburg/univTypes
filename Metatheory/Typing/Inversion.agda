@@ -164,8 +164,8 @@ Setω≉≡ (mk-≈ _ p q) with ↪~*-Setω-shape p | ↪~*-≡-shape q
 -- Inversion for lambda terms. The cumulativity rules only give universe
 -- types, which are never convertible to a ∀.
 
-invert-⊢λ' : ∀ {n} {Γ : Context n} {e : Term (suc n)} {t : Term n} →
-  Γ ⊢ `λ e ⦂ t →
+invert-⊢λ' : ∀ {n} {Γ : Context n} {A : Term n} {e : Term (suc n)} {t : Term n} →
+  Γ ⊢ `λ[x⦂ A ] e ⦂ t →
   ∃[ t₁ ] ∃[ t₂ ] ∃[ T₂ ]
     t ≈ (∀[x⦂ t₁ ] t₂) ×
     Γ ⊢ t₁ ⦂ T₂ ×
@@ -177,8 +177,8 @@ invert-⊢λ' (⊢-≈ t₁≈t ⊢λ⦂t₁) with invert-⊢λ' ⊢λ⦂t₁
 invert-⊢λ' (⊢-Set<Setω ⊢λ) with invert-⊢λ' ⊢λ
 ... | ⟨ _ , ⟨ _ , ⟨ _ , ⟨ Set≈∀ , _ ⟩ ⟩ ⟩ ⟩ = ⊥-elim (Setn≉∀ Set≈∀)
 
-invert-⊢λ : ∀ {n} {Γ : Context n} {e : Term (suc n)} {t₁ : Term n} {t₂ : Term (suc n)}
-  → Γ ⊢ `λ e ⦂ ∀[x⦂ t₁ ] t₂
+invert-⊢λ : ∀ {n} {Γ : Context n} {A : Term n} {e : Term (suc n)} {t₁ : Term n} {t₂ : Term (suc n)}
+  → Γ ⊢ `λ[x⦂ A ] e ⦂ ∀[x⦂ t₁ ] t₂
   → ∃[ t₁' ] ∃[ t₂' ] ∃[ T₁ ]
       t₁ ≈ t₁' ×
       t₂ ≈ t₂' ×

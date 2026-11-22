@@ -56,9 +56,10 @@ data _~_ : ∀ {s n} → Tm s n → Tm s n → Set where
 
   -- Congruence (variables, `Level, `lzero and `refl are covered by ~-refl)
 
-  ~-λ : ∀ {n} {e e' : Term (suc n)}
+  ~-λ : ∀ {n} {A A' : Term n} {e e' : Term (suc n)}
+    → A ~ A'
     → e ~ e'
-    → `λ e ~ `λ e'
+    → `λ[x⦂ A ] e ~ `λ[x⦂ A' ] e'
 
   ~-· : ∀ {n} {e₁ e₁' e₂ e₂' : Term n}
     → e₁ ~ e₁'

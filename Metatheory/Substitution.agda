@@ -49,7 +49,7 @@ fusion-∘ᵣᵣ ρ₁ ρ₂ (`natrec P z s t) rewrite fusion-∘ᵣᵣ ρ₁ ρ
 fusion-∘ᵣᵣ ρ₁ ρ₂ (∀[x⦂ x ] e) 
   rewrite fusion-∘ᵣᵣ ρ₁ ρ₂ x | (fusion-∘ᵣᵣ (extᵣ ρ₁) (extᵣ ρ₂) e) | ext-dist-∘ᵣᵣ ρ₁ ρ₂ = refl
 fusion-∘ᵣᵣ ρ₁ ρ₂ (l · r) rewrite fusion-∘ᵣᵣ ρ₁ ρ₂ l | fusion-∘ᵣᵣ ρ₁ ρ₂ r = refl
-fusion-∘ᵣᵣ ρ₁ ρ₂ (`λ e) rewrite fusion-∘ᵣᵣ (extᵣ ρ₁) (extᵣ ρ₂) e | ext-dist-∘ᵣᵣ ρ₁ ρ₂ = refl
+fusion-∘ᵣᵣ ρ₁ ρ₂ (`λ[x⦂ A ] e) rewrite fusion-∘ᵣᵣ ρ₁ ρ₂ A | fusion-∘ᵣᵣ (extᵣ ρ₁) (extᵣ ρ₂) e | ext-dist-∘ᵣᵣ ρ₁ ρ₂ = refl
 fusion-∘ᵣᵣ ρ₁ ρ₂ (∃[x⦂ x ] e) 
   rewrite fusion-∘ᵣᵣ ρ₁ ρ₂ x | fusion-∘ᵣᵣ (extᵣ ρ₁) (extᵣ ρ₂) e | ext-dist-∘ᵣᵣ ρ₁ ρ₂ = refl
 fusion-∘ᵣᵣ ρ₁ ρ₂ (l `, r) rewrite fusion-∘ᵣᵣ ρ₁ ρ₂ l | fusion-∘ᵣᵣ ρ₁ ρ₂ r = refl
@@ -97,7 +97,7 @@ fusion-∘ₛᵣ σ ρ (`natrec P z s t) rewrite fusion-∘ₛᵣ σ ρ P | fusi
 fusion-∘ₛᵣ σ ρ (`lsuc e) rewrite fusion-∘ₛᵣ σ ρ e = refl
 fusion-∘ₛᵣ σ ρ (l `⊔ r) rewrite fusion-∘ₛᵣ σ ρ l |  fusion-∘ₛᵣ σ ρ r             = refl
 fusion-∘ₛᵣ σ ρ `refl = refl
-fusion-∘ₛᵣ σ ρ (`λ e) rewrite fusion-∘ₛᵣ (extₛ σ) (extᵣ ρ) e | ext-dist-∘ₛᵣ σ ρ = refl
+fusion-∘ₛᵣ σ ρ (`λ[x⦂ A ] e) rewrite fusion-∘ₛᵣ σ ρ A | fusion-∘ₛᵣ (extₛ σ) (extᵣ ρ) e | ext-dist-∘ₛᵣ σ ρ = refl
 fusion-∘ₛᵣ σ ρ (l · r) rewrite fusion-∘ₛᵣ σ ρ l |  fusion-∘ₛᵣ σ ρ r             = refl
 fusion-∘ₛᵣ σ ρ (∀[x⦂ x ] e) rewrite fusion-∘ₛᵣ σ ρ x 
                                   | fusion-∘ₛᵣ (extₛ σ) (extᵣ ρ) e 
@@ -164,7 +164,7 @@ fusion-∘ᵣₛ ρ σ (`lsuc e) rewrite fusion-∘ᵣₛ ρ σ e = refl
 fusion-∘ᵣₛ ρ σ (l `⊔ r) rewrite fusion-∘ᵣₛ ρ σ l
                             | fusion-∘ᵣₛ ρ σ r                = refl
 fusion-∘ᵣₛ ρ σ `refl = refl
-fusion-∘ᵣₛ ρ σ (`λ e) rewrite fusion-∘ᵣₛ (extᵣ ρ) (extₛ σ) e 
+fusion-∘ᵣₛ ρ σ (`λ[x⦂ A ] e) rewrite fusion-∘ᵣₛ ρ σ A | fusion-∘ᵣₛ (extᵣ ρ) (extₛ σ) e 
                             | ext-dist-∘ᵣₛ ρ σ                = refl
 fusion-∘ᵣₛ ρ σ (l · r) rewrite fusion-∘ᵣₛ ρ σ l
                             | fusion-∘ᵣₛ ρ σ r                = refl
@@ -235,7 +235,7 @@ fusion-∘ₛₛ σ₁ σ₂ `lzero = refl
 fusion-∘ₛₛ σ₁ σ₂ (`lsuc e) rewrite fusion-∘ₛₛ σ₁ σ₂ e = refl
 fusion-∘ₛₛ σ₁ σ₂ (l `⊔ r) rewrite fusion-∘ₛₛ σ₁ σ₂ l | fusion-∘ₛₛ σ₁ σ₂ r = refl
 fusion-∘ₛₛ σ₁ σ₂ `refl = refl
-fusion-∘ₛₛ σ₁ σ₂ (`λ e) rewrite fusion-∘ₛₛ (extₛ σ₁) (extₛ σ₂) e | ext-dist-∘ₛₛ σ₁ σ₂ = refl
+fusion-∘ₛₛ σ₁ σ₂ (`λ[x⦂ A ] e) rewrite fusion-∘ₛₛ σ₁ σ₂ A | fusion-∘ₛₛ (extₛ σ₁) (extₛ σ₂) e | ext-dist-∘ₛₛ σ₁ σ₂ = refl
 fusion-∘ₛₛ σ₁ σ₂ (l · r) rewrite fusion-∘ₛₛ σ₁ σ₂ l | fusion-∘ₛₛ σ₁ σ₂ r = refl
 fusion-∘ₛₛ σ₁ σ₂ (l `≡ r) rewrite fusion-∘ₛₛ σ₁ σ₂ l | fusion-∘ₛₛ σ₁ σ₂ r = refl
 fusion-∘ₛₛ σ₁ σ₂ (l `, r) rewrite fusion-∘ₛₛ σ₁ σ₂ l | fusion-∘ₛₛ σ₁ σ₂ r = refl
@@ -277,7 +277,7 @@ sub-id (`latom e) = cong `latom (sub-id e)
 sub-id `lzero = refl
 sub-id (l `⊔ r) rewrite sub-id l | sub-id r = refl
 sub-id `refl = refl
-sub-id (`λ e) = cong (λ a → `λ a) (trans (cong (λ a → sub a e) extₛ-idₛ) (sub-id e))
+sub-id (`λ[x⦂ A ] e) rewrite sub-id A = cong (λ a → `λ[x⦂ A ] a) (trans (cong (λ a → sub a e) extₛ-idₛ) (sub-id e))
 sub-id (`proj₁ e) = cong (λ a → `proj₁ a) (trans (cong (λ a → sub a e) refl) (sub-id e))
 sub-id (`proj₂ e) = cong (λ a → `proj₂ a) (trans (cong (λ a → sub a e) refl) (sub-id e))
 sub-id (l · r) rewrite sub-id l | sub-id r = refl

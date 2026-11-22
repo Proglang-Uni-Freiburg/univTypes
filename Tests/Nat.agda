@@ -10,7 +10,7 @@ open import univTypes.Specification
 
 -- Constant motive λx. ℕ, and β-conversion between ℕ and P · a.
 P : ∀ {n} → Term n
-P = `λ `ℕ
+P = `λ[x⦂ `ℕ ] `ℕ
 
 ⊢P : ∀ {n} {Γ : Context n} → Γ ⊢ P ⦂ ∀[x⦂ `ℕ ] `Set
 ⊢P = ⊢-λ (⊢-Set<Setω ⊢-ℕ) ⊢-ℕ
@@ -23,7 +23,7 @@ P = `λ `ℕ
 
 -- Non-dependent recursion: natrec P z (λ x ih. b) t, with b : ℕ under x, ih.
 rec : ∀ {n} → Term n → Term (suc (suc n)) → Term n → Term n
-rec z b t = `natrec P z (`λ `λ b) t
+rec z b t = `natrec P z (`λ[x⦂ `ℕ ] `λ[x⦂ P · ` zero ] b) t
 
 ⊢rec : ∀ {n} {Γ : Context n} {z t : Term n} {b : Term (suc (suc n))}
   → Γ ⊢ z ⦂ `ℕ
@@ -55,19 +55,19 @@ app₂ : ∀ {n} {Γ : Context n} {f a b : Term n}
 app₂ ⊢f ⊢a ⊢b = ⊢-· (⊢-· ⊢f ⊢a) ⊢b
 
 lam₂ : ∀ {n} {Γ : Context n} {e : Term (suc (suc n))}
-  → Γ , `ℕ , `ℕ ⊢ e ⦂ `ℕ → Γ ⊢ `λ `λ e ⦂ ℕ→ℕ→ℕ
+  → Γ , `ℕ , `ℕ ⊢ e ⦂ `ℕ → Γ ⊢ `λ[x⦂ `ℕ ] `λ[x⦂ `ℕ ] e ⦂ ℕ→ℕ→ℕ
 lam₂ ⊢e = ⊢-λ (⊢-Set<Setω ⊢-ℕ) (⊢-λ (⊢-Set<Setω ⊢-ℕ) ⊢e)
 
 -- plus m n = natrec n (λ x ih. suc ih) m
 plus : ∀ {n} → Term n
-plus = `λ `λ rec (` zero) (`suc ih) (` suc zero)
+plus = `λ[x⦂ `ℕ ] `λ[x⦂ `ℕ ] rec (` zero) (`suc ih) (` suc zero)
 
 ⊢plus : ∀ {n} {Γ : Context n} → Γ ⊢ plus ⦂ ℕ→ℕ→ℕ
 ⊢plus = lam₂ (⊢rec (⊢-` zero refl) (⊢-suc ⊢ih) (⊢-` (suc zero) refl))
 
 -- times m n = natrec zero (λ x ih. plus n ih) m
 times : ∀ {n} → Term n
-times = `λ `λ rec `zero (plus · ` suc (suc zero) · ih) (` suc zero)
+times = `λ[x⦂ `ℕ ] `λ[x⦂ `ℕ ] rec `zero (plus · ` suc (suc zero) · ih) (` suc zero)
 
 ⊢times : ∀ {n} {Γ : Context n} → Γ ⊢ times ⦂ ℕ→ℕ→ℕ
 ⊢times = lam₂ (⊢rec ⊢-zero (app₂ ⊢plus (⊢-` (suc (suc zero)) refl) ⊢ih)
@@ -75,7 +75,7 @@ times = `λ `λ rec `zero (plus · ` suc (suc zero) · ih) (` suc zero)
 
 -- fac t = natrec 1 (λ x ih. times (suc x) ih) t
 fac : ∀ {n} → Term n
-fac = `λ rec (`suc `zero) (times · `suc x · ih) (` zero)
+fac = `λ[x⦂ `ℕ ] rec (`suc `zero) (times · `suc x · ih) (` zero)
 
 ⊢fac : ∀ {n} {Γ : Context n} → Γ ⊢ fac ⦂ ℕ→ℕ
 ⊢fac = ⊢-λ (⊢-Set<Setω ⊢-ℕ)

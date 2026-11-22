@@ -15,7 +15,7 @@ infix 4 _≋_
 
 data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
   ≋-`     : ∀ {n} {x : Fin n} → ` x ≋ ` x
-  ≋-λ     : ∀ {n} {e e' : Term (suc n)} → e ~ e' → `λ e ≋ `λ e'
+  ≋-λ     : ∀ {n} {A A' : Term n} {e e' : Term (suc n)} → A ~ A' → e ~ e' → `λ[x⦂ A ] e ≋ `λ[x⦂ A' ] e'
   ≋-·     : ∀ {n} {e₁ e₁' e₂ e₂' : Term n} → e₁ ~ e₁' → e₂ ~ e₂' → e₁ · e₂ ≋ e₁' · e₂'
   ≋-∀     : ∀ {n} {t₁ t₁' : Term n} {t₂ t₂'} → t₁ ~ t₁' → t₂ ~ t₂' → ∀[x⦂ t₁ ] t₂ ≋ ∀[x⦂ t₁' ] t₂'
   ≋-Setω  : ∀ {n} {l : ℕ} → `Setω_ {n} l ≋ `Setω l
@@ -42,7 +42,7 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 
 ≋-reflexive : ∀ {s n} (e : Tm s n) → e ≋ e
 ≋-reflexive (` x)            = ≋-`
-≋-reflexive (`λ e)           = ≋-λ ~-refl
+≋-reflexive (`λ[x⦂ A ] e)    = ≋-λ ~-refl ~-refl
 ≋-reflexive (e₁ · e₂)        = ≋-· ~-refl ~-refl
 ≋-reflexive (∀[x⦂ t₁ ] t₂)   = ≋-∀ ~-refl ~-refl
 ≋-reflexive (`Setω l)        = ≋-Setω
@@ -69,7 +69,7 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 
 ≋-sym : ∀ {s n} {e e' : Tm s n} → e ≋ e' → e' ≋ e
 ≋-sym ≋-`             = ≋-`
-≋-sym (≋-λ p)         = ≋-λ (~-sym p)
+≋-sym (≋-λ q p)       = ≋-λ (~-sym q) (~-sym p)
 ≋-sym (≋-· p q)       = ≋-· (~-sym p) (~-sym q)
 ≋-sym (≋-∀ p q)       = ≋-∀ (~-sym p) (~-sym q)
 ≋-sym ≋-Setω          = ≋-Setω
@@ -93,7 +93,7 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 
 ≋-trans : ∀ {s n} {e₁ e₂ e₃ : Tm s n} → e₁ ≋ e₂ → e₂ ≋ e₃ → e₁ ≋ e₃
 ≋-trans ≋-`               ≋-`                  = ≋-`
-≋-trans (≋-λ p)           (≋-λ p')             = ≋-λ (~-trans p p')
+≋-trans (≋-λ q p)         (≋-λ q' p')          = ≋-λ (~-trans q q') (~-trans p p')
 ≋-trans (≋-· p q)         (≋-· p' q')          = ≋-· (~-trans p p') (~-trans q q')
 ≋-trans (≋-∀ p q)         (≋-∀ p' q')          = ≋-∀ (~-trans p p') (~-trans q q')
 ≋-trans ≋-Setω            ≋-Setω               = ≋-Setω
@@ -126,7 +126,7 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ~→≋ ⊔-lzero         = ≋-level ⊔-lzero
 ~→≋ lsuc-⊔          = ≋-level lsuc-⊔
 ~→≋ ⊔-lsuc          = ≋-level ⊔-lsuc
-~→≋ (~-λ p)         = ≋-λ p
+~→≋ (~-λ q p)       = ≋-λ q p
 ~→≋ (~-· p q)       = ≋-· p q
 ~→≋ (~-∀ p q)       = ≋-∀ p q
 ~→≋ (~-Setn p)      = ≋-Setn p
@@ -146,9 +146,9 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 -- Injectivity. Different term constructors are never ~-equal: ~→≋ of such
 -- an equation is an absurd pattern.
 
-~-λ-inj : ∀ {n} {e e' : Term (suc n)} → `λ e ~ `λ e' → e ~ e'
+~-λ-inj : ∀ {n} {A A' : Term n} {e e' : Term (suc n)} → `λ[x⦂ A ] e ~ `λ[x⦂ A' ] e' → e ~ e'
 ~-λ-inj p with ~→≋ p
-... | ≋-λ q = q
+... | ≋-λ _ q = q
 
 ~-·-inj : ∀ {n} {e₁ e₁' e₂ e₂' : Term n} → e₁ · e₂ ~ e₁' · e₂' → e₁ ~ e₁' × e₂ ~ e₂'
 ~-·-inj p with ~→≋ p
@@ -217,7 +217,7 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ~-ren ρ ⊔-lzero         = ⊔-lzero
 ~-ren ρ lsuc-⊔          = lsuc-⊔
 ~-ren ρ ⊔-lsuc          = ⊔-lsuc
-~-ren ρ (~-λ p)         = ~-λ (~-ren (extᵣ ρ) p)
+~-ren ρ (~-λ q p)       = ~-λ (~-ren ρ q) (~-ren (extᵣ ρ) p)
 ~-ren ρ (~-· p q)       = ~-· (~-ren ρ p) (~-ren ρ q)
 ~-ren ρ (~-∀ p q)       = ~-∀ (~-ren ρ p) (~-ren (extᵣ ρ) q)
 ~-ren ρ (~-Setn p)      = ~-Setn (~-ren ρ p)
@@ -244,7 +244,7 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ~-sub σ ⊔-lzero         = ⊔-lzero
 ~-sub σ lsuc-⊔          = lsuc-⊔
 ~-sub σ ⊔-lsuc          = ⊔-lsuc
-~-sub σ (~-λ p)         = ~-λ (~-sub (extₛ σ) p)
+~-sub σ (~-λ q p)       = ~-λ (~-sub σ q) (~-sub (extₛ σ) p)
 ~-sub σ (~-· p q)       = ~-· (~-sub σ p) (~-sub σ q)
 ~-sub σ (~-∀ p q)       = ~-∀ (~-sub σ p) (~-sub (extₛ σ) q)
 ~-sub σ (~-Setn p)      = ~-Setn (~-sub σ p)
@@ -273,7 +273,7 @@ _~σ_ : ∀ {m n} → Sub m n → Sub m n → Set
 
 ~σ-sub : ∀ {s m n} {σ σ' : Sub m n} → σ ~σ σ' → (e : Tm s m) → sub σ e ~ sub σ' e
 ~σ-sub p (` x)            = p x
-~σ-sub p (`λ e)           = ~-λ (~σ-sub (~σ-ext p) e)
+~σ-sub p (`λ[x⦂ A ] e)    = ~-λ (~σ-sub p A) (~σ-sub (~σ-ext p) e)
 ~σ-sub p (e₁ · e₂)        = ~-· (~σ-sub p e₁) (~σ-sub p e₂)
 ~σ-sub p (∀[x⦂ t₁ ] t₂)   = ~-∀ (~σ-sub p t₁) (~σ-sub (~σ-ext p) t₂)
 ~σ-sub p (`Setω l)        = ~-refl

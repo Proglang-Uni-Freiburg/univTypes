@@ -224,13 +224,14 @@ motiveW {m = m} P⊨ u⊨ = to∞ (ω+ m) (proj₁ (elimW (sem-app P⊨ u⊨)))
 sem-λ : ∀ {n} {A : Term n} {b C : Term (suc n)} {l}
   → A ⊨ `Setω l
   → (∀ {m} (ρ : Ren n m) {u} → u ⊨ ren ρ A → ren (extᵣ ρ) b [ u ] ⊨ ren (extᵣ ρ) C [ u ])
-  → `λ b ⊨ ∀[x⦂ A ] C
+  → `λ[x⦂ A ] b ⊨ ∀[x⦂ A ] C
 sem-λ {A = A} {b} {C} {l} A⊨ body =
   sem _ ≈-refl
     (⊩∀ ⇒*-refl (λ ρ → ren ρ A) (λ ρ → ≈-refl) ⊩B
         (λ ρ u∈ → X (body ρ (arg ρ u∈))) (λ ρ u∈ → X≈ (body ρ (arg ρ u∈))) (λ ρ u∈ → ⊩X (body ρ (arg ρ u∈))))
-    ⟨ sn-λ (subst SN (ext-wk-0 b) (sem-SN (body wk (arg wk (SNe→∋ (⊩B wk) ne-`)))))
-    , (λ ρ u∈ → ⇒-∋ (⊩X (body ρ (arg ρ u∈))) (⇒β (∋→SN (⊩B ρ) u∈)) (∋X (body ρ (arg ρ u∈)))) ⟩
+    ⟨ sn-λ (sem-SN A⊨) (subst SN (ext-wk-0 b) (sem-SN (body wk (arg wk (SNe→∋ (⊩B wk) ne-`)))))
+    , (λ ρ u∈ → ⇒-∋ (⊩X (body ρ (arg ρ u∈))) (⇒β (SN-ren ρ (sem-SN A⊨)) (∋→SN (⊩B ρ) u∈))
+                    (∋X (body ρ (arg ρ u∈)))) ⟩
   where
   pA : ⊩ A
   pA = to∞ (ω+ l) (proj₁ (elimW A⊨))

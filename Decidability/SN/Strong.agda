@@ -64,8 +64,8 @@ Acc⁺-↪* (acc⁺ h) (↪*-step r rs) = h (plus r rs)
 
 -- Introduction forms ---------------------------------------------------------------
 
-accλ : ∀ {n} {e : Term (suc n)} → SNᵃ e → SNᵃ (`λ e)
-accλ (accᵃ h) = accᵃ λ { (ξ-λ r) → accλ (h r) }
+accλ : ∀ {n} {a : Term n} {b : Term (suc n)} → SNᵃ a → SNᵃ b → SNᵃ (`λ[x⦂ a ] b)
+accλ sa@(accᵃ ha) sb@(accᵃ hb) = accᵃ λ { (ξ-λ₁ r) → accλ (ha r) sb ; (ξ-λ r) → accλ sa (hb r) }
 
 acc∀ : ∀ {n} {a : Term n} {b : Term (suc n)} → SNᵃ a → SNᵃ b → SNᵃ (∀[x⦂ a ] b)
 acc∀ sa@(accᵃ ha) sb@(accᵃ hb) = accᵃ λ { (ξ-∀₁ r) → acc∀ (ha r) sb ; (ξ-∀₂ r) → acc∀ sa (hb r) }
@@ -156,7 +156,8 @@ data Packed : Set where
 infix 4 _↦_⟨_⟩
 
 data _↦_⟨_⟩ : ∀ {s n} → Tm s n → Tm s n → Packed → Set where
-  ↦β      : ∀ {n} {b : Term (suc n)} {a : Term n} → (`λ b) · a ↦ b [ a ] ⟨ pack a ⟩
+  -- β discards the domain annotation and the argument, packed as a pair.
+  ↦β      : ∀ {n} {A : Term n} {b : Term (suc n)} {a : Term n} → (`λ[x⦂ A ] b) · a ↦ b [ a ] ⟨ pack (A `, a) ⟩
   ↦π₁     : ∀ {n} {a b : Term n} → `proj₁ (a `, b) ↦ a ⟨ pack b ⟩
   ↦π₂     : ∀ {n} {a b : Term n} → `proj₂ (a `, b) ↦ b ⟨ pack a ⟩
   ↦subst  : ∀ {n} {t : Term (suc n)} {e : Term n} → `subst t `refl e ↦ e ⟨ pack t ⟩
@@ -185,7 +186,8 @@ data Comm {s n s' n'} (e' : Tm s n) (t : Tm s' n') (e₁ : Tm s n) : Set where
 comm : ∀ {s n s' n'} {e e' e₁ : Tm s n} {t : Tm s' n'} → e ↦ e' ⟨ pack t ⟩ → e ↪ e₁ → Comm e' t e₁
 comm ↦β β-λ                          = head refl
 comm ↦β (ξ-·₁ (ξ-λ r))               = same ↦β (one (↪-sub (0↦ _) r))
-comm (↦β {b = b}) (ξ-·₂ r)           = side r ↦β (↪ₚ→↪* (↪ₚσ-[] {e₁ = b} ↪ₚ-refl (↪→↪ₚ r)))
+comm ↦β (ξ-·₁ (ξ-λ₁ r))              = side (ξ-,₁ r) ↦β ↪*-refl
+comm (↦β {b = b}) (ξ-·₂ r)           = side (ξ-,₂ r) ↦β (↪ₚ→↪* (↪ₚσ-[] {e₁ = b} ↪ₚ-refl (↪→↪ₚ r)))
 comm ↦π₁ β-proj₁                     = head refl
 comm ↦π₁ (ξ-proj₁ (ξ-,₁ r))          = same ↦π₁ (one r)
 comm ↦π₁ (ξ-proj₁ (ξ-,₂ r))          = side r ↦π₁ ↪*-refl
@@ -267,7 +269,7 @@ sound  : ∀ {s n} {e : Tm s n} → I.SN e → SNᵃ e
 soundₑ : ∀ {n} {e : Term n} → I.SNe e → SNᵃ e
 toᵃ    : ∀ {s n} {e e' : Tm s n} → e I.⇒ e' → Σ Packed λ d → (e ↦ e' ⟨ d ⟩) × SNᵖ d
 
-sound (I.sn-λ s)       = accλ (sound s)
+sound (I.sn-λ s₁ s₂)   = accλ (sound s₁) (sound s₂)
 sound (I.sn-∀ s₁ s₂)   = acc∀ (sound s₁) (sound s₂)
 sound (I.sn-∃ s₁ s₂)   = acc∃ (sound s₁) (sound s₂)
 sound (I.sn-, s₁ s₂)   = acc, (sound s₁) (sound s₂)
@@ -298,7 +300,7 @@ soundₑ (I.ne-subst s₁ s₂ s₃) = acc-subst (sound s₁) (SNe→Spine s₂)
 soundₑ (I.ne-natrec s₁ s₂ s₃ s₄) =
   acc-natrec (sound s₁) (sound s₂) (sound s₃) (SNe→Spine s₄) (soundₑ s₄)
 
-toᵃ (I.⇒β s)          = ⟨ pack _ , ⟨ ↦β , sound s ⟩ ⟩
+toᵃ (I.⇒β s₁ s₂)      = ⟨ pack _ , ⟨ ↦β , acc, (sound s₁) (sound s₂) ⟩ ⟩
 toᵃ (I.⇒π₁ s)         = ⟨ pack _ , ⟨ ↦π₁ , sound s ⟩ ⟩
 toᵃ (I.⇒π₂ s)         = ⟨ pack _ , ⟨ ↦π₂ , sound s ⟩ ⟩
 toᵃ (I.⇒subst-refl s) = ⟨ pack _ , ⟨ ↦subst , sound s ⟩ ⟩

@@ -31,7 +31,7 @@ large-sigma : ∅ ⊢ ∃[x⦂ `Setω 0 ] (` zero) ⦂ `Setω 1
 large-sigma = ⊢-∃ω ⊢-Setω (⊢-` zero refl)
 
 -- λ A. λ x. x  :  ∀ (A : Set) → A → A     (⊢-λ with domains lifted to Setω)
-poly-id : ∅ ⊢ `λ `λ (` zero) ⦂ ∀[x⦂ `Set ] ∀[x⦂ ` zero ] (` suc zero)
+poly-id : ∅ ⊢ `λ[x⦂ `Set ] `λ[x⦂ ` zero ] (` zero) ⦂ ∀[x⦂ `Set ] ∀[x⦂ ` zero ] (` suc zero)
 poly-id = ⊢-λ (⊢-Set<Setω ⊢Set)
             (⊢-λ (⊢-Set<Setω {l = `lzero} (⊢-` zero refl)) (⊢-` zero refl))
 
@@ -44,7 +44,7 @@ level-eq : ∅ ⊢ `lvl `lzero `≡ `lvl `lzero ⦂ `Set
 level-eq = ⊢-≡ ⊢-Level (⊢-lvl ⊢-lzero) (⊢-lvl ⊢-lzero)
 
 -- λ l. Set (lsuc l)  :  ∀ (l : Level) → Set (lsuc (lsuc l))
-lift : ∅ ⊢ `λ `Setn (`lsuc (`latom (` zero))) ⦂ ∀[x⦂ `Level ] `Setn (`lsuc (`lsuc (`latom (` zero))))
+lift : ∅ ⊢ `λ[x⦂ `Level ] `Setn (`lsuc (`latom (` zero))) ⦂ ∀[x⦂ `Level ] `Setn (`lsuc (`lsuc (`latom (` zero))))
 lift = ⊢-λ (⊢-Set<Setω ⊢-Level) (⊢-Setn (⊢-lsuc (⊢-latom (⊢-` zero refl))))
 
 -- Values
@@ -68,7 +68,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_)
 open import univTypes.Metatheory.Typing.Progress using (progress)
 
 -- (λ l. Set l) · lzero  :  Set (lsuc lzero), and it β-reduces
-app : ∅ ⊢ (`λ `Setn (`latom (` zero))) · `lvl `lzero ⦂ `Setn (`lsuc (`latom (`lvl `lzero)))
+app : ∅ ⊢ (`λ[x⦂ `Level ] `Setn (`latom (` zero))) · `lvl `lzero ⦂ `Setn (`lsuc (`latom (`lvl `lzero)))
 app = ⊢-· (⊢-λ (⊢-Set<Setω ⊢-Level) (⊢-Setn (⊢-latom (⊢-` zero refl)))) (⊢-lvl ⊢-lzero)
 
 app-steps : progress app ≡ inj₂ ⟨ _ , β-λ ⟩

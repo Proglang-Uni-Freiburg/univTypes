@@ -9,13 +9,17 @@ open import univTypes.Specification.Substitution
 infix  4 _↪_ _↪*_
 
 data _↪_ : ∀ {s n} → Tm s n → Tm s n → Set where
-  β-λ : ∀ {n} {e₁ : Term (suc n)} {e₂ : Term n}
-    → (`λ e₁) · e₂ ↪ e₁ [ e₂ ]
+  β-λ : ∀ {n} {A : Term n} {e₁ : Term (suc n)} {e₂ : Term n}
+    → (`λ[x⦂ A ] e₁) · e₂ ↪ e₁ [ e₂ ]
 
-  ξ-λ : ∀ {n} {e e' : Term (suc n)}
+  ξ-λ : ∀ {n} {A : Term n} {e e' : Term (suc n)}
     → e ↪ e'
     ---------------
-    → `λ e ↪ `λ e'
+    → `λ[x⦂ A ] e ↪ `λ[x⦂ A ] e'
+
+  ξ-λ₁ : ∀ {n} {A A' : Term n} {e : Term (suc n)}
+    → A ↪ A'
+    → `λ[x⦂ A ] e ↪ `λ[x⦂ A' ] e
 
   ξ-·₁ : ∀ {n} {e₁ e₂ e₁' : Term n}
     → e₁ ↪ e₁'

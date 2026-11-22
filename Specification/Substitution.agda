@@ -20,7 +20,7 @@ ren : ∀ {s m n}
   → Ren m n
   → (Tm s m → Tm s n)
 ren ρ (` x)                = ` (ρ x)
-ren ρ (`λ e)               = `λ (ren (extᵣ ρ) e)
+ren ρ (`λ[x⦂ A ] e)        = `λ[x⦂ ren ρ A ] (ren (extᵣ ρ) e)
 ren ρ (e₁ · e₂)            = (ren ρ e₁) · (ren ρ e₂)
 ren ρ (∀[x⦂ e₁ ] e₂)       = ∀[x⦂ ren ρ e₁ ] ren (extᵣ ρ) e₂
 ren ρ (`Setω l) = `Setω l
@@ -61,7 +61,7 @@ sub : ∀ {s m n}
   → Sub m n
   → (Tm s m → Tm s n)
 sub σ (` x)                = σ x
-sub σ (`λ e)               = `λ (sub (extₛ σ) e)
+sub σ (`λ[x⦂ A ] e)        = `λ[x⦂ sub σ A ] (sub (extₛ σ) e)
 sub σ (e₁ · e₂)            = (sub σ e₁) · (sub σ e₂)
 sub σ (∀[x⦂ e₁ ] e₂)       = ∀[x⦂ sub σ e₁ ] sub (extₛ σ) e₂
 sub σ (`Setω l)            = `Setω l

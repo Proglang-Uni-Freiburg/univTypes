@@ -101,7 +101,7 @@ nf-readback-wf {L = L} w = trans (nf-readback (readback L)) (cong readback (flat
 mutual
   nf-idem : ∀ {s n} (e : Tm s n) → nf (nf e) ≡ nf e
   nf-idem (` x)            = refl
-  nf-idem (`λ e)           = cong `λ_ (nf-idem e)
+  nf-idem (`λ[x⦂ A ] e)    = cong₂ `λ[x⦂_]_ (nf-idem A) (nf-idem e)
   nf-idem (e₁ · e₂)        = cong₂ _·_ (nf-idem e₁) (nf-idem e₂)
   nf-idem (∀[x⦂ t₁ ] t₂)   = cong₂ ∀[x⦂_]_ (nf-idem t₁) (nf-idem t₂)
   nf-idem (`Setω l)        = refl
@@ -153,7 +153,7 @@ complete (⊔-idem {l = l}) = trans (cong readback (join-idem (flatten l))) (sym
 complete (⊔-lzero {l = l}) = trans (cong readback (join-lzero (flatten l))) (sym (nf-readback l))
 complete (lsuc-⊔ {l₁ = l₁} {l₂}) = cong readback (shift-join (flatten l₁) (flatten l₂))
 complete (⊔-lsuc {l = l}) = cong readback (join-shift (flatten l))
-complete (~-λ p) = cong `λ_ (complete p)
+complete (~-λ q p) = cong₂ `λ[x⦂_]_ (complete q) (complete p)
 complete (~-· p q) = cong₂ _·_ (complete p) (complete q)
 complete (~-∀ p q) = cong₂ ∀[x⦂_]_ (complete p) (complete q)
 complete (~-Setn p) = cong `Setn_ (complete p)

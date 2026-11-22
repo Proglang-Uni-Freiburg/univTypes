@@ -16,12 +16,18 @@ open import Data.Fin using (Fin; zero; suc)
 
 -- Congruency rules, but using ↪* instead of ↪
 
-ξ*-λ : ∀ {n} {e e' : Term (suc n)}
+ξ*-λ : ∀ {n} {A : Term n} {e e' : Term (suc n)}
   → e ↪* e'
   ---------------
-  → `λ e ↪* `λ e'
+  → `λ[x⦂ A ] e ↪* `λ[x⦂ A ] e'
 ξ*-λ ↪*-refl = ↪*-refl
 ξ*-λ (↪*-step x e↪*e') = ↪*-step (ξ-λ x) (ξ*-λ e↪*e')
+
+ξ*-λ₁ : ∀ {n} {A A' : Term n} {e : Term (suc n)}
+  → A ↪* A'
+  → `λ[x⦂ A ] e ↪* `λ[x⦂ A' ] e
+ξ*-λ₁ ↪*-refl = ↪*-refl
+ξ*-λ₁ (↪*-step x r) = ↪*-step (ξ-λ₁ x) (ξ*-λ₁ r)
 
 ξ*-·₁ : ∀ {n} {e₁ e₂ e₁' : Term n}
   → e₁ ↪* e₁'
@@ -208,13 +214,14 @@ data _↪ₚ_ : ∀ {s n} → Tm s n → Tm s n → Set where
   ξ-proj₂ : ∀ {n} {x x' : Term n} →
     x ↪ₚ x' →
     `proj₂ x ↪ₚ `proj₂ x'
-  β-λ : ∀ {n} {e₁ e₁' : Term (suc n)} {e₂ e₂' : Term n} →
+  β-λ : ∀ {n} {A : Term n} {e₁ e₁' : Term (suc n)} {e₂ e₂' : Term n} →
     e₁ ↪ₚ e₁' →
     e₂ ↪ₚ e₂' →
-    (`λ e₁) · e₂ ↪ₚ e₁' [ e₂' ]
-  ξ-λ : ∀ {n} {e e' : Term (suc n)} →
+    (`λ[x⦂ A ] e₁) · e₂ ↪ₚ e₁' [ e₂' ]
+  ξ-λ : ∀ {n} {A A' : Term n} {e e' : Term (suc n)} →
+    A ↪ₚ A' →
     e ↪ₚ e' →
-    `λ e ↪ₚ `λ e'
+    `λ[x⦂ A ] e ↪ₚ `λ[x⦂ A' ] e'
   ξ-∀ : ∀ {n} {t₁ t₁' : Term n} {t₂ t₂' : Term (suc n)} →
     t₁ ↪ₚ t₁' →
     t₂ ↪ₚ t₂' →
@@ -356,7 +363,7 @@ module ↪ₚ*-Reasoning where
 ↪ₚ-refl {n = n} {` x} = ξ-`
 ↪ₚ-refl {n = n} {`proj₁ t} = ξ-proj₁ ↪ₚ-refl
 ↪ₚ-refl {n = n} {`proj₂ t} = ξ-proj₂ ↪ₚ-refl 
-↪ₚ-refl {n = n} {`λ t} = ξ-λ ↪ₚ-refl
+↪ₚ-refl {n = n} {`λ[x⦂ A ] t} = ξ-λ ↪ₚ-refl ↪ₚ-refl
 ↪ₚ-refl {n = n} {t · t₁} = ξ-· ↪ₚ-refl ↪ₚ-refl
 ↪ₚ-refl {n = n} {∀[x⦂ t ] t₁} = ξ-∀ ↪ₚ-refl ↪ₚ-refl
 ↪ₚ-refl {n = n} {∃[x⦂ t ] t₁} = ξ-∃ ↪ₚ-refl ↪ₚ-refl
@@ -380,7 +387,8 @@ module ↪ₚ*-Reasoning where
   → t ↪ t'
   → t ↪ₚ t'
 ↪→↪ₚ β-λ          = β-λ ↪ₚ-refl ↪ₚ-refl
-↪→↪ₚ (ξ-λ  t↪t')  = ξ-λ (↪→↪ₚ t↪t')
+↪→↪ₚ (ξ-λ  t↪t')  = ξ-λ ↪ₚ-refl (↪→↪ₚ t↪t')
+↪→↪ₚ (ξ-λ₁ t↪t')  = ξ-λ (↪→↪ₚ t↪t') ↪ₚ-refl
 ↪→↪ₚ (ξ-·₁ t↪t')  = ξ-· (↪→↪ₚ t↪t') ↪ₚ-refl
 ↪→↪ₚ (ξ-·₂ t↪t')  = ξ-· ↪ₚ-refl (↪→↪ₚ t↪t')
 ↪→↪ₚ (ξ-∀₁ t↪t')  = ξ-∀ (↪→↪ₚ t↪t') ↪ₚ-refl
@@ -428,7 +436,7 @@ module ↪ₚ*-Reasoning where
   → t ↪ₚ t'
   → t ↪* t'
 ↪ₚ→↪* ξ-` = ↪*-refl
-↪ₚ→↪* (ξ-λ ↪₁) = ξ*-λ (↪ₚ→↪* ↪₁)
+↪ₚ→↪* (ξ-λ ↪₀ ↪₁) = ↪*-trans (ξ*-λ₁ (↪ₚ→↪* ↪₀)) (ξ*-λ (↪ₚ→↪* ↪₁))
 ↪ₚ→↪* (ξ-∀ ↪₁ ↪₂) = b
   where
     a = ξ*-∀₁ (↪ₚ→↪* ↪₁) 
@@ -513,7 +521,7 @@ module ↪ₚ*-Reasoning where
   where 
     a = ↪ₚ-ren (extᵣ ρ) ↪₁
     b = (↪ₚ-ren ρ ↪₂)
-↪ₚ-ren ρ (ξ-λ ↪) = ξ-λ (↪ₚ-ren (extᵣ ρ) ↪)
+↪ₚ-ren ρ (ξ-λ ↪₀ ↪) = ξ-λ (↪ₚ-ren ρ ↪₀) (↪ₚ-ren (extᵣ ρ) ↪)
 ↪ₚ-ren ρ (ξ-∀ ↪₁ ↪₂) = ξ-∀ (↪ₚ-ren ρ ↪₁) (↪ₚ-ren (extᵣ ρ) ↪₂)
 ↪ₚ-ren ρ (ξ-· ↪₁ ↪₂) = ξ-· (↪ₚ-ren ρ ↪₁) (↪ₚ-ren ρ ↪₂)
 ↪ₚ-ren ρ (ξ-proj₁ t↪t') = ξ-proj₁ (↪ₚ-ren ρ t↪t')
@@ -567,7 +575,7 @@ _↪ₚσ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
   sub σ e ↪ₚ sub σ' e'
 ↪ₚσ-sub ↪σ ξ-refl = ξ-refl
 ↪ₚσ-sub ↪σ ξ-` = ↪σ _
-↪ₚσ-sub ↪σ (ξ-λ e↪ₚe') = ξ-λ (↪ₚσ-sub (↪ₚσ-ext ↪σ) e↪ₚe')
+↪ₚσ-sub ↪σ (ξ-λ A↪ₚA' e↪ₚe') = ξ-λ (↪ₚσ-sub ↪σ A↪ₚA') (↪ₚσ-sub (↪ₚσ-ext ↪σ) e↪ₚe')
 ↪ₚσ-sub ↪σ (ξ-∀ x↪ₚx' e↪ₚe') = ξ-∀ (↪ₚσ-sub ↪σ x↪ₚx') (↪ₚσ-sub (↪ₚσ-ext ↪σ) e↪ₚe')
 ↪ₚσ-sub ↪σ (ξ-∃ x↪ₚx' e↪ₚe') = ξ-∃ (↪ₚσ-sub ↪σ x↪ₚx') (↪ₚσ-sub (↪ₚσ-ext ↪σ) e↪ₚe')
 ↪ₚσ-sub ↪σ (ξ-· l↪ₚl' r↪ₚr') = ξ-· (↪ₚσ-sub ↪σ l↪ₚl') (↪ₚσ-sub ↪σ r↪ₚr')
@@ -615,8 +623,8 @@ _↪ₚσ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
 
 _⁺ : ∀ {s n} → Tm s n → Tm s n
 (` x) ⁺               = ` x
-(`λ e) ⁺              = `λ (e ⁺)
-((`λ e₁) · e₂) ⁺      = e₁ ⁺ [ e₂ ⁺ ]
+(`λ[x⦂ A ] e) ⁺       = `λ[x⦂ A ⁺ ] (e ⁺)
+((`λ[x⦂ A ] e₁) · e₂) ⁺ = e₁ ⁺ [ e₂ ⁺ ]
 (e₁ · e₂) ⁺           = e₁ ⁺ · (e₂ ⁺)
 (e₁ `, e₂) ⁺          = (e₁ ⁺) `, (e₂ ⁺)
 (e₁ `≡ e₂) ⁺          = (e₁ ⁺) `≡ (e₂ ⁺)
@@ -662,7 +670,7 @@ par-triangle (β-proj₁ e) = par-triangle e
 par-triangle (β-proj₂ e) = par-triangle e
 par-triangle (β-subst e) = par-triangle e
 par-triangle (β-latom e) = par-triangle e
-par-triangle (ξ-λ x) = ξ-λ (par-triangle x)
+par-triangle (ξ-λ a x) = ξ-λ (par-triangle a) (par-triangle x)
 par-triangle (ξ-∀ x e) = ξ-∀ (par-triangle x) (par-triangle e)
 par-triangle (ξ-∃ e e₁) = ξ-∃ (par-triangle e) (par-triangle e₁)
 par-triangle (ξ-≡ e e₁) = ξ-≡ (par-triangle e) (par-triangle e₁)
@@ -676,7 +684,7 @@ par-triangle (ξ-lsuc x) = ξ-lsuc (par-triangle x)
 par-triangle (ξ-⊔ x x₁) = ξ-⊔ (par-triangle x) (par-triangle x₁)
 -- The remaining constructors have a redex position; the contractum of the
 -- complete development depends on the shape of the term in that position.
-par-triangle (ξ-· (ξ-λ l) r) = β-λ (par-triangle l) (par-triangle r)
+par-triangle (ξ-· (ξ-λ _ l) r) = β-λ (par-triangle l) (par-triangle r)
 par-triangle (ξ-proj₁ (ξ-, e e₁)) = β-proj₁ (par-triangle e)
 par-triangle (ξ-proj₂ (ξ-, e e₁)) = β-proj₂ (par-triangle e₁)
 par-triangle (ξ-subst t ξ-refl e) = β-subst (par-triangle e)
@@ -707,7 +715,7 @@ par-triangle (ξ-proj₁ d@(β-proj₂ _)) = ξ-proj₁ (par-triangle d)
 par-triangle (ξ-proj₁ d@(ξ-proj₁ _)) = ξ-proj₁ (par-triangle d)
 par-triangle (ξ-proj₁ d@(ξ-proj₂ _)) = ξ-proj₁ (par-triangle d)
 par-triangle (ξ-proj₁ d@(β-λ _ _)) = ξ-proj₁ (par-triangle d)
-par-triangle (ξ-proj₁ d@(ξ-λ _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₁ d@(ξ-λ _ _)) = ξ-proj₁ (par-triangle d)
 par-triangle (ξ-proj₁ d@(ξ-∀ _ _)) = ξ-proj₁ (par-triangle d)
 par-triangle (ξ-proj₁ d@(ξ-∃ _ _)) = ξ-proj₁ (par-triangle d)
 par-triangle (ξ-proj₁ d@(ξ-· _ _)) = ξ-proj₁ (par-triangle d)
@@ -727,7 +735,7 @@ par-triangle (ξ-proj₂ d@(β-proj₂ _)) = ξ-proj₂ (par-triangle d)
 par-triangle (ξ-proj₂ d@(ξ-proj₁ _)) = ξ-proj₂ (par-triangle d)
 par-triangle (ξ-proj₂ d@(ξ-proj₂ _)) = ξ-proj₂ (par-triangle d)
 par-triangle (ξ-proj₂ d@(β-λ _ _)) = ξ-proj₂ (par-triangle d)
-par-triangle (ξ-proj₂ d@(ξ-λ _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-proj₂ d@(ξ-λ _ _)) = ξ-proj₂ (par-triangle d)
 par-triangle (ξ-proj₂ d@(ξ-∀ _ _)) = ξ-proj₂ (par-triangle d)
 par-triangle (ξ-proj₂ d@(ξ-∃ _ _)) = ξ-proj₂ (par-triangle d)
 par-triangle (ξ-proj₂ d@(ξ-· _ _)) = ξ-proj₂ (par-triangle d)
@@ -747,7 +755,7 @@ par-triangle (ξ-subst t d@(β-proj₂ _) e) = ξ-subst (par-triangle t) (par-tr
 par-triangle (ξ-subst t d@(ξ-proj₁ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
 par-triangle (ξ-subst t d@(ξ-proj₂ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
 par-triangle (ξ-subst t d@(β-λ _ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
-par-triangle (ξ-subst t d@(ξ-λ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-subst t d@(ξ-λ _ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
 par-triangle (ξ-subst t d@(ξ-∀ _ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
 par-triangle (ξ-subst t d@(ξ-∃ _ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
 par-triangle (ξ-subst t d@(ξ-· _ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
@@ -767,7 +775,7 @@ par-triangle (ξ-latom d@(β-proj₂ _)) = ξ-latom (par-triangle d)
 par-triangle (ξ-latom d@(ξ-proj₁ _)) = ξ-latom (par-triangle d)
 par-triangle (ξ-latom d@(ξ-proj₂ _)) = ξ-latom (par-triangle d)
 par-triangle (ξ-latom d@(β-λ _ _)) = ξ-latom (par-triangle d)
-par-triangle (ξ-latom d@(ξ-λ _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-latom d@(ξ-λ _ _)) = ξ-latom (par-triangle d)
 par-triangle (ξ-latom d@(ξ-∀ _ _)) = ξ-latom (par-triangle d)
 par-triangle (ξ-latom d@(ξ-∃ _ _)) = ξ-latom (par-triangle d)
 par-triangle (ξ-latom d@(ξ-· _ _)) = ξ-latom (par-triangle d)
@@ -797,7 +805,7 @@ par-triangle (ξ-natrec P z s d@(β-proj₂ _)) = ξ-natrec (par-triangle P) (pa
 par-triangle (ξ-natrec P z s d@(ξ-proj₁ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
 par-triangle (ξ-natrec P z s d@(ξ-proj₂ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
 par-triangle (ξ-natrec P z s d@(β-λ _ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
-par-triangle (ξ-natrec P z s d@(ξ-λ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-natrec P z s d@(ξ-λ _ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
 par-triangle (ξ-natrec P z s d@(ξ-∀ _ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
 par-triangle (ξ-natrec P z s d@(ξ-∃ _ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
 par-triangle (ξ-natrec P z s d@(ξ-· _ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)

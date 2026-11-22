@@ -56,7 +56,7 @@ eval-ren ρ (`latom _) = refl
 
 mutual
   Value-ren : ∀ {s m n} {v : Tm s m} (ρ : Ren m n) → Value v → Value (ren ρ v)
-  Value-ren ρ (val-λ v)     = val-λ (Value-ren (extᵣ ρ) v)
+  Value-ren ρ (val-λ a v)   = val-λ (Value-ren ρ a) (Value-ren (extᵣ ρ) v)
   Value-ren ρ (val-∀ a b)   = val-∀ (Value-ren ρ a) (Value-ren (extᵣ ρ) b)
   Value-ren ρ val-Setω      = val-Setω
   Value-ren ρ (val-Setn v)  = val-Setn (Value-ren ρ v)

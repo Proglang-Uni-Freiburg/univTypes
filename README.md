@@ -136,9 +136,11 @@ Function types get one of three rules:
 `∃` follows the same three rules (`⊢-∃`, `⊢-∃ω`, `⊢-∃-dep`), so e.g.
 `Σ (l : Level) (Set l) : Setω 0`. The other rules fit in as follows:
 
-- `⊢-λ` requires `Γ ⊢ A ⦂ Setω k` for its domain. Every type has such a
-  typing (small types via `⊢-Set<Setω`), so this only rules out domains
-  that are not types.
+- λ carries its domain, `` `λ[x⦂ A ] e ``, and `⊢-λ` requires
+  `Γ ⊢ A ⦂ Setω k` for it. Every type has such a typing (small types via
+  `⊢-Set<Setω`), so this only rules out domains that are not types. The
+  annotation lets a λ denote a graph over its domain in the set-theoretic
+  model; β discards it.
 - `Set l` requires the level to be well formed, `Γ ⊢ₗ l` (see below).
 - Equality is small, as in Agda: `e₁ ≡ e₂ : Set l` for `t : Set l`, and
   the motive of `subst` is in `Set (ren wk l)`.

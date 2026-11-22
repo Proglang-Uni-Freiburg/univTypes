@@ -50,9 +50,9 @@ SN-⇒* (⇒*-step r rs) s = sn-⇒ r (SN-⇒* rs s)
 
 mutual
   ⇒-ren : ∀ {s m n} {e e' : Tm s m} (ρ : Ren m n) → e ⇒ e' → ren ρ e ⇒ ren ρ e'
-  ⇒-ren ρ (⇒β {b = b} {a} s) =
-    subst (λ x → ren ρ ((`λ b) · a) ⇒ x) (swap-0↦-extᵣ-fusion ρ a b)
-          (⇒β {b = ren (extᵣ ρ) b} (SN-ren ρ s))
+  ⇒-ren ρ (⇒β {A = A} {b = b} {a} s₀ s) =
+    subst (λ x → ren ρ ((`λ[x⦂ A ] b) · a) ⇒ x) (swap-0↦-extᵣ-fusion ρ a b)
+          (⇒β {b = ren (extᵣ ρ) b} (SN-ren ρ s₀) (SN-ren ρ s))
   ⇒-ren ρ (⇒· r)          = ⇒· (⇒-ren ρ r)
   ⇒-ren ρ (⇒π₁ s)         = ⇒π₁ (SN-ren ρ s)
   ⇒-ren ρ (⇒π₂ s)         = ⇒π₂ (SN-ren ρ s)
@@ -77,7 +77,7 @@ mutual
     ne-natrec (SN-ren ρ s₁) (SN-ren ρ s₂) (SN-ren ρ s₃) (SNe-ren ρ s₄)
 
   SN-ren : ∀ {s m n} {e : Tm s m} (ρ : Ren m n) → SN e → SN (ren ρ e)
-  SN-ren ρ (sn-λ s)       = sn-λ (SN-ren (extᵣ ρ) s)
+  SN-ren ρ (sn-λ s₀ s)    = sn-λ (SN-ren ρ s₀) (SN-ren (extᵣ ρ) s)
   SN-ren ρ (sn-∀ s₁ s₂)   = sn-∀ (SN-ren ρ s₁) (SN-ren (extᵣ ρ) s₂)
   SN-ren ρ (sn-∃ s₁ s₂)   = sn-∃ (SN-ren ρ s₁) (SN-ren (extᵣ ρ) s₂)
   SN-ren ρ (sn-, s₁ s₂)   = sn-, (SN-ren ρ s₁) (SN-ren ρ s₂)
@@ -111,7 +111,7 @@ idᵣ x = x
 -- Renaming by a pointwise identity is the identity.
 ren-id' : ∀ {s n} (ρ : Ren n n) → (∀ x → ρ x ≡ x) → (e : Tm s n) → ren ρ e ≡ e
 ren-id' ρ h (` x)            = cong `_ (h x)
-ren-id' ρ h (`λ e)           = cong `λ_ (ren-id' (extᵣ ρ) (ext h) e)
+ren-id' ρ h (`λ[x⦂ A ] e)    = cong₂ `λ[x⦂_]_ (ren-id' ρ h A) (ren-id' (extᵣ ρ) (ext h) e)
   where ext : (∀ x → ρ x ≡ x) → ∀ x → extᵣ ρ x ≡ x
         ext h zero    = refl
         ext h (suc x) = cong suc (h x)

@@ -49,6 +49,7 @@ head _            = nothing
 ↪-head (ξ-Setn _)  p = p
 ↪-head β-λ         ()
 ↪-head (ξ-λ _)     ()
+↪-head (ξ-λ₁ _)    ()
 ↪-head (ξ-·₁ _)    ()
 ↪-head (ξ-·₂ _)    ()
 ↪-head β-proj₁     ()
@@ -81,7 +82,7 @@ head _            = nothing
 ... | ≋-`Unit = p
 ... | ≋-ℕ = p
 ~-head _ () | ≋-`
-~-head _ () | ≋-λ _
+~-head _ () | ≋-λ _ _
 ~-head _ () | ≋-· _ _
 ~-head _ () | ≋-lvl _
 ~-head _ () | ≋-, _ _
@@ -109,7 +110,7 @@ head _            = nothing
 -- forms; each determines the head of its type.
 
 data Canonical {n} : Head → Term n → Set where
-  can-λ     : ∀ {e : Term (suc n)} → Canonical h∀ (`λ e)
+  can-λ     : ∀ {A : Term n} {e : Term (suc n)} → Canonical h∀ (`λ[x⦂ A ] e)
   can-,     : ∀ {e₁ e₂ : Term n} → Canonical h∃ (e₁ `, e₂)
   can-refl  : Canonical h≡ `refl
   can-lvl   : ∀ {l : Lvl n} → Canonical hLevel (`lvl l)
@@ -165,7 +166,7 @@ align ⊢e hT c with typed-canonical ⊢e c
 canonical : ∀ {n} {Γ : Context n} {e T : Term n} {h}
   → Γ ⊢ e ⦂ T → head T ≡ just h → Value e → Neutral e ⊎ Canonical h e
 canonical _  _  (val-neu n)   = inj₁ n
-canonical ⊢e hT (val-λ _)     = inj₂ (align ⊢e hT can-λ)
+canonical ⊢e hT (val-λ _ _)   = inj₂ (align ⊢e hT can-λ)
 canonical ⊢e hT (val-, _ _)   = inj₂ (align ⊢e hT can-,)
 canonical ⊢e hT val-refl      = inj₂ (align ⊢e hT can-refl)
 canonical ⊢e hT (val-lvl _)   = inj₂ (align ⊢e hT can-lvl)
@@ -191,9 +192,10 @@ Progress e = Value e ⊎ ∃[ e' ] e ↪ e'
 mutual
   progress : ∀ {n} {Γ : Context n} {e t : Term n} → Γ ⊢ e ⦂ t → Progress e
   progress (⊢-` x _) = inj₁ (val-neu neu-`)
-  progress (⊢-λ _ ⊢e) with progress ⊢e
-  ... | inj₁ v           = inj₁ (val-λ v)
-  ... | inj₂ ⟨ _ , r ⟩   = inj₂ ⟨ _ , ξ-λ r ⟩
+  progress (⊢-λ ⊢A ⊢e) with progress ⊢A | progress ⊢e
+  ... | inj₂ ⟨ _ , r ⟩ | _              = inj₂ ⟨ _ , ξ-λ₁ r ⟩
+  ... | inj₁ _         | inj₂ ⟨ _ , r ⟩ = inj₂ ⟨ _ , ξ-λ r ⟩
+  ... | inj₁ a         | inj₁ v         = inj₁ (val-λ a v)
   progress (⊢-· ⊢e₁ ⊢e₂) with progress ⊢e₁ | progress ⊢e₂
   ... | inj₂ ⟨ _ , r ⟩ | _              = inj₂ ⟨ _ , ξ-·₁ r ⟩
   ... | inj₁ _         | inj₂ ⟨ _ , r ⟩ = inj₂ ⟨ _ , ξ-·₂ r ⟩
@@ -301,7 +303,8 @@ mutual
 
 mutual
   value-normal : ∀ {s n} {e e' : Tm s n} → Value e → e ↪ e' → ⊥
-  value-normal (val-λ v)      (ξ-λ r)    = value-normal v r
+  value-normal (val-λ _ v)    (ξ-λ r)    = value-normal v r
+  value-normal (val-λ a _)    (ξ-λ₁ r)   = value-normal a r
   value-normal (val-∀ v _)    (ξ-∀₁ r)   = value-normal v r
   value-normal (val-∀ _ v)    (ξ-∀₂ r)   = value-normal v r
   value-normal (val-Setn v)   (ξ-Setn r) = value-normal v r

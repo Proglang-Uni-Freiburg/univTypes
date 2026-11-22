@@ -74,8 +74,8 @@ open import Data.Fin using (Fin; zero; suc)
   → ∀ {a b} → a ≈ b → f a ≈ f b
 ≈-map f ↪f ~f (mk-≈ u a↪~*u b↪~*u) = mk-≈ (f u) (↪~*-map f ↪f ~f a↪~*u) (↪~*-map f ↪f ~f b↪~*u)
 
-≈-λ : ∀ {n} {e e' : Term (suc n)} → e ≈ e' → `λ e ≈ `λ e'
-≈-λ = ≈-map `λ_ ξ-λ ~-λ
+≈-λ : ∀ {n} {A A' : Term n} {e e' : Term (suc n)} → A ≈ A' → e ≈ e' → `λ[x⦂ A ] e ≈ `λ[x⦂ A' ] e'
+≈-λ p q = ≈-trans (≈-map (`λ[x⦂_] _) ξ-λ₁ (λ r → ~-λ r ~-refl) p) (≈-map (`λ[x⦂ _ ]_) ξ-λ (~-λ ~-refl) q)
 
 ≈-· : ∀ {n} {e₁ e₁' e₂ e₂' : Term n} → e₁ ≈ e₁' → e₂ ≈ e₂' → e₁ · e₂ ≈ e₁' · e₂'
 ≈-· p q = ≈-trans (≈-map (_· _) ξ-·₁ (λ r → ~-· r ~-refl) p) (≈-map (_ ·_) ξ-·₂ (~-· ~-refl) q)
@@ -140,12 +140,12 @@ _≈σ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
 
 -- Renaming preserves reduction
 
-β-λ₁ : ∀ {n} {e₁ : Term (suc n)} {e₂ : Term n}
-      → (`λ e₁) · e₂ ↪ e₁ [ e₂ ] → Term (suc n)
+β-λ₁ : ∀ {n} {A : Term n} {e₁ : Term (suc n)} {e₂ : Term n}
+      → (`λ[x⦂ A ] e₁) · e₂ ↪ e₁ [ e₂ ] → Term (suc n)
 β-λ₁ {e₁ = e₁} _ = e₁
 
-β-λ₂ : ∀ {n} {e₁ : Term (suc n)} {e₂ : Term n}
-      → (`λ e₁) · e₂ ↪ e₁ [ e₂ ] → Term n
+β-λ₂ : ∀ {n} {A : Term n} {e₁ : Term (suc n)} {e₂ : Term n}
+      → (`λ[x⦂ A ] e₁) · e₂ ↪ e₁ [ e₂ ] → Term n
 β-λ₂ {e₂ = e₂} _ = e₂
 
 ↪-ren : ∀ {s m n} {e e' : Tm s m} (ρ : Ren m n)
@@ -154,6 +154,7 @@ _≈σ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
 -- HINT: can also be solved with eq chains instead of subst
 ↪-ren ρ x@β-λ rewrite sym (swap-0↦-extᵣ-fusion ρ (β-λ₂ x) (β-λ₁ x)) = β-λ
 ↪-ren ρ (ξ-λ x) = ξ-λ (↪-ren (extᵣ ρ) x)
+↪-ren ρ (ξ-λ₁ x) = ξ-λ₁ (↪-ren ρ x)
 ↪-ren ρ (ξ-proj₁ x) = ξ-proj₁ (↪-ren ρ x)
 ↪-ren ρ (ξ-proj₂ x) = ξ-proj₂ (↪-ren ρ x)
 ↪-ren ρ (ξ-·₁ x) = ξ-·₁ (↪-ren ρ x)
@@ -203,6 +204,7 @@ _≈σ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
 -- HINT: can also be solved with eq chains instead of subst
 ↪-sub σ x@β-λ rewrite sym (swap-0↦-extₛ-fusion σ (β-λ₂ x) (β-λ₁ x)) = β-λ
 ↪-sub σ (ξ-λ x) = ξ-λ (↪-sub (extₛ σ) x)
+↪-sub σ (ξ-λ₁ x) = ξ-λ₁ (↪-sub σ x)
 ↪-sub σ (ξ-·₁ x) = ξ-·₁ (↪-sub σ x)
 ↪-sub σ (ξ-·₂ x) = ξ-·₂ (↪-sub σ x)
 ↪-sub σ (ξ-,₁ x) = ξ-,₁ (↪-sub σ x)
@@ -256,7 +258,7 @@ ext-≈σ ≈ₛ (suc x) = ≈-ren wk (≈ₛ x)
   → σ ≈σ σ'
   → sub σ e ≈ sub σ' e
 ≈σ-sub {e = ` x} p = p x
-≈σ-sub {e = `λ e} p = ≈-λ (≈σ-sub {e = e} (ext-≈σ p))
+≈σ-sub {e = `λ[x⦂ A ] e} p = ≈-λ (≈σ-sub {e = A} p) (≈σ-sub {e = e} (ext-≈σ p))
 ≈σ-sub {e = l · r} p = ≈-· (≈σ-sub {e = l} p) (≈σ-sub {e = r} p)
 ≈σ-sub {e = ∀[x⦂ t₁ ] t₂} p = ≈-∀ (≈σ-sub {e = t₁} p) (≈σ-sub {e = t₂} (ext-≈σ p))
 ≈σ-sub {e = `Setω l} p = ≈-refl

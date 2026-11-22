@@ -26,8 +26,8 @@ data SN  : ∀ {s n} → Tm s n → Set
 
 -- Weak head reduction.
 data _⇒_ where
-  ⇒β          : ∀ {n} {b : Term (suc n)} {a : Term n}
-    → SN a → (`λ b) · a ⇒ b [ a ]
+  ⇒β          : ∀ {n} {A : Term n} {b : Term (suc n)} {a : Term n}
+    → SN A → SN a → (`λ[x⦂ A ] b) · a ⇒ b [ a ]
   ⇒·          : ∀ {n} {e₁ e₁' e₂ : Term n}
     → e₁ ⇒ e₁' → e₁ · e₂ ⇒ e₁' · e₂
   ⇒π₁         : ∀ {n} {a b : Term n}
@@ -66,7 +66,7 @@ data SNe where
 
 -- Strongly normalising terms and level expressions.
 data SN where
-  sn-λ     : ∀ {n} {e : Term (suc n)} → SN e → SN (`λ e)
+  sn-λ     : ∀ {n} {A : Term n} {e : Term (suc n)} → SN A → SN e → SN (`λ[x⦂ A ] e)
   sn-∀     : ∀ {n} {t₁ : Term n} {t₂ : Term (suc n)} → SN t₁ → SN t₂ → SN (∀[x⦂ t₁ ] t₂)
   sn-∃     : ∀ {n} {t₁ : Term n} {t₂ : Term (suc n)} → SN t₁ → SN t₂ → SN (∃[x⦂ t₁ ] t₂)
   sn-,     : ∀ {n} {e₁ e₂ : Term n} → SN e₁ → SN e₂ → SN (e₁ `, e₂)
@@ -89,7 +89,7 @@ data SN where
   sn-⇒     : ∀ {s n} {e e' : Tm s n} → e ⇒ e' → SN e' → SN e
 
 ⇒→↪ : ∀ {s n} {e e' : Tm s n} → e ⇒ e' → e ↪ e'
-⇒→↪ (⇒β _)          = β-λ
+⇒→↪ (⇒β _ _)        = β-λ
 ⇒→↪ (⇒· r)          = ξ-·₁ (⇒→↪ r)
 ⇒→↪ (⇒π₁ _)         = β-proj₁
 ⇒→↪ (⇒π₂ _)         = β-proj₂
@@ -122,8 +122,9 @@ private
 
 mutual
   nf : ∀ {s n} {e : Tm s n} → SN e → ∃[ v ] e ↪* v × Value v
-  nf (sn-λ s) with nf s
-  ... | ⟨ v , ⟨ rs , V ⟩ ⟩ = ⟨ `λ v , ⟨ ↪*-map `λ_ ξ-λ rs , val-λ V ⟩ ⟩
+  nf (sn-λ s₁ s₂) with nf s₁ | nf s₂
+  ... | ⟨ v₁ , ⟨ rs₁ , V₁ ⟩ ⟩ | ⟨ v₂ , ⟨ rs₂ , V₂ ⟩ ⟩ =
+    ⟨ `λ[x⦂ v₁ ] v₂ , ⟨ map₂ `λ[x⦂_]_ ξ-λ₁ ξ-λ rs₁ rs₂ , val-λ V₁ V₂ ⟩ ⟩
   nf (sn-∀ s₁ s₂) with nf s₁ | nf s₂
   ... | ⟨ v₁ , ⟨ rs₁ , V₁ ⟩ ⟩ | ⟨ v₂ , ⟨ rs₂ , V₂ ⟩ ⟩ =
     ⟨ ∀[x⦂ v₁ ] v₂ , ⟨ map₂ ∀[x⦂_]_ ξ-∀₁ ξ-∀₂ rs₁ rs₂ , val-∀ V₁ V₂ ⟩ ⟩

@@ -36,7 +36,7 @@ data _⊢_⦂_ where
     → Γ ⊢ t₁ ⦂ `Setω l
     → Γ , t₁ ⊢ e ⦂ t₂
       -----------------------
-    → Γ ⊢ `λ e ⦂ ∀[x⦂ t₁ ] t₂
+    → Γ ⊢ `λ[x⦂ t₁ ] e ⦂ ∀[x⦂ t₁ ] t₂
 
   ⊢-· : ∀ {n} {Γ : Context n} {e₁ e₂ : Term n} {t₁ : Term n} {t₂ : Term (suc n)}
     → Γ ⊢ e₁ ⦂ ∀[x⦂ t₁ ] t₂

@@ -124,8 +124,9 @@ Following con-leche (Breitner, Lean FRO): give every well-typed term a
 meaning in set theory and prove soundness, so that types denoting `∅` are
 uninhabited. Relative to ZFC with ω·2 inaccessibles.
 
-- [ ] **Annotated λ**: `λ[x⦂ A ] e`, so that a λ denotes the graph of its
-      body over its domain. Mechanical change through the development.
+- [x] **Annotated λ**: `λ[x⦂ A ] e`, so that a λ denotes the graph of its
+      body over its domain. Reduction also reduces the annotation
+      (`ξ-λ₁`); β discards it (inductive SN gets the side condition).
 - [ ] **Targets of `⊢-≈` are types**: `⊢-≈` gets the premise
       `Γ ⊢ t' ⦂ Setω l`. Otherwise conversion reaches junk such as
       `(λy. Set) · Ω`, which has no meaning in the model. Existing proofs

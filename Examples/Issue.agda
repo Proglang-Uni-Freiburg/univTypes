@@ -32,7 +32,7 @@ t = ` zero
 ℓ = ` (suc zero)
 
 myObfuscatedTerm : Term 0
-myObfuscatedTerm = (`λ ( ∀[x⦂ `Unit ] `Setn `latom (ℓ · t))) · (`λ `lvl `lzero)
+myObfuscatedTerm = (`λ[x⦂ ∀[x⦂ `Unit ] `Level ] ( ∀[x⦂ `Unit ] `Setn `latom (ℓ · t))) · (`λ[x⦂ `Unit ] `lvl `lzero)
 
 l0 : ∀ {n} →  Lvl n
 l0 = `lzero
@@ -67,7 +67,7 @@ myCoolReduction =
   begin
     myObfuscatedTerm
   ↪⟨ β-λ ⟩                                -- substitute λ _ → lzero for ℓ
-    ∀[x⦂ `Unit ] `Setn `latom ((`λ `lvl `lzero) · ` zero)
+    ∀[x⦂ `Unit ] `Setn `latom ((`λ[x⦂ `Unit ] `lvl `lzero) · ` zero)
   ↪⟨ ξ-∀₂ (ξ-Setn (ξ-latom β-λ)) ⟩        -- (λ _ → lzero) t
     ∀[x⦂ `Unit ] `Setn `latom (`lvl `lzero)
   ↪⟨ ξ-∀₂ (ξ-Setn β-latom) ⟩              -- latom (lvl lzero) ↪ lzero

@@ -131,7 +131,7 @@ readback-sem (c , x ∷ xs) with c ≤ᵇ maxOffset (x ∷ xs) in eq
 mutual
   sound : ∀ {s n} (e : Tm s n) → e ~ nf e
   sound (` x)            = ~-refl
-  sound (`λ e)           = ~-λ (sound e)
+  sound (`λ[x⦂ A ] e)    = ~-λ (sound A) (sound e)
   sound (e₁ · e₂)        = ~-· (sound e₁) (sound e₂)
   sound (∀[x⦂ t₁ ] t₂)   = ~-∀ (sound t₁) (sound t₂)
   sound (`Setω l)        = ~-refl

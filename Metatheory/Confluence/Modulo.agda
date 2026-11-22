@@ -26,7 +26,7 @@ open import univTypes.Metatheory.Levels.Equality
 ~-⁺ ⊔-lzero         = ⊔-lzero
 ~-⁺ lsuc-⊔          = lsuc-⊔
 ~-⁺ ⊔-lsuc          = ⊔-lsuc
-~-⁺ (~-λ p)         = ~-λ (~-⁺ p)
+~-⁺ (~-λ q p)       = ~-λ (~-⁺ q) (~-⁺ p)
 ~-⁺ (~-∀ p q)       = ~-∀ (~-⁺ p) (~-⁺ q)
 ~-⁺ (~-Setn p)      = ~-Setn (~-⁺ p)
 ~-⁺ (~-lvl p)       = ~-lvl (~-⁺ p)
@@ -37,7 +37,7 @@ open import univTypes.Metatheory.Levels.Equality
 ~-⁺ (~-≡ p q)       = ~-≡ (~-⁺ p) (~-⁺ q)
 ~-⁺ (~-· p q) with ~→≋ p
 ... | ≋-` = ~-· (~-⁺ p) (~-⁺ q)
-... | (≋-λ _) = ~-[] (~-λ-inj (~-⁺ p)) (~-⁺ q)
+... | (≋-λ _ _) = ~-[] (~-λ-inj (~-⁺ p)) (~-⁺ q)
 ... | (≋-· _ _) = ~-· (~-⁺ p) (~-⁺ q)
 ... | (≋-∀ _ _) = ~-· (~-⁺ p) (~-⁺ q)
 ... | ≋-Setω = ~-· (~-⁺ p) (~-⁺ q)
@@ -59,7 +59,7 @@ open import univTypes.Metatheory.Levels.Equality
 ... | (≋-natrec _ _ _ _) = ~-· (~-⁺ p) (~-⁺ q)
 ~-⁺ (~-proj₁ p) with ~→≋ p
 ... | ≋-` = ~-proj₁ (~-⁺ p)
-... | (≋-λ _) = ~-proj₁ (~-⁺ p)
+... | (≋-λ _ _) = ~-proj₁ (~-⁺ p)
 ... | (≋-· _ _) = ~-proj₁ (~-⁺ p)
 ... | (≋-∀ _ _) = ~-proj₁ (~-⁺ p)
 ... | ≋-Setω = ~-proj₁ (~-⁺ p)
@@ -81,7 +81,7 @@ open import univTypes.Metatheory.Levels.Equality
 ... | (≋-natrec _ _ _ _) = ~-proj₁ (~-⁺ p)
 ~-⁺ (~-proj₂ p) with ~→≋ p
 ... | ≋-` = ~-proj₂ (~-⁺ p)
-... | (≋-λ _) = ~-proj₂ (~-⁺ p)
+... | (≋-λ _ _) = ~-proj₂ (~-⁺ p)
 ... | (≋-· _ _) = ~-proj₂ (~-⁺ p)
 ... | (≋-∀ _ _) = ~-proj₂ (~-⁺ p)
 ... | ≋-Setω = ~-proj₂ (~-⁺ p)
@@ -103,7 +103,7 @@ open import univTypes.Metatheory.Levels.Equality
 ... | (≋-natrec _ _ _ _) = ~-proj₂ (~-⁺ p)
 ~-⁺ (~-subst t p q) with ~→≋ p
 ... | ≋-` = ~-subst (~-⁺ t) (~-⁺ p) (~-⁺ q)
-... | (≋-λ _) = ~-subst (~-⁺ t) (~-⁺ p) (~-⁺ q)
+... | (≋-λ _ _) = ~-subst (~-⁺ t) (~-⁺ p) (~-⁺ q)
 ... | (≋-· _ _) = ~-subst (~-⁺ t) (~-⁺ p) (~-⁺ q)
 ... | (≋-∀ _ _) = ~-subst (~-⁺ t) (~-⁺ p) (~-⁺ q)
 ... | ≋-Setω = ~-subst (~-⁺ t) (~-⁺ p) (~-⁺ q)
@@ -125,7 +125,7 @@ open import univTypes.Metatheory.Levels.Equality
 ... | (≋-natrec _ _ _ _) = ~-subst (~-⁺ t) (~-⁺ p) (~-⁺ q)
 ~-⁺ (~-latom p) with ~→≋ p
 ... | ≋-` = ~-latom (~-⁺ p)
-... | (≋-λ _) = ~-latom (~-⁺ p)
+... | (≋-λ _ _) = ~-latom (~-⁺ p)
 ... | (≋-· _ _) = ~-latom (~-⁺ p)
 ... | (≋-∀ _ _) = ~-latom (~-⁺ p)
 ... | ≋-Setω = ~-latom (~-⁺ p)
@@ -151,7 +151,7 @@ open import univTypes.Metatheory.Levels.Equality
 ... | (≋-suc _) = ~-· (~-· (~-⁺ c) (~-suc-inj (~-⁺ d)))
                       (~-natrec (~-⁺ a) (~-⁺ b) (~-⁺ c) (~-suc-inj (~-⁺ d)))
 ... | ≋-` = ~-natrec (~-⁺ a) (~-⁺ b) (~-⁺ c) (~-⁺ d)
-... | (≋-λ _) = ~-natrec (~-⁺ a) (~-⁺ b) (~-⁺ c) (~-⁺ d)
+... | (≋-λ _ _) = ~-natrec (~-⁺ a) (~-⁺ b) (~-⁺ c) (~-⁺ d)
 ... | (≋-· _ _) = ~-natrec (~-⁺ a) (~-⁺ b) (~-⁺ c) (~-⁺ d)
 ... | (≋-∀ _ _) = ~-natrec (~-⁺ a) (~-⁺ b) (~-⁺ c) (~-⁺ d)
 ... | ≋-Setω = ~-natrec (~-⁺ a) (~-⁺ b) (~-⁺ c) (~-⁺ d)
