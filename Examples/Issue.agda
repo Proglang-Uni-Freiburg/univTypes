@@ -41,7 +41,7 @@ l1 : ∀ {n} →  Lvl n
 l1 =  `lsuc l0
 
 myBasicTyping : ∅ ⊢ myBasicTerm ⦂ `Setn l0 `⊔ l1
-myBasicTyping = ⊢-∀ ⊢-Unit (⊢-Setn ⊢-lzero)
+myBasicTyping = ⊢-∀ ⊢-Unit (⊢-Setn ⊢-lzero) (⊢-lsuc ⊢-lzero)
 
 myBasicTyping2 : ∅ ⊢ myBasicTerm ⦂ `Setn l1
 myBasicTyping2 = ⊢-≈ (mk-≈ (`Setn l1) (↪~*-step (↪~-~ (~-Setn ⊔-lsuc)) ↪~*-refl) ↪~*-refl) myBasicTyping
@@ -56,7 +56,7 @@ myBasicTyping4 = ⊢-Set<Setω myBasicTyping2
 myObfuscatedTyping : ∅ ⊢ myObfuscatedTerm ⦂ `Setω 0
 myObfuscatedTyping = 
     ⊢-·  -- Lambda applied to lambda
-        (⊢-λ (⊢-Set<Setω (⊢-∀ ⊢-Unit ⊢-Level)) -- ℓ : ⊤ → Level
+        (⊢-λ (⊢-Set<Setω (⊢-∀ ⊢-Unit ⊢-Level ⊢-lzero)) -- ℓ : ⊤ → Level
             (⊢-∀-dep (⊢-Set<Setω ⊢-Unit)       -- ∀ t → Set (ℓ t)
                 (⊢-Setn (⊢-latom (⊢-· (⊢-` (suc zero) refl) (⊢-` zero refl))))))
         (⊢-λ -- λ _ → lzero  :  ⊤ → Level

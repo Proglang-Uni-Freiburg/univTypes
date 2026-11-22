@@ -403,7 +403,7 @@ fund {σ = σ} θ (⊢-λ {e = b} {t₂ = t₂} d₁ d₂) =
     in sem-conv (inst-term ρ {b = b} r) (≡→≈ (sym (ren-ext-[] ρ σ t₂ _))))
 fund {σ = σ} θ (⊢-· {e₂ = e₂} {t₂ = t₂} d₁ d₂) =
   sem-conv (sem-app (fund θ d₁) (fund θ d₂)) (≡→≈ (sym (sub-[] σ t₂ e₂)))
-fund {σ = σ} θ (⊢-∀ {l₂ = l₂} {t₂ = t₂} d₁ d₂) =
+fund {σ = σ} θ (⊢-∀ {l₂ = l₂} {t₂ = t₂} d₁ d₂ _) =
   sem-formerF ∀ᶠ (fund θ d₁) (λ ρ {u} u⊨ →
     sem-conv (inst-term ρ {b = t₂} (fund (inst θ ρ u⊨) d₂)) (≡→≈ (cong `Setn_ (inst-lvl σ ρ u l₂))))
 fund {σ = σ} θ (⊢-∀ω {t₂ = t₂} d₁ d₂) =
@@ -411,7 +411,7 @@ fund {σ = σ} θ (⊢-∀ω {t₂ = t₂} d₁ d₂) =
 fund {σ = σ} θ (⊢-∀-dep {t₂ = t₂} {l₂ = l₂} d₁ d₂) =
   sem-formerD ∀ᶠ (fund θ d₁) (λ ρ {u} u⊨ → ⟨ _ , inst-term ρ {b = t₂} (fund (inst θ ρ u⊨) d₂) ⟩)
 fund {σ = σ} θ (⊢-≈ t≈t' d) = sem-conv (fund θ d) (≈-sub σ t≈t')
-fund {σ = σ} θ (⊢-∃ {l₂ = l₂} {t₂ = t₂} d₁ d₂) =
+fund {σ = σ} θ (⊢-∃ {l₂ = l₂} {t₂ = t₂} d₁ d₂ _) =
   sem-formerF ∃ᶠ (fund θ d₁) (λ ρ {u} u⊨ →
     sem-conv (inst-term ρ {b = t₂} (fund (inst θ ρ u⊨) d₂)) (≡→≈ (cong `Setn_ (inst-lvl σ ρ u l₂))))
 fund {σ = σ} θ (⊢-∃ω {t₂ = t₂} d₁ d₂) =

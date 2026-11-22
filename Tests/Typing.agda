@@ -16,7 +16,7 @@ level-poly = ⊢-∀-dep (⊢-Set<Setω ⊢-Level) (⊢-Setn (⊢-latom (⊢-` z
 
 -- ∀ (A : Set) → A  :  Set (lsuc lzero ⊔ lzero)
 poly-type : ∅ ⊢ ∀[x⦂ `Set ] (` zero) ⦂ `Setn (`lsuc `lzero `⊔ `lzero)
-poly-type = ⊢-∀ ⊢Set (⊢-` zero refl)
+poly-type = ⊢-∀ ⊢Set (⊢-` zero refl) ⊢-lzero
 
 -- Setω₀  :  Setω₁
 setω₀-in-setω₁ : ∅ ⊢ `Setω 0 ⦂ `Setω 1

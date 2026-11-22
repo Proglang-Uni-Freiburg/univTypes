@@ -136,10 +136,10 @@ typed-canonical (⊢-λ _ _)       can-λ     = ⟨ _ , ⟨ ≈-refl , refl ⟩ 
 typed-canonical (⊢-, _ _ _)     can-,     = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical (⊢-refl _)      can-refl  = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical (⊢-lvl _)       can-lvl   = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
-typed-canonical (⊢-∀ _ _)       can-∀     = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
+typed-canonical (⊢-∀ _ _ _)     can-∀     = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical (⊢-∀ω _ _)      can-∀     = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical (⊢-∀-dep _ _)   can-∀     = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
-typed-canonical (⊢-∃ _ _)       can-∃     = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
+typed-canonical (⊢-∃ _ _ _)     can-∃     = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical (⊢-∃ω _ _)      can-∃     = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical (⊢-∃-dep _ _)   can-∃     = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical (⊢-≡ _ _ _)     can-≡     = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
@@ -202,11 +202,11 @@ mutual
   ... | inj₁ v₁        | inj₁ v₂ with canonical ⊢e₁ refl v₁
   ...   | inj₁ n     = inj₁ (val-neu (neu-· n v₂))
   ...   | inj₂ can-λ = inj₂ ⟨ _ , β-λ ⟩
-  progress (⊢-∀ ⊢t₁ ⊢t₂)     = progress-∀ (progress ⊢t₁) (progress ⊢t₂)
+  progress (⊢-∀ ⊢t₁ ⊢t₂ _)   = progress-∀ (progress ⊢t₁) (progress ⊢t₂)
   progress (⊢-∀ω ⊢t₁ ⊢t₂)    = progress-∀ (progress ⊢t₁) (progress ⊢t₂)
   progress (⊢-∀-dep ⊢t₁ ⊢t₂) = progress-∀ (progress ⊢t₁) (progress ⊢t₂)
   progress (⊢-≈ _ ⊢e) = progress ⊢e
-  progress (⊢-∃ ⊢t₁ ⊢t₂)     = progress-∃ (progress ⊢t₁) (progress ⊢t₂)
+  progress (⊢-∃ ⊢t₁ ⊢t₂ _)   = progress-∃ (progress ⊢t₁) (progress ⊢t₂)
   progress (⊢-∃ω ⊢t₁ ⊢t₂)    = progress-∃ (progress ⊢t₁) (progress ⊢t₂)
   progress (⊢-∃-dep ⊢t₁ ⊢t₂) = progress-∃ (progress ⊢t₁) (progress ⊢t₂)
   progress (⊢-, ⊢e₁ ⊢e₂ _) with progress ⊢e₁ | progress ⊢e₂

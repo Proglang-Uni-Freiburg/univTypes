@@ -74,14 +74,14 @@ subject-reduction (⊢-· ⊢e₁ ⊢e₂) β-λ with invert-⊢λ ⊢e₁
       = ⊢sub (⊢sub₁ (⊢-≈ t₁≈t₁' ⊢e₂)) ⊢e₁⦂t₂
   where
     ⊢e₁⦂t₂ = ⊢-≈ (≈-sym t₂≈t₂') Γ,t₁'⊢e₁⦂t₂'
-subject-reduction (⊢-∀ ⊢t ⊢e) (ξ-∀₁ t↪t') = ⊢-∀ (subject-reduction ⊢t t↪t') (≈-Γ-⊢₁ (↪→≈ t↪t') ⊢e)
-subject-reduction (⊢-∀ ⊢t ⊢e) (ξ-∀₂ e↪e') = ⊢-∀ ⊢t (subject-reduction ⊢e e↪e')
+subject-reduction (⊢-∀ ⊢t ⊢e ⊢l) (ξ-∀₁ t↪t') = ⊢-∀ (subject-reduction ⊢t t↪t') (≈-Γ-⊢₁ (↪→≈ t↪t') ⊢e) ⊢l
+subject-reduction (⊢-∀ ⊢t ⊢e ⊢l) (ξ-∀₂ e↪e') = ⊢-∀ ⊢t (subject-reduction ⊢e e↪e') ⊢l
 subject-reduction (⊢-∀ω ⊢t ⊢e) (ξ-∀₁ t↪t') = ⊢-∀ω (subject-reduction ⊢t t↪t') (≈-Γ-⊢₁ (↪→≈ t↪t') ⊢e)
 subject-reduction (⊢-∀ω ⊢t ⊢e) (ξ-∀₂ e↪e') = ⊢-∀ω ⊢t (subject-reduction ⊢e e↪e')
 subject-reduction (⊢-∀-dep ⊢t ⊢e) (ξ-∀₁ t↪t') = ⊢-∀-dep (subject-reduction ⊢t t↪t') (≈-Γ-⊢₁ (↪→≈ t↪t') ⊢e)
 subject-reduction (⊢-∀-dep ⊢t ⊢e) (ξ-∀₂ e↪e') = ⊢-∀-dep ⊢t (subject-reduction ⊢e e↪e')
-subject-reduction (⊢-∃ ⊢t ⊢e) (ξ-∃₁ t↪t') = ⊢-∃ (subject-reduction ⊢t t↪t') (≈-Γ-⊢₁ (↪→≈ t↪t') ⊢e)
-subject-reduction (⊢-∃ ⊢t ⊢e) (ξ-∃₂ e↪e') = ⊢-∃ ⊢t (subject-reduction ⊢e e↪e')
+subject-reduction (⊢-∃ ⊢t ⊢e ⊢l) (ξ-∃₁ t↪t') = ⊢-∃ (subject-reduction ⊢t t↪t') (≈-Γ-⊢₁ (↪→≈ t↪t') ⊢e) ⊢l
+subject-reduction (⊢-∃ ⊢t ⊢e ⊢l) (ξ-∃₂ e↪e') = ⊢-∃ ⊢t (subject-reduction ⊢e e↪e') ⊢l
 subject-reduction (⊢-∃ω ⊢t ⊢e) (ξ-∃₁ t↪t') = ⊢-∃ω (subject-reduction ⊢t t↪t') (≈-Γ-⊢₁ (↪→≈ t↪t') ⊢e)
 subject-reduction (⊢-∃ω ⊢t ⊢e) (ξ-∃₂ e↪e') = ⊢-∃ω ⊢t (subject-reduction ⊢e e↪e')
 subject-reduction (⊢-∃-dep ⊢t ⊢e) (ξ-∃₁ t↪t') = ⊢-∃-dep (subject-reduction ⊢t t↪t') (≈-Γ-⊢₁ (↪→≈ t↪t') ⊢e)

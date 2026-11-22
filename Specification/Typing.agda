@@ -45,11 +45,13 @@ data _⊢_⦂_ where
     → Γ ⊢ e₁ · e₂ ⦂ t₂ [ e₂ ]
 
   -- The codomain level is a weakened outer level, so it cannot mention x.
+  -- It must be well formed: over an empty domain the codomain says nothing
+  -- about it (needed by the set-theoretic model).
   ⊢-∀ : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ l₂ : Lvl n} {t₂ : Term (suc n)}
     → Γ ⊢ t₁ ⦂ `Setn l₁
     → Γ , t₁ ⊢ t₂ ⦂ `Setn (ren wk l₂)
+    → Γ ⊢ₗ l₂
       ------------------------------------
-      -- succ l₁
     → Γ ⊢ ∀[x⦂ t₁ ] t₂ ⦂ `Setn (l₁ `⊔ l₂)
 
   -- Setω levels are natural numbers, so the codomain level cannot mention x.
@@ -77,6 +79,7 @@ data _⊢_⦂_ where
   ⊢-∃ : ∀ {n} {Γ : Context n} {t₁ : Term n} {l₁ l₂ : Lvl n} {t₂ : Term (suc n)}
     → Γ ⊢ t₁ ⦂ `Setn l₁
     → Γ , t₁ ⊢ t₂ ⦂ `Setn (ren wk l₂)
+    → Γ ⊢ₗ l₂
       ------------------------------------
     → Γ ⊢ ∃[x⦂ t₁ ] t₂ ⦂ `Setn (l₁ `⊔ l₂)
 

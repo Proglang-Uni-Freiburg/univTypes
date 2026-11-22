@@ -24,7 +24,7 @@ open import univTypes.Specification
 -- the type of ∀ (A : Set) → A can be stated without the ⊔
 poly-type : ∅ ⊢ ∀[x⦂ `Set ] (` zero) ⦂ `Setn (`lsuc `lzero)
 poly-type = ⊢-≈ (~→≈ (~-Setn ⊔-lzero))
-                (⊢-∀ (⊢-Setn ⊢-lzero) (⊢-` zero refl))
+                (⊢-∀ (⊢-Setn ⊢-lzero) (⊢-` zero refl) ⊢-lzero)
 
 -- conversion combines reduction and level equality, in any order
 mixed : ∀ {n} → `latom (`proj₁ (`lvl (`lsuc `lzero `⊔ `lzero) `, `Level)) ≈ `lsuc (`lzero {n})
