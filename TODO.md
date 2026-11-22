@@ -117,3 +117,31 @@ Design decisions are in `README.md`; this file tracks the work.
       (`canonicity`), closed natural numbers to numerals (`canonicity-ℕ`)
       (`Decidability/Canonicity.agda`). Not computational, since the
       substitution lemmas use `fun-ext`.
+
+## Consistency via a set-theoretic model (branch `con-leche`)
+
+Following con-leche (Breitner, Lean FRO): give every well-typed term a
+meaning in set theory and prove soundness, so that types denoting `∅` are
+uninhabited. Relative to ZFC with ω·2 inaccessibles.
+
+- [ ] **Annotated λ**: `λ[x⦂ A ] e`, so that a λ denotes the graph of its
+      body over its domain. Mechanical change through the development.
+- [ ] **Targets of `⊢-≈` are types**: `⊢-≈` gets the premise
+      `Γ ⊢ t' ⦂ Setω l`. Otherwise conversion reaches junk such as
+      `(λy. Set) · Ω`, which has no meaning in the model. Existing proofs
+      supply the premise, which probably needs type validity
+      (`Γ ⊢ e ⦂ T → T` is a type).
+- [ ] **Set-theory interface** (a module parameter, no postulate): carrier,
+      membership, `∅`, pairs, dependent function and pair sets, `ω`, and
+      cumulative universes `U : Stratum → V` for `fin k` and `ω+ m`.
+- [ ] **Interpretation**: levels to ℕ (`⊔ ↦ max`, `lsuc ↦ suc`, atoms via
+      `ω`); `Set l ↦ U (fin ⟦l⟧)`, `Setω k ↦ U (ω+ k)`; `∀` / `∃` as
+      dependent function / pair sets; `≡` as `{∅}` or `∅`; `Unit` as
+      `{∅}`; `ℕ` and `Level` as `ω`; `natrec` by recursion on ω; contexts
+      as sets of environments.
+- [ ] **Lemmas**: interpretation commutes with renaming and substitution;
+      `~` preserves meaning (semilattice laws in ℕ); reduction of
+      well-typed terms preserves meaning.
+- [ ] **Soundness**: `Γ ⊢ e ⦂ T → ρ ∈ ⟦Γ⟧ → ⟦e⟧ ρ ∈ ⟦T⟧ ρ`.
+- [ ] **Consistency**: no closed term of `zero ≡ suc zero` or of
+      `∀ (A : Set) → A`.
