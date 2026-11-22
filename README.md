@@ -61,13 +61,16 @@ Decidability/          decidability of conversion (see below)
 ├── SN/                Inductive (inductive SN), Properties, Strong
 └── LogRel/            Core (the logical relation), Lift, LevelValue,
                        Universes
+Model/                 consistency via a set-theoretic model (see below):
+                       SetTheory, Interpretation, Conversion, Soundness,
+                       Consistency
 Examples/              hand-written examples (for presentations)
 Tests/                 generated regression tests
 Util/
 ```
 
 Imports go one way: `Specification` (which uses only `Util`), then
-`Metatheory`, then `Decidability`. Subject reduction does not depend on the
+`Metatheory`, then `Decidability` and `Model`. Subject reduction does not depend on the
 level normaliser. `Examples/` and `Tests/` both typecheck as part of
 `Everything.agda`; a test passes if its file typechecks.
 
@@ -422,3 +425,44 @@ The pair rule `⊢-,` requires its codomain to be a type, as in Agda: without
 that premise `(λz. Unit , tt) : ∃[x⦂ ∀ (z : Level) → Setω 0 ] (x · x)` is
 derivable although `x · x` is not a type, and no reducible type is
 convertible to the pair's type.
+
+## Consistency
+
+```agda
+no-0≡1  : ¬ (∅ ⊢ e ⦂ zero ≡ suc zero)
+no-∀A→A : ¬ (∅ ⊢ f ⦂ ∀ (A : Set) → A)
+```
+
+relative to a model of set theory (`Model/`), following con-leche (an
+external Lean checker with a set-theoretic consistency proof).
+
+**Set theory** (`SetTheory.agda`): an interface passed as a module
+parameter (no postulate) with dependent function and pair sets, equality
+as a subset of a singleton, `ω`, and cumulative universes `U β` for the
+strata `fin k` (`Set k`) and `ω+ m` (`Setω m`). ZFC with ω·2 inaccessible
+cardinals has an instance, so the result is consistency relative to it.
+
+**Interpretation** (`Interpretation.agda`): total and type-free, as in
+con-leche. Terms denote sets, levels natural numbers (`⊔ ↦ max`, an atom
+`latom e` the number `⟦e⟧`); a λ denotes the graph of its body over its
+annotated domain, `ℕ` and `Level` denote `ω`, `Set l` the universe
+`U (fin ⟦l⟧)`. Junk terms get some meaning; *well-denotedness* (`WD`)
+says that every application's argument lies in the function's domain (and
+two side conditions for `suc` and `natrec`).
+
+**Meaning preservation** (`Conversion.agda`): reduction preserves the
+meaning and well-denotedness of well-denoted terms, and level equality
+preserves meanings outright (the level laws hold in ℕ). So convertible
+well-denoted terms have the same meaning.
+
+**Soundness** (`Soundness.agda`), up to conversion as in the decidability
+proof: for `Γ ⊢ e ⦂ T` there is a syntactic witness `W ≈ T` such that in
+every environment satisfying the context, `e` and `W` are well-denoted and
+`⟦e⟧ ∈ ⟦W⟧`. Types themselves need not have a meaning (`⊢-≈` accepts
+junk), so `⊢-≈` keeps its form. Two changes to the system were needed:
+
+- λ carries its domain (`` `λ[x⦂ A ] e ``), so that it denotes a graph.
+- `⊢-∀` and `⊢-∃` require their codomain level to be well formed
+  (`Γ ⊢ₗ l₂`): over an empty domain the codomain says nothing about it
+  (con-leche's "certification tax" serves the same purpose).
+

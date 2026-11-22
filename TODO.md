@@ -127,22 +127,23 @@ uninhabited. Relative to ZFC with ω·2 inaccessibles.
 - [x] **Annotated λ**: `λ[x⦂ A ] e`, so that a λ denotes the graph of its
       body over its domain. Reduction also reduces the annotation
       (`ξ-λ₁`); β discards it (inductive SN gets the side condition).
-- [ ] **Targets of `⊢-≈` are types**: `⊢-≈` gets the premise
-      `Γ ⊢ t' ⦂ Setω l`. Otherwise conversion reaches junk such as
-      `(λy. Set) · Ω`, which has no meaning in the model. Existing proofs
-      supply the premise, which probably needs type validity
-      (`Γ ⊢ e ⦂ T → T` is a type).
-- [ ] **Set-theory interface** (a module parameter, no postulate): carrier,
+- [x] ~~Targets of `⊢-≈` are types~~: not needed. Soundness is stated up to
+      conversion (a well-denoted witness `W ≈ T`), so junk targets of `⊢-≈`
+      never need a meaning.
+- [x] **Codomain levels are well formed**: `⊢-∀` / `⊢-∃` require
+      `Γ ⊢ₗ l₂`; over an empty domain the codomain says nothing about it.
+- [x] **Set-theory interface** (a module parameter, no postulate): carrier,
       membership, `∅`, pairs, dependent function and pair sets, `ω`, and
       cumulative universes `U : Stratum → V` for `fin k` and `ω+ m`.
-- [ ] **Interpretation**: levels to ℕ (`⊔ ↦ max`, `lsuc ↦ suc`, atoms via
+- [x] **Interpretation**: levels to ℕ (`⊔ ↦ max`, `lsuc ↦ suc`, atoms via
       `ω`); `Set l ↦ U (fin ⟦l⟧)`, `Setω k ↦ U (ω+ k)`; `∀` / `∃` as
       dependent function / pair sets; `≡` as `{∅}` or `∅`; `Unit` as
       `{∅}`; `ℕ` and `Level` as `ω`; `natrec` by recursion on ω; contexts
       as sets of environments.
-- [ ] **Lemmas**: interpretation commutes with renaming and substitution;
+- [x] **Lemmas**: interpretation commutes with renaming and substitution;
       `~` preserves meaning (semilattice laws in ℕ); reduction of
       well-typed terms preserves meaning.
-- [ ] **Soundness**: `Γ ⊢ e ⦂ T → ρ ∈ ⟦Γ⟧ → ⟦e⟧ ρ ∈ ⟦T⟧ ρ`.
-- [ ] **Consistency**: no closed term of `zero ≡ suc zero` or of
-      `∀ (A : Set) → A`.
+- [x] **Soundness**, up to conversion: `Γ ⊢ e ⦂ T` gives a well-denoted
+      witness `W ≈ T` with `⟦e⟧ ρ ∈ ⟦W⟧ ρ` (`Model/Soundness.agda`).
+- [x] **Consistency**: no closed term of `zero ≡ suc zero` or of
+      `∀ (A : Set) → A` (`Model/Consistency.agda`).

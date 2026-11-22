@@ -31,6 +31,11 @@ import univTypes.Metatheory.Typing.Inversion
 import univTypes.Metatheory.Typing.Progress
 import univTypes.Metatheory.Typing.SubjectReduction
 import univTypes.Metatheory.Typing.Substitution
+import univTypes.Model.Consistency
+import univTypes.Model.Conversion
+import univTypes.Model.Interpretation
+import univTypes.Model.SetTheory
+import univTypes.Model.Soundness
 import univTypes.Specification
 import univTypes.Specification.Axioms
 import univTypes.Specification.Conversion

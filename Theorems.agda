@@ -28,3 +28,9 @@ open import univTypes.Decidability.SN.Strong public
 -- numbers to numerals.
 open import univTypes.Decidability.Canonicity public
   using (canonicity; canonicity-ℕ; ⌜_⌝)
+
+-- Consistency relative to a model of set theory: Consistency S has
+-- no-0≡1 and no-∀A→A for every instance S of the set-theory interface.
+open import univTypes.Model.SetTheory public using (SetTheory)
+import univTypes.Model.Consistency
+module Consistency (S : SetTheory) = univTypes.Model.Consistency S
