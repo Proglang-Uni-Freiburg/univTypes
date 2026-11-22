@@ -32,6 +32,8 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
     → t ~ t' → e₁ ~ e₁' → e₂ ~ e₂' → `subst t e₁ e₂ ≋ `subst t' e₁' e₂'
   ≋-`Unit : ∀ {n} → `Unit {n} ≋ `Unit
   ≋-`tt : ∀ {n} → `tt {n} ≋ `tt
+  ≋-False  : ∀ {n} → `False {n} ≋ `False
+  ≋-absurd : ∀ {n} {P P' e e' : Term n} → P ~ P' → e ~ e' → `absurd P e ≋ `absurd P' e'
   ≋-ℕ    : ∀ {n} → `ℕ {n} ≋ `ℕ
   ≋-zero : ∀ {n} → `zero {n} ≋ `zero
   ≋-suc  : ∀ {n} {k k' : Term n} → k ~ k' → `suc k ≋ `suc k'
@@ -61,6 +63,8 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ≋-reflexive `refl            = ≋-`refl
 ≋-reflexive `tt              = ≋-`tt
 ≋-reflexive `Unit            = ≋-`Unit
+≋-reflexive `False           = ≋-False
+≋-reflexive (`absurd P e)    = ≋-absurd ~-refl ~-refl
 ≋-reflexive `ℕ               = ≋-ℕ
 ≋-reflexive `zero            = ≋-zero
 ≋-reflexive (`suc k)         = ≋-suc ~-refl
@@ -86,6 +90,8 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ≋-sym (≋-level p)     = ≋-level (~-sym p)
 ≋-sym ≋-`tt           = ≋-`tt
 ≋-sym ≋-`Unit         = ≋-`Unit
+≋-sym ≋-False         = ≋-False
+≋-sym (≋-absurd p q)  = ≋-absurd (~-sym p) (~-sym q)
 ≋-sym ≋-ℕ             = ≋-ℕ
 ≋-sym ≋-zero          = ≋-zero
 ≋-sym (≋-suc p)       = ≋-suc (~-sym p)
@@ -110,6 +116,8 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ≋-trans (≋-level p)       (≋-level p')         = ≋-level (~-trans p p')
 ≋-trans ≋-`tt             ≋-`tt                = ≋-`tt
 ≋-trans ≋-`Unit           ≋-`Unit              = ≋-`Unit
+≋-trans ≋-False           ≋-False              = ≋-False
+≋-trans (≋-absurd p q)    (≋-absurd p' q')     = ≋-absurd (~-trans p p') (~-trans q q')
 ≋-trans ≋-ℕ               ≋-ℕ                  = ≋-ℕ
 ≋-trans ≋-zero            ≋-zero               = ≋-zero
 ≋-trans (≋-suc p)         (≋-suc p')           = ≋-suc (~-trans p p')
@@ -142,6 +150,7 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ~→≋ (~-subst p q r) = ≋-subst p q r
 ~→≋ (~-suc p)       = ≋-suc p
 ~→≋ (~-natrec p q r u) = ≋-natrec p q r u
+~→≋ (~-absurd p q)  = ≋-absurd p q
 
 -- Injectivity. Different term constructors are never ~-equal: ~→≋ of such
 -- an equation is an absurd pattern.
@@ -233,6 +242,7 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ~-ren ρ (~-subst p q r) = ~-subst (~-ren (extᵣ ρ) p) (~-ren ρ q) (~-ren ρ r)
 ~-ren ρ (~-suc p)       = ~-suc (~-ren ρ p)
 ~-ren ρ (~-natrec p q r u) = ~-natrec (~-ren ρ p) (~-ren ρ q) (~-ren ρ r) (~-ren ρ u)
+~-ren ρ (~-absurd p q) = ~-absurd (~-ren ρ p) (~-ren ρ q)
 
 ~-sub : ∀ {s m n} {e e' : Tm s m} (σ : Sub m n) → e ~ e' → sub σ e ~ sub σ e'
 ~-sub σ ~-refl          = ~-refl
@@ -260,6 +270,7 @@ data _≋_ : ∀ {s n} → Tm s n → Tm s n → Set where
 ~-sub σ (~-subst p q r) = ~-subst (~-sub (extₛ σ) p) (~-sub σ q) (~-sub σ r)
 ~-sub σ (~-suc p)       = ~-suc (~-sub σ p)
 ~-sub σ (~-natrec p q r u) = ~-natrec (~-sub σ p) (~-sub σ q) (~-sub σ r) (~-sub σ u)
+~-sub σ (~-absurd p q) = ~-absurd (~-sub σ p) (~-sub σ q)
 
 -- Substituting ~-equal terms
 
@@ -293,6 +304,8 @@ _~σ_ : ∀ {m n} → Sub m n → Sub m n → Set
 ~σ-sub p (`subst t e₁ e₂) = ~-subst (~σ-sub (~σ-ext p) t) (~σ-sub p e₁) (~σ-sub p e₂)
 ~σ-sub p `tt              = ~-refl
 ~σ-sub p `Unit            = ~-refl
+~σ-sub p `False           = ~-refl
+~σ-sub p (`absurd P e)    = ~-absurd (~σ-sub p P) (~σ-sub p e)
 ~σ-sub p `ℕ               = ~-refl
 ~σ-sub p `zero            = ~-refl
 ~σ-sub p (`suc k)         = ~-suc (~σ-sub p k)

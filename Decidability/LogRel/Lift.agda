@@ -37,7 +37,7 @@ module Lift {K₁ K₂ : Kit} (E : KitEmb K₁ K₂) (L₁ : KitLaws K₁) where
     module R₁ = LogRel K₁
     module R₂ = LogRel K₂
   open R₁.Properties L₁ using (conv)
-  open R₁ using (⊩ne; ⊩Level; ⊩Unit; ⊩ℕ; ⊩≡; ⊩U; ⊩∀; ⊩∃)
+  open R₁ using (⊩ne; ⊩Level; ⊩Unit; ⊩ℕ; ⊩False; ⊩≡; ⊩U; ⊩∀; ⊩∃)
 
   lift    : ∀ {n} {A : Term n} → R₁.⊩ A → R₂.⊩ A
   lift-∋  : ∀ {n} {A e : Term n} (p : R₁.⊩ A) → p R₁.∋ e → lift p R₂.∋ e
@@ -47,6 +47,7 @@ module Lift {K₁ K₂ : Kit} (E : KitEmb K₁ K₂) (L₁ : KitLaws K₁) where
   lift (⊩Level r) = R₂.⊩Level r
   lift (⊩Unit r)  = R₂.⊩Unit r
   lift (⊩ℕ r)     = R₂.⊩ℕ r
+  lift (⊩False r) = R₂.⊩False r
   lift (⊩≡ r)     = R₂.⊩≡ r
   lift (⊩U r u)   = R₂.⊩U r (emb u)
   lift (⊩∀ r XB XB≈ ⊩B XC XC≈ ⊩C) =
@@ -64,6 +65,7 @@ module Lift {K₁ K₂ : Kit} (E : KitEmb K₁ K₂) (L₁ : KitLaws K₁) where
   lift-∋ (⊩Level _) x = x
   lift-∋ (⊩Unit _)  x = x
   lift-∋ (⊩ℕ _)     x = x
+  lift-∋ (⊩False _) x = x
   lift-∋ (⊩≡ _)     x = x
   lift-∋ (⊩U _ u)   x = to u x
   lift-∋ (⊩∀ _ _ _ ⊩B _ _ ⊩C) ⟨ s , app ⟩ =
@@ -79,6 +81,7 @@ module Lift {K₁ K₂ : Kit} (E : KitEmb K₁ K₂) (L₁ : KitLaws K₁) where
   lower-∋ (⊩Level _) x = x
   lower-∋ (⊩Unit _)  x = x
   lower-∋ (⊩ℕ _)     x = x
+  lower-∋ (⊩False _) x = x
   lower-∋ (⊩≡ _)     x = x
   lower-∋ (⊩U _ u)   x = from u x
   lower-∋ (⊩∀ _ _ _ ⊩B _ XC≈ ⊩C) ⟨ s , app' ⟩ =

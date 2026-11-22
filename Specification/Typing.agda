@@ -165,6 +165,14 @@ data _⊢_⦂_ where
   ⊢-Unit : ∀ {n} {Γ : Context n}
     → Γ ⊢ `Unit ⦂ `Set
 
+  ⊢-False : ∀ {n} {Γ : Context n}
+    → Γ ⊢ `False ⦂ `Set
+
+  ⊢-absurd : ∀ {n} {Γ : Context n} {P e : Term n} {l : ℕ}
+    → Γ ⊢ P ⦂ `Setω l
+    → Γ ⊢ e ⦂ `False
+    → Γ ⊢ `absurd P e ⦂ P
+
   ⊢-zero : ∀ {n} {Γ : Context n}
     → Γ ⊢ `zero ⦂ `ℕ
 

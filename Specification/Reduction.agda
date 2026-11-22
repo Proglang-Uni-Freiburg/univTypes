@@ -143,6 +143,10 @@ data _↪_ : ∀ {s n} → Tm s n → Tm s n → Set where
   ξ-natrec₃ : ∀ {n} {P z s s' t : Term n} → s ↪ s' → `natrec P z s t ↪ `natrec P z s' t
   ξ-natrec₄ : ∀ {n} {P z s t t' : Term n} → t ↪ t' → `natrec P z s t ↪ `natrec P z s t'
 
+  -- absurd never reduces at the root: False has no members.
+  ξ-absurd₁ : ∀ {n} {P P' e : Term n} → P ↪ P' → `absurd P e ↪ `absurd P' e
+  ξ-absurd₂ : ∀ {n} {P e e' : Term n} → e ↪ e' → `absurd P e ↪ `absurd P e'
+
 -- Reflexive, Transitive Closure of Reduction
 
 data _↪*_ : ∀ {s n} → Tm s n → Tm s n → Set where

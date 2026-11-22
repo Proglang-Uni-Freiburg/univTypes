@@ -129,6 +129,10 @@ open import Data.Fin using (Fin; zero; suc)
   (≈-trans (≈-map (λ x → `natrec _ x _ _) ξ-natrec₂ (λ r → ~-natrec ~-refl r ~-refl ~-refl) b)
   (≈-trans (≈-map (λ x → `natrec _ _ x _) ξ-natrec₃ (λ r → ~-natrec ~-refl ~-refl r ~-refl) c)
            (≈-map (λ x → `natrec _ _ _ x) ξ-natrec₄ (λ r → ~-natrec ~-refl ~-refl ~-refl r) d)))
+≈-absurd : ∀ {n} {P P' e e' : Term n} → P ≈ P' → e ≈ e' → `absurd P e ≈ `absurd P' e'
+≈-absurd p q =
+  ≈-trans (≈-map (λ x → `absurd x _) ξ-absurd₁ (λ r → ~-absurd r ~-refl) p)
+          (≈-map (`absurd _) ξ-absurd₂ (~-absurd ~-refl) q)
 
 --------------------------------------------------------------------------------
 -- "Substituting two convertible terms into another term, yields again convertible terms."
@@ -188,6 +192,8 @@ _≈σ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
 ↪-ren ρ (ξ-natrec₂ x) = ξ-natrec₂ (↪-ren ρ x)
 ↪-ren ρ (ξ-natrec₃ x) = ξ-natrec₃ (↪-ren ρ x)
 ↪-ren ρ (ξ-natrec₄ x) = ξ-natrec₄ (↪-ren ρ x)
+↪-ren ρ (ξ-absurd₁ x) = ξ-absurd₁ (↪-ren ρ x)
+↪-ren ρ (ξ-absurd₂ x) = ξ-absurd₂ (↪-ren ρ x)
 
 -- Renaming preserves convertibility
 
@@ -238,6 +244,8 @@ _≈σ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
 ↪-sub σ (ξ-natrec₂ x) = ξ-natrec₂ (↪-sub σ x)
 ↪-sub σ (ξ-natrec₃ x) = ξ-natrec₃ (↪-sub σ x)
 ↪-sub σ (ξ-natrec₄ x) = ξ-natrec₄ (↪-sub σ x)
+↪-sub σ (ξ-absurd₁ x) = ξ-absurd₁ (↪-sub σ x)
+↪-sub σ (ξ-absurd₂ x) = ξ-absurd₂ (↪-sub σ x)
 
 -- Substitution preserves convertibility
 
@@ -277,6 +285,8 @@ ext-≈σ ≈ₛ (suc x) = ≈-ren wk (≈ₛ x)
 ≈σ-sub {e = `refl} p = ≈-refl
 ≈σ-sub {e = `tt} p = ≈-refl
 ≈σ-sub {e = `Unit} p = ≈-refl
+≈σ-sub {e = `False} p = ≈-refl
+≈σ-sub {e = `absurd P e} p = ≈-absurd (≈σ-sub {e = P} p) (≈σ-sub {e = e} p)
 ≈σ-sub {e = `ℕ} p = ≈-refl
 ≈σ-sub {e = `zero} p = ≈-refl
 ≈σ-sub {e = `suc k} p = ≈-suc (≈σ-sub {e = k} p)
@@ -354,6 +364,8 @@ _≈ᶜ_ : ∀ {n} → Context n → Context n → Set
 ≈-Γ-⊢ Γ₁≈Γ₂ (⊢-Set<Setω ⊢A) = ⊢-Set<Setω (≈-Γ-⊢ Γ₁≈Γ₂ ⊢A)
 ≈-Γ-⊢ Γ₁≈Γ₂ ⊢-tt = ⊢-tt
 ≈-Γ-⊢ Γ₁≈Γ₂ ⊢-Unit = ⊢-Unit
+≈-Γ-⊢ Γ₁≈Γ₂ ⊢-False = ⊢-False
+≈-Γ-⊢ Γ₁≈Γ₂ (⊢-absurd ⊢P ⊢e) = ⊢-absurd (≈-Γ-⊢ Γ₁≈Γ₂ ⊢P) (≈-Γ-⊢ Γ₁≈Γ₂ ⊢e)
 ≈-Γ-⊢ Γ₁≈Γ₂ ⊢-ℕ = ⊢-ℕ
 ≈-Γ-⊢ Γ₁≈Γ₂ ⊢-zero = ⊢-zero
 ≈-Γ-⊢ Γ₁≈Γ₂ (⊢-suc ⊢k) = ⊢-suc (≈-Γ-⊢ Γ₁≈Γ₂ ⊢k)

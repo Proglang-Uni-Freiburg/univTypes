@@ -77,3 +77,15 @@ app-steps = refl
 -- ∀ (l : Level) → Set l is in normal form
 level-poly-normal : progress level-poly ≡ inj₁ (val-∀ val-Level (val-Setn (val-latom neu-`)))
 level-poly-normal = refl
+
+-- True has its member; False only appears under absurd (ex falso).
+trivial-true : ∅ ⊢ `trivial ⦂ `True
+trivial-true = ⊢-tt
+
+-- λ (x : False) → absurd ℕ x  :  False → ℕ
+ex-falso : ∅ ⊢ `λ[x⦂ `False ] `absurd `ℕ (` zero) ⦂ ∀[x⦂ `False ] `ℕ
+ex-falso = ⊢-λ (⊢-Set<Setω ⊢-False) (⊢-absurd (⊢-Set<Setω ⊢-ℕ) (⊢-` zero refl))
+
+-- Its body is stuck: absurd of a variable is neutral.
+ex-falso-normal : progress ex-falso ≡ inj₁ (val-λ val-False (val-neu (neu-absurd val-ℕ neu-`)))
+ex-falso-normal = refl

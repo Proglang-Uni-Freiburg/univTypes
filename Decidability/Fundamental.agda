@@ -182,6 +182,18 @@ sem-ℕ (sem _ _ (⊩U _ _) _)               | ()
 sem-ℕ (sem _ _ (⊩∀ _ _ _ _ _ _ _) _)     | ()
 sem-ℕ (sem _ _ (⊩∃ _ _ _ _ _ _ _) _)     | ()
 
+-- The empty type: its members are (reduce to) neutral terms.
+sem-False : ∀ {n} {e : Term n} → e ⊨ `False → Empty e
+sem-False (sem X X≈ p m) with tag-≈ p X≈ refl
+sem-False (sem _ _ (⊩False _) x)             | refl = x
+sem-False (sem _ _ (⊩ne _ _) _)              | ()
+sem-False (sem _ _ (⊩Level _) _)             | ()
+sem-False (sem _ _ (⊩Unit _) _)              | ()
+sem-False (sem _ _ (⊩ℕ _) _)                 | ()
+sem-False (sem _ _ (⊩≡ _) _)                 | ()
+sem-False (sem _ _ (⊩U _ _) _)               | ()
+sem-False (sem _ _ (⊩∀ _ _ _ _ _ _ _) _)     | ()
+sem-False (sem _ _ (⊩∃ _ _ _ _ _ _ _) _)     | ()
 nat⊨ : ∀ {n} {e : Term n} → Nat e → e ⊨ `ℕ
 nat⊨ x = sem _ ≈-refl (⊩ℕ ⇒*-refl) x
 
@@ -450,6 +462,11 @@ fund θ (⊢-Set<Setω d) with elimF (fund θ d)
 fund θ ⊢-tt = sem _ ≈-refl (⊩Unit ⇒*-refl) sn-tt
 fund θ ⊢-Unit = introF ⟦≡⟧⁺-lzero ⟨ LogRel.⊩Unit ⇒*-refl , sn-Unit ⟩
 fund θ ⊢-ℕ = introF ⟦≡⟧⁺-lzero ⟨ LogRel.⊩ℕ ⇒*-refl , sn-ℕ ⟩
+fund θ ⊢-False = introF ⟦≡⟧⁺-lzero ⟨ LogRel.⊩False ⇒*-refl , sn-False ⟩
+fund {σ = σ} θ (⊢-absurd {P = P} {l = l} dP de) with elimW (fund θ dP) | sem-False (fund θ de)
+... | ⟨ pP , sP ⟩ | ⟨ w , ⟨ rs , sw ⟩ ⟩ =
+  sem _ ≈-refl q (⇒*-∋ q (⇒*-map (`absurd (sub σ P)) ⇒absurd rs) (SNe→∋ q (ne-absurd sP sw)))
+  where q = to∞ (ω+ l) pP
 fund θ ⊢-zero = nat⊨ (nat-zero ⇒*-refl)
 fund θ (⊢-suc d) = nat⊨ (nat-suc ⇒*-refl (sem-ℕ (fund θ d)))
 fund {σ = σ} θ (⊢-natrec {P = P} dP dz ds dt) =

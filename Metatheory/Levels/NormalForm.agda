@@ -98,6 +98,8 @@ encode (`lvl l)         = node (leaf 17 ∷ encode l ∷ [])
 encode (`latom e)       = node (leaf 18 ∷ encode e ∷ [])
 encode `Unit            = node (leaf 19 ∷ [])
 encode `tt              = node (leaf 20 ∷ [])
+encode `False           = node (leaf 0 ∷ leaf 4 ∷ [])
+encode (`absurd P e)    = node (leaf 0 ∷ leaf 5 ∷ encode P ∷ encode e ∷ [])
 encode `ℕ               = node (leaf 0 ∷ leaf 0 ∷ [])
 encode `zero            = node (leaf 0 ∷ leaf 1 ∷ [])
 encode (`suc k)         = node (leaf 0 ∷ leaf 2 ∷ encode k ∷ [])
@@ -182,6 +184,8 @@ mutual
   nf `refl            = `refl
   nf `Unit            = `Unit
   nf `tt              = `tt
+  nf `False           = `False
+  nf (`absurd P e)    = `absurd (nf P) (nf e)
   nf `ℕ               = `ℕ
   nf `zero            = `zero
   nf (`suc k)         = `suc (nf k)

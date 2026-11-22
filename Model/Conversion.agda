@@ -95,6 +95,8 @@ open import univTypes.Model.Interpretation S
   kk : fromℕ K ≡ ⟦ k ⟧ ρ
   kk = ω-elim k∈
 ↪-sem (ξ-natrec₁ r) w = ⟨ w , refl ⟩
+↪-sem (ξ-absurd₁ r) ⟨ wP , we ⟩ = ⟨ ⟨ proj₁ (↪-sem r wP) , we ⟩ , refl ⟩
+↪-sem (ξ-absurd₂ r) ⟨ wP , we ⟩ = ⟨ ⟨ wP , proj₁ (↪-sem r we) ⟩ , refl ⟩
 ↪-sem (ξ-natrec₂ {s = s} {t = t} r) {ρ} ⟨ wz , ⟨ ws , ⟨ wt , ok ⟩ ⟩ ⟩ with ↪-sem r wz
 ... | ⟨ wz' , eq ⟩ =
   ⟨ ⟨ wz' , ⟨ ws , ⟨ wt , subst (λ v → StepOK v (⟦ s ⟧ ρ)) eq ok ⟩ ⟩ ⟩
@@ -141,6 +143,7 @@ lsuc-⊔ℕ a b = refl
 ~-⟦⟧ (~-≡ p q) ρ = cong₂ Id (~-⟦⟧ p ρ) (~-⟦⟧ q ρ)
 ~-⟦⟧ (~-subst p q r) ρ = ~-⟦⟧ r ρ
 ~-⟦⟧ (~-suc p) ρ = cong (λ v → fromℕ (suc (toℕ v))) (~-⟦⟧ p ρ)
+~-⟦⟧ (~-absurd p q) ρ = refl
 ~-⟦⟧ (~-natrec a b c d) ρ = natrecᵛ-cong (~-⟦⟧ b ρ) (~-⟦⟧ c ρ) (cong toℕ (~-⟦⟧ d ρ))
 
 -- Well-denotedness is invariant, in both directions at once (~-sym).
@@ -196,6 +199,7 @@ private
 ~-WD (~-≡ p q) ρ = ⇔-× (~-WD p ρ) (~-WD q ρ)
 ~-WD (~-subst p q r) ρ = ⇔-× (~-WD q ρ) (~-WD r ρ)
 ~-WD (~-suc p) ρ = ⇔-× (~-WD p ρ) (⇔-≡ (cong (_∈ ω) (~-⟦⟧ p ρ)))
+~-WD (~-absurd p q) ρ = ⇔-× (~-WD p ρ) (~-WD q ρ)
 ~-WD (~-natrec a b c d) ρ =
   ⇔-× (~-WD b ρ) (⇔-× (~-WD c ρ) (⇔-× (~-WD d ρ) (⇔-≡ (cong₂ StepOK (~-⟦⟧ b ρ) (~-⟦⟧ c ρ)))))
 

@@ -181,6 +181,16 @@ open import Data.Fin using (Fin; zero; suc)
 ξ*-suc ↪*-refl = ↪*-refl
 ξ*-suc (↪*-step x r) = ↪*-step (ξ-suc x) (ξ*-suc r)
 
+ξ*-absurd : ∀ {n} {P P' e e' : Term n} → P ↪* P' → e ↪* e' → `absurd P e ↪* `absurd P' e'
+ξ*-absurd rP re = ↪*-trans (a rP) (b re)
+  where
+    a : ∀ {n} {P P' e : Term n} → P ↪* P' → `absurd P e ↪* `absurd P' e
+    a ↪*-refl = ↪*-refl
+    a (↪*-step x r) = ↪*-step (ξ-absurd₁ x) (a r)
+    b : ∀ {n} {P e e' : Term n} → e ↪* e' → `absurd P e ↪* `absurd P e'
+    b ↪*-refl = ↪*-refl
+    b (↪*-step x r) = ↪*-step (ξ-absurd₂ x) (b r)
+
 ξ*-natrec : ∀ {n} {P P' z z' s s' t t' : Term n}
   → P ↪* P' → z ↪* z' → s ↪* s' → t ↪* t' → `natrec P z s t ↪* `natrec P' z' s' t'
 ξ*-natrec rP rz rs rt = ↪*-trans (a rP) (↪*-trans (b rz) (↪*-trans (c rs) (d rt)))
@@ -282,6 +292,11 @@ data _↪ₚ_ : ∀ {s n} → Tm s n → Tm s n → Set where
     `tt ↪ₚ (`tt {n = n})
   ξ-Unit : ∀ {n} →
     `Unit ↪ₚ (`Unit {n = n})
+  ξ-False : ∀ {n} →
+    `False ↪ₚ (`False {n = n})
+  ξ-absurd : ∀ {n} {P P' e e' : Term n} →
+    P ↪ₚ P' → e ↪ₚ e' →
+    `absurd P e ↪ₚ `absurd P' e'
   ξ-ℕ : ∀ {n} →
     `ℕ ↪ₚ (`ℕ {n = n})
   ξ-zero : ∀ {n} →
@@ -356,6 +371,8 @@ module ↪ₚ*-Reasoning where
 ↪ₚ-refl {n = n} {`refl} = ξ-refl
 ↪ₚ-refl {n = n} {`tt} = ξ-tt
 ↪ₚ-refl {n = n} {`Unit} = ξ-Unit
+↪ₚ-refl {n = n} {`False} = ξ-False
+↪ₚ-refl {n = n} {`absurd P e} = ξ-absurd ↪ₚ-refl ↪ₚ-refl
 ↪ₚ-refl {n = n} {`ℕ} = ξ-ℕ
 ↪ₚ-refl {n = n} {`zero} = ξ-zero
 ↪ₚ-refl {n = n} {`suc k} = ξ-suc ↪ₚ-refl
@@ -422,6 +439,8 @@ module ↪ₚ*-Reasoning where
 ↪→↪ₚ (ξ-natrec₂ x) = ξ-natrec ↪ₚ-refl (↪→↪ₚ x) ↪ₚ-refl ↪ₚ-refl
 ↪→↪ₚ (ξ-natrec₃ x) = ξ-natrec ↪ₚ-refl ↪ₚ-refl (↪→↪ₚ x) ↪ₚ-refl
 ↪→↪ₚ (ξ-natrec₄ x) = ξ-natrec ↪ₚ-refl ↪ₚ-refl ↪ₚ-refl (↪→↪ₚ x)
+↪→↪ₚ (ξ-absurd₁ x) = ξ-absurd (↪→↪ₚ x) ↪ₚ-refl
+↪→↪ₚ (ξ-absurd₂ x) = ξ-absurd ↪ₚ-refl (↪→↪ₚ x)
 
 ↪*→↪ₚ* : ∀ {s n} {t t' : Tm s n}
   → t ↪* t'
@@ -495,6 +514,8 @@ module ↪ₚ*-Reasoning where
   ↪*-step β-natrec-suc
     (↪*-trans (ξ*-·₁ (↪*-trans (ξ*-·₁ (↪ₚ→↪* c)) (ξ*-·₂ (↪ₚ→↪* d))))
               (ξ*-·₂ (ξ*-natrec (↪ₚ→↪* a) (↪ₚ→↪* b) (↪ₚ→↪* c) (↪ₚ→↪* d))))
+↪ₚ→↪* ξ-False = ↪*-refl
+↪ₚ→↪* (ξ-absurd a b) = ξ*-absurd (↪ₚ→↪* a) (↪ₚ→↪* b)
 ↪ₚ→↪* (ξ-⊔ l↪l' r↪r') = ↪*-trans a b
   where
     a = ξ*-⊔₁ (↪ₚ→↪* l↪l') 
@@ -545,6 +566,8 @@ module ↪ₚ*-Reasoning where
 ↪ₚ-ren ρ (ξ-latom x) = ξ-latom (↪ₚ-ren ρ x)
 ↪ₚ-ren ρ (β-latom x) = β-latom (↪ₚ-ren ρ x)
 ↪ₚ-ren ρ (ξ-⊔ l r) = ξ-⊔ (↪ₚ-ren ρ l) (↪ₚ-ren ρ r)
+↪ₚ-ren ρ ξ-False = ξ-False
+↪ₚ-ren ρ (ξ-absurd a b) = ξ-absurd (↪ₚ-ren ρ a) (↪ₚ-ren ρ b)
 ↪ₚ-ren ρ ξ-ℕ = ξ-ℕ
 ↪ₚ-ren ρ ξ-zero = ξ-zero
 ↪ₚ-ren ρ (ξ-suc x) = ξ-suc (↪ₚ-ren ρ x)
@@ -600,6 +623,8 @@ _↪ₚσ_ : ∀ {m n} (σ₁ σ₂ : Sub m n) → Set
 ↪ₚσ-sub ↪σ (ξ-latom x) = ξ-latom (↪ₚσ-sub ↪σ x)
 ↪ₚσ-sub ↪σ (β-latom x) = β-latom (↪ₚσ-sub ↪σ x)
 ↪ₚσ-sub ↪σ (ξ-⊔ x x₁) = ξ-⊔ (↪ₚσ-sub ↪σ x) (↪ₚσ-sub ↪σ x₁)
+↪ₚσ-sub ↪σ ξ-False = ξ-False
+↪ₚσ-sub ↪σ (ξ-absurd a b) = ξ-absurd (↪ₚσ-sub ↪σ a) (↪ₚσ-sub ↪σ b)
 ↪ₚσ-sub ↪σ ξ-ℕ = ξ-ℕ
 ↪ₚσ-sub ↪σ ξ-zero = ξ-zero
 ↪ₚσ-sub ↪σ (ξ-suc x) = ξ-suc (↪ₚσ-sub ↪σ x)
@@ -648,6 +673,8 @@ _⁺ : ∀ {s n} → Tm s n → Tm s n
 `lzero ⁺ = `lzero
 `lsuc x ⁺ = `lsuc (x ⁺)
 (x `⊔ x₁) ⁺ = (x ⁺) `⊔ (x₁ ⁺)
+`False ⁺ = `False
+(`absurd P e) ⁺ = `absurd (P ⁺) (e ⁺)
 `ℕ ⁺ = `ℕ
 `zero ⁺ = `zero
 (`suc k) ⁺ = `suc (k ⁺)
@@ -789,6 +816,20 @@ par-triangle (ξ-latom d@ξ-Unit) = ξ-latom (par-triangle d)
 par-triangle (ξ-latom d@ξ-tt) = ξ-latom (par-triangle d)
 par-triangle (ξ-latom d@(ξ-Setn _)) = ξ-latom (par-triangle d)
 par-triangle (ξ-latom d@ξ-Level) = ξ-latom (par-triangle d)
+par-triangle ξ-False = ξ-False
+par-triangle (ξ-absurd a b) = ξ-absurd (par-triangle a) (par-triangle b)
+par-triangle (ξ-· d@ξ-False r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-proj₁ d@ξ-False) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₂ d@ξ-False) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-subst t d@ξ-False e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-latom d@ξ-False) = ξ-latom (par-triangle d)
+par-triangle (ξ-natrec P z s d@ξ-False) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
+par-triangle (ξ-· d@(ξ-absurd _ _) r) = ξ-· (par-triangle d) (par-triangle r)
+par-triangle (ξ-proj₁ d@(ξ-absurd _ _)) = ξ-proj₁ (par-triangle d)
+par-triangle (ξ-proj₂ d@(ξ-absurd _ _)) = ξ-proj₂ (par-triangle d)
+par-triangle (ξ-subst t d@(ξ-absurd _ _) e) = ξ-subst (par-triangle t) (par-triangle d) (par-triangle e)
+par-triangle (ξ-latom d@(ξ-absurd _ _)) = ξ-latom (par-triangle d)
+par-triangle (ξ-natrec P z s d@(ξ-absurd _ _)) = ξ-natrec (par-triangle P) (par-triangle z) (par-triangle s) (par-triangle d)
 par-triangle ξ-ℕ = ξ-ℕ
 par-triangle ξ-zero = ξ-zero
 par-triangle (ξ-suc x) = ξ-suc (par-triangle x)

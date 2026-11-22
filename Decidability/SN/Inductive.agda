@@ -52,6 +52,8 @@ data _⇒_ where
     → `natrec P z s (`suc k) ⇒ s · k · `natrec P z s k
   ⇒natrec      : ∀ {n} {P z s t t' : Term n}
     → t ⇒ t' → `natrec P z s t ⇒ `natrec P z s t'
+  ⇒absurd      : ∀ {n} {P e e' : Term n}
+    → e ⇒ e' → `absurd P e ⇒ `absurd P e'
 
 -- Strongly normalising neutral terms.
 data SNe where
@@ -63,6 +65,7 @@ data SNe where
     → SN t → SNe e₁ → SN e₂ → SNe (`subst t e₁ e₂)
   ne-natrec : ∀ {n} {P z s t : Term n}
     → SN P → SN z → SN s → SNe t → SNe (`natrec P z s t)
+  ne-absurd : ∀ {n} {P e : Term n} → SN P → SNe e → SNe (`absurd P e)
 
 -- Strongly normalising terms and level expressions.
 data SN where
@@ -83,6 +86,7 @@ data SN where
   sn-⊔     : ∀ {n} {l₁ l₂ : Lvl n} → SN l₁ → SN l₂ → SN (l₁ `⊔ l₂)
   sn-latom : ∀ {n} {e : Term n} → SNe e → SN (`latom e)
   sn-ℕ     : ∀ {n} → SN (`ℕ {n})
+  sn-False : ∀ {n} → SN (`False {n})
   sn-zero  : ∀ {n} → SN (`zero {n})
   sn-suc   : ∀ {n} {k : Term n} → SN k → SN (`suc k)
   sn-ne    : ∀ {n} {e : Term n} → SNe e → SN e
@@ -102,6 +106,7 @@ data SN where
 ⇒→↪ (⇒natrec-zero _ _) = β-natrec-zero
 ⇒→↪ ⇒natrec-suc     = β-natrec-suc
 ⇒→↪ (⇒natrec r)     = ξ-natrec₄ (⇒→↪ r)
+⇒→↪ (⇒absurd r)     = ξ-absurd₂ (⇒→↪ r)
 
 -- Normal forms -------------------------------------------------------------------
 
@@ -160,6 +165,7 @@ mutual
   ... | ⟨ v , ⟨ rs , V ⟩ ⟩ = ⟨ v , ⟨ ↪*-step (⇒→↪ r) rs , V ⟩ ⟩
   nf sn-ℕ    = ⟨ _ , ⟨ ↪*-refl , val-ℕ ⟩ ⟩
   nf sn-zero = ⟨ _ , ⟨ ↪*-refl , val-zero ⟩ ⟩
+  nf sn-False = ⟨ _ , ⟨ ↪*-refl , val-False ⟩ ⟩
   nf (sn-suc s) with nf s
   ... | ⟨ v , ⟨ rs , V ⟩ ⟩ = ⟨ `suc v , ⟨ ↪*-map `suc_ ξ-suc rs , val-suc V ⟩ ⟩
 
@@ -185,3 +191,6 @@ mutual
     , ⟨ ↪*-trans (map₂ (λ x y → `natrec x y s t) ξ-natrec₁ ξ-natrec₂ rs₁ rs₂)
                  (map₂ (`natrec v₁ v₂) ξ-natrec₃ ξ-natrec₄ rs₃ rs₄)
       , neu-natrec V₁ V₂ V₃ N ⟩ ⟩
+  nfₑ (ne-absurd {e = e} s₁ s₂) with nf s₁ | nfₑ s₂
+  ... | ⟨ v₁ , ⟨ rs₁ , V₁ ⟩ ⟩ | ⟨ v₂ , ⟨ rs₂ , N ⟩ ⟩ =
+    ⟨ `absurd v₁ v₂ , ⟨ map₂ `absurd ξ-absurd₁ ξ-absurd₂ rs₁ rs₂ , neu-absurd V₁ N ⟩ ⟩

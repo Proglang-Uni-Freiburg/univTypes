@@ -120,6 +120,8 @@ mutual
   nf-idem `refl            = refl
   nf-idem `Unit            = refl
   nf-idem `tt              = refl
+  nf-idem `False           = refl
+  nf-idem (`absurd P e)    = cong₂ `absurd (nf-idem P) (nf-idem e)
   nf-idem `ℕ               = refl
   nf-idem `zero            = refl
   nf-idem (`suc k)         = cong `suc_ (nf-idem k)
@@ -169,4 +171,5 @@ complete (~-proj₂ p) = cong `proj₂ (complete p)
 complete (~-≡ p q) = cong₂ _`≡_ (complete p) (complete q)
 complete (~-subst p q r) = cong₃ `subst (complete p) (complete q) (complete r)
 complete (~-suc p) = cong `suc_ (complete p)
+complete (~-absurd p q) = cong₂ `absurd (complete p) (complete q)
 complete (~-natrec p q r u) rewrite complete p | complete q | complete r | complete u = refl

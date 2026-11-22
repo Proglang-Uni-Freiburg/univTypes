@@ -2,6 +2,7 @@ open import univTypes.Model.SetTheory using (SetTheory)
 
 module univTypes.Model.Soundness (S : SetTheory) where
 
+open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Nat using (ℕ; zero; suc; _⊔_; z≤n)
 open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m; n<1+n)
 open import Data.Fin using (Fin; zero; suc)
@@ -157,6 +158,18 @@ asℕ : ∀ {n} {Δ : Context n} {e : Term n} → Δ ⊨ e ⦂ `ℕ → ∀ ρ �
 asℕ S ρ h with reductW S
 ... | ⟨ u , ⟨ q , okᵤ ⟩ ⟩ with ↪~*-ℕ-shape q
 ...   | refl = let ⟨ we , ⟨ _ , m ⟩ ⟩ = okᵤ ρ h in ⟨ we , m ⟩
+
+-- False only reaches itself, and has no members.
+↪~*-False-shape : ∀ {n} {t : Term n} → `False ↪~* t → t ≡ `False
+↪~*-False-shape ↪~*-refl = refl
+↪~*-False-shape (↪~*-step (↪~-↪ ()) _)
+↪~*-False-shape (↪~*-step (↪~-~ p) rs) with ~→≋ p
+... | ≋-False = ↪~*-False-shape rs
+
+asFalse : ∀ {n} {Δ : Context n} {e : Term n} → Δ ⊨ e ⦂ `False → ∀ ρ → ρ ⊨ᶜ Δ → ⊥
+asFalse S ρ h with reductW S
+... | ⟨ u , ⟨ q , okᵤ ⟩ ⟩ with ↪~*-False-shape q
+...   | refl = ∅-empty (proj₂ (proj₂ (okᵤ ρ h)))
 
 -- natrec ------------------------------------------------------------------------------------
 
@@ -400,6 +413,12 @@ sound Δ≈ ⊢-Unit = sem `Set ≈-refl (λ ρ h → ⟨ tt , ⟨ tt , ⊤-U �
 sound Δ≈ ⊢-zero = sem `ℕ ≈-refl (λ ρ h → ⟨ tt , ⟨ tt , fromℕ-∈ ⟩ ⟩)
 sound Δ≈ (⊢-suc d) = sem `ℕ ≈-refl (λ ρ h → ⟨ asℕ (sound Δ≈ d) ρ h , ⟨ tt , fromℕ-∈ ⟩ ⟩)
 sound Δ≈ ⊢-ℕ = sem `Set ≈-refl (λ ρ h → ⟨ tt , ⟨ tt , ω-U ⟩ ⟩)
+sound Δ≈ ⊢-False = sem `Set ≈-refl (λ ρ h → ⟨ tt , ⟨ tt , ∅-U ⟩ ⟩)
+-- Under an environment, a member of False is impossible.
+sound Δ≈ (⊢-absurd {P = P} dP de) = sem P ≈-refl okA
+  where
+  okA : ∀ ρ → _ → _
+  okA ρ h = ⊥-elim (asFalse (sound Δ≈ de) ρ h)
 sound Δ≈ (⊢-natrec dP dz ds dt) =
   sem-natrec (sound Δ≈ dP) (sound Δ≈ dz) (sound Δ≈ ds) (sound Δ≈ dt)
 sound Δ≈ (⊢-natrecω dP dz ds dt) =

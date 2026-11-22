@@ -1,5 +1,6 @@
 module univTypes.Model.SetTheory where
 
+open import Data.Empty using (⊥)
 open import Data.Nat using (ℕ; zero; suc; _≤_; _<_)
 open import Relation.Binary.PropositionalEquality using (_≡_)
 
@@ -46,6 +47,10 @@ record SetTheory : Set₁ where
     Id-intro : ∀ {a} → ⋆ ∈ Id a a
     Id-elim  : ∀ {a b x} → x ∈ Id a b → a ≡ b
 
+    -- The empty set.
+    ∅ˢ      : V
+    ∅-empty : ∀ {x} → x ∈ ∅ˢ → ⊥
+
     -- Dependent functions: graphs over a domain.
     Pi    : V → (V → V) → V
     lam   : V → (V → V) → V
@@ -84,6 +89,7 @@ record SetTheory : Set₁ where
     U-∈   : ∀ {β β'} → β <ˢ β' → U β ∈ U β'
     U-⊆   : ∀ {β β' x} → β ≤ˢ β' → x ∈ U β → x ∈ U β'
     ⊤-U   : ⊤ˢ ∈ U (fin 0)
+    ∅-U   : ∅ˢ ∈ U (fin 0)
     ω-U   : ω ∈ U (fin 0)
     Id-U  : ∀ {a b} → Id a b ∈ U (fin 0)
     Pi-U  : ∀ {β A F} → A ∈ U β → (∀ {x} → x ∈ A → F x ∈ U β) → Pi A F ∈ U β

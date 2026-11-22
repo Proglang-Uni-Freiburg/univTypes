@@ -70,6 +70,10 @@ Design decisions are in `README.md`; this file tracks the work.
       (x · x)` is derivable, although `x · x` is not a type, so no
       reducible type is convertible to the pair's type (see the
       decidability section).
+- [x] True and False: `` `True = `Unit `` (member `` `trivial = `tt ``);
+      `` `False : Set `` with ex falso `` `absurd P e : P `` for `e : False`
+      (`⊢-False`, `⊢-absurd`), neutral when `e` is. Covered by all proofs,
+      including the model (`no-False`).
 - [x] Unit type: `` `Unit : Set `` (`⊢-Unit`) with `` `tt : `Unit `` (`⊢-tt`);
       both are values, inert under reduction and `~`, and covered by
       confluence, the level normaliser, subject reduction and progress.
@@ -145,5 +149,5 @@ uninhabited. Relative to ZFC with ω·2 inaccessibles.
       well-typed terms preserves meaning.
 - [x] **Soundness**, up to conversion: `Γ ⊢ e ⦂ T` gives a well-denoted
       witness `W ≈ T` with `⟦e⟧ ρ ∈ ⟦W⟧ ρ` (`Model/Soundness.agda`).
-- [x] **Consistency**: no closed term of `zero ≡ suc zero` or of
+- [x] **Consistency**: no closed term of `False`, of `zero ≡ suc zero` or of
       `∀ (A : Set) → A` (`Model/Consistency.agda`).

@@ -145,6 +145,12 @@ acc-natrec' sP (accᵃ h) ss sp st (ξ-natrec₂ r) = acc-natrec sP (h r) ss sp 
 acc-natrec' sP sz (accᵃ h) sp st (ξ-natrec₃ r) = acc-natrec sP sz (h r) sp st
 acc-natrec' sP sz ss sp (accᵃ h) (ξ-natrec₄ r) = acc-natrec sP sz ss (↪-Spine sp r) (h r)
 
+acc-absurd  : ∀ {n} {P e : Term n} → SNᵃ P → Spine e → SNᵃ e → SNᵃ (`absurd P e)
+acc-absurd' : ∀ {n} {P e e' : Term n} → SNᵃ P → Spine e → SNᵃ e → `absurd P e ↪ e' → SNᵃ e'
+acc-absurd sP sp se = accᵃ (acc-absurd' sP sp se)
+acc-absurd' (accᵃ h) sp se (ξ-absurd₁ r) = acc-absurd (h r) sp se
+acc-absurd' sP sp (accᵃ h) (ξ-absurd₂ r) = acc-absurd sP (↪-Spine sp r) (h r)
+
 -- Weak head expansion ------------------------------------------------------------------
 
 -- The part of a term that a weak head step discards.
@@ -174,6 +180,8 @@ data _↦_⟨_⟩ : ∀ {s n} → Tm s n → Tm s n → Packed → Set where
     → `natrec P z s (`suc k) ↦ s · k · `natrec P z s k ⟨ pack (`tt {n}) ⟩
   ↦natrec      : ∀ {n} {P z s e e' : Term n} {d}
     → e ↦ e' ⟨ d ⟩ → `natrec P z s e ↦ `natrec P z s e' ⟨ d ⟩
+  ↦absurd      : ∀ {n} {P e e' : Term n} {d}
+    → e ↦ e' ⟨ d ⟩ → `absurd P e ↦ `absurd P e' ⟨ d ⟩
 
 -- How another step relates to a weak head step: it is the head step, or it
 -- commutes with it, either making the contractum take at least one step or
@@ -249,6 +257,11 @@ comm (↦natrec r₀) (ξ-natrec₄ st) with comm r₀ st
 ... | head refl     = head refl
 ... | same r₁ p     = same (↦natrec r₁) (↪⁺-map (`natrec _ _ _) ξ-natrec₄ p)
 ... | side st' r₁ p = side st' (↦natrec r₁) (↪*-map (`natrec _ _ _) ξ-natrec₄ p)
+comm (↦absurd r₀) (ξ-absurd₁ st)         = same (↦absurd r₀) (one (ξ-absurd₁ st))
+comm (↦absurd r₀) (ξ-absurd₂ st) with comm r₀ st
+... | head refl     = head refl
+... | same r₁ p     = same (↦absurd r₁) (↪⁺-map (`absurd _) ξ-absurd₂ p)
+... | side st' r₁ p = side st' (↦absurd r₁) (↪*-map (`absurd _) ξ-absurd₂ p)
 
 -- Backward closure: lexicographic in the discarded part and the contractum.
 back  : ∀ {s n s' n'} {e e' : Tm s n} {t : Tm s' n'} → e ↦ e' ⟨ pack t ⟩ → SNᵃ t → Acc⁺ e' → SNᵃ e
@@ -286,6 +299,7 @@ sound (I.sn-lsuc s)    = acclsuc (sound s)
 sound (I.sn-⊔ s₁ s₂)   = acc⊔ (sound s₁) (sound s₂)
 sound I.sn-ℕ           = accᵃ λ ()
 sound I.sn-zero        = accᵃ λ ()
+sound I.sn-False       = accᵃ λ ()
 sound (I.sn-suc s)     = accsuc (sound s)
 sound (I.sn-latom s)   = acc-latom (SNe→Spine s) (soundₑ s)
 sound (I.sn-ne s)      = soundₑ s
@@ -299,6 +313,7 @@ soundₑ (I.ne-proj₂ s)       = acc-proj₂ (SNe→Spine s) (soundₑ s)
 soundₑ (I.ne-subst s₁ s₂ s₃) = acc-subst (sound s₁) (SNe→Spine s₂) (soundₑ s₂) (sound s₃)
 soundₑ (I.ne-natrec s₁ s₂ s₃ s₄) =
   acc-natrec (sound s₁) (sound s₂) (sound s₃) (SNe→Spine s₄) (soundₑ s₄)
+soundₑ (I.ne-absurd s₁ s₂) = acc-absurd (sound s₁) (SNe→Spine s₂) (soundₑ s₂)
 
 toᵃ (I.⇒β s₁ s₂)      = ⟨ pack _ , ⟨ ↦β , acc, (sound s₁) (sound s₂) ⟩ ⟩
 toᵃ (I.⇒π₁ s)         = ⟨ pack _ , ⟨ ↦π₁ , sound s ⟩ ⟩
@@ -319,6 +334,8 @@ toᵃ (I.⇒natrec-zero s₁ s₂) = ⟨ pack _ , ⟨ ↦natrec-zero , acc, (sou
 toᵃ I.⇒natrec-suc          = ⟨ pack `tt , ⟨ ↦natrec-suc , accᵃ (λ ()) ⟩ ⟩
 toᵃ (I.⇒natrec r) with toᵃ r
 ... | ⟨ d , ⟨ r' , sd ⟩ ⟩ = ⟨ d , ⟨ ↦natrec r' , sd ⟩ ⟩
+toᵃ (I.⇒absurd r) with toᵃ r
+... | ⟨ d , ⟨ r' , sd ⟩ ⟩ = ⟨ d , ⟨ ↦absurd r' , sd ⟩ ⟩
 
 -- Strong normalisation of well-typed terms and well-formed levels.
 strong-normalisation : StrongNormalisation

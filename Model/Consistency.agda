@@ -36,6 +36,10 @@ private
   0≢1 p with trans (sym (toℕ-fromℕ 0)) (trans (cong toℕ p) (toℕ-fromℕ 1))
   ... | ()
 
+-- False has no closed member (True = Unit has tt).
+no-False : ∀ {e : Term 0} → ¬ (∅ ⊢ e ⦂ `False)
+no-False d = asFalse (sound ∅≃ d) ρ₀ ρ₀⊨
+
 -- No closed proof of zero ≡ suc zero.
 no-0≡1 : ∀ {e : Term 0} → ¬ (∅ ⊢ e ⦂ `zero `≡ `suc `zero)
 no-0≡1 d with IsId.okId (asId (sound ∅≃ d)) ρ₀ ρ₀⊨

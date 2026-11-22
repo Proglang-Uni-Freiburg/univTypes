@@ -28,6 +28,7 @@ closed-¬Neutral (neu-proj₁ n)        = closed-¬Neutral n
 closed-¬Neutral (neu-proj₂ n)        = closed-¬Neutral n
 closed-¬Neutral (neu-subst _ n _)    = closed-¬Neutral n
 closed-¬Neutral (neu-natrec _ _ _ n) = closed-¬Neutral n
+closed-¬Neutral (neu-absurd _ n)     = closed-¬Neutral n
 
 subject-reduction* : ∀ {n} {Γ : Context n} {e e' t : Term n} → Γ ⊢ e ⦂ t → e ↪* e' → Γ ⊢ e' ⦂ t
 subject-reduction* ⊢e ↪*-refl        = ⊢e

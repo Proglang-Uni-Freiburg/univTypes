@@ -27,6 +27,7 @@ open _≋_
 data Head : Set where
   h∀ h∃ h≡ hSet hLevel hUnit : Head
   hℕ : Head
+  hFalse : Head
 
 head : ∀ {n} → Term n → Maybe Head
 head (∀[x⦂ _ ] _) = just h∀
@@ -37,6 +38,7 @@ head (`Setω _)    = just hSet
 head `Level       = just hLevel
 head `Unit        = just hUnit
 head `ℕ           = just hℕ
+head `False       = just hFalse
 head _            = nothing
 
 ↪-head : ∀ {n} {t t' : Term n} {h} → t ↪ t' → head t ≡ just h → head t' ≡ just h
@@ -70,6 +72,8 @@ head _            = nothing
 ↪-head (ξ-natrec₂ _) ()
 ↪-head (ξ-natrec₃ _) ()
 ↪-head (ξ-natrec₄ _) ()
+↪-head (ξ-absurd₁ _) ()
+↪-head (ξ-absurd₂ _) ()
 
 ~-head : ∀ {n} {t t' : Term n} {h} → t ~ t' → head t ≡ just h → head t' ≡ just h
 ~-head q p with ~→≋ q
@@ -81,6 +85,7 @@ head _            = nothing
 ... | ≋-Level = p
 ... | ≋-`Unit = p
 ... | ≋-ℕ = p
+... | ≋-False = p
 ~-head _ () | ≋-`
 ~-head _ () | ≋-λ _ _
 ~-head _ () | ≋-· _ _
@@ -94,6 +99,7 @@ head _            = nothing
 ~-head _ () | ≋-zero
 ~-head _ () | ≋-suc _
 ~-head _ () | ≋-natrec _ _ _ _
+~-head _ () | ≋-absurd _ _
 
 ↪~*-head : ∀ {n} {t t' : Term n} {h} → t ↪~* t' → head t ≡ just h → head t' ≡ just h
 ↪~*-head ↪~*-refl                p = p
@@ -125,6 +131,7 @@ data Canonical {n} : Head → Term n → Set where
   can-ℕ     : Canonical hSet `ℕ
   can-zero  : Canonical hℕ `zero
   can-suc   : ∀ {k : Term n} → Canonical hℕ (`suc k)
+  can-False : Canonical hSet `False
 
 -- The type of an introduction form is convertible to a type with the
 -- matching head.
@@ -151,6 +158,7 @@ typed-canonical ⊢-Unit          can-Unit  = ⟨ _ , ⟨ ≈-refl , refl ⟩ �
 typed-canonical ⊢-ℕ             can-ℕ     = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical ⊢-zero          can-zero  = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical (⊢-suc _)       can-suc   = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
+typed-canonical ⊢-False         can-False = ⟨ _ , ⟨ ≈-refl , refl ⟩ ⟩
 typed-canonical (⊢-≈ T≈T₁ ⊢e) c with typed-canonical ⊢e c
 ... | ⟨ T' , ⟨ T≈T' , hT' ⟩ ⟩ = ⟨ T' , ⟨ ≈-trans (≈-sym T≈T₁) T≈T' , hT' ⟩ ⟩
 typed-canonical (⊢-Set<Setω ⊢e) c with typed-canonical ⊢e c
@@ -181,6 +189,7 @@ canonical ⊢e hT val-Unit      = inj₂ (align ⊢e hT can-Unit)
 canonical ⊢e hT val-ℕ         = inj₂ (align ⊢e hT can-ℕ)
 canonical ⊢e hT val-zero      = inj₂ (align ⊢e hT can-zero)
 canonical ⊢e hT (val-suc _)   = inj₂ (align ⊢e hT can-suc)
+canonical ⊢e hT val-False     = inj₂ (align ⊢e hT can-False)
 
 --------------------------------------------------------------------------------
 
@@ -247,6 +256,13 @@ mutual
   progress ⊢-tt = inj₁ val-tt
   progress ⊢-Unit = inj₁ val-Unit
   progress ⊢-ℕ = inj₁ val-ℕ
+  progress ⊢-False = inj₁ val-False
+  progress (⊢-absurd ⊢P ⊢e) with progress ⊢P | progress ⊢e
+  ... | inj₂ ⟨ _ , r ⟩ | _              = inj₂ ⟨ _ , ξ-absurd₁ r ⟩
+  ... | inj₁ _         | inj₂ ⟨ _ , r ⟩ = inj₂ ⟨ _ , ξ-absurd₂ r ⟩
+  ... | inj₁ vP        | inj₁ ve with canonical ⊢e refl ve
+  ...   | inj₁ n  = inj₁ (val-neu (neu-absurd vP n))
+  ...   | inj₂ ()
   progress ⊢-zero = inj₁ val-zero
   progress (⊢-suc ⊢k) with progress ⊢k
   ... | inj₁ v         = inj₁ (val-suc v)
@@ -341,3 +357,5 @@ mutual
   neutral-normal (neu-natrec _ v _ _) (ξ-natrec₂ r) = value-normal v r
   neutral-normal (neu-natrec _ _ v _) (ξ-natrec₃ r) = value-normal v r
   neutral-normal (neu-natrec _ _ _ n) (ξ-natrec₄ r) = neutral-normal n r
+  neutral-normal (neu-absurd v _) (ξ-absurd₁ r) = value-normal v r
+  neutral-normal (neu-absurd _ n) (ξ-absurd₂ r) = neutral-normal n r

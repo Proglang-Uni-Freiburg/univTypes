@@ -131,3 +131,8 @@ data _~_ : ∀ {s n} → Tm s n → Tm s n → Set where
     → s ~ s'
     → t ~ t'
     → `natrec P z s t ~ `natrec P' z' s' t'
+
+  ~-absurd : ∀ {n} {P P' e e' : Term n}
+    → P ~ P'
+    → e ~ e'
+    → `absurd P e ~ `absurd P' e'

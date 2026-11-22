@@ -421,6 +421,12 @@ It follows from normalisation, subject reduction and canonical forms,
 since a closed normal form is never neutral. The proof does not compute
 inside Agda (e.g. to evaluate `fac 3`): transports along substitution
 lemmas proven with `fun-ext` block evaluation.
+`True` is the unit type (`True = Unit`, member `trivial = tt`). `False : Set`
+has no introduction form; its eliminator `absurd P e : P` (for `e : False`
+and a type `P`) never reduces at the root, so it is neutral when `e` is. In
+the logical relation the members of `False` are the terms reducing to a
+neutral term; in the set-theoretic model `False` denotes the empty set.
+
 The pair rule `⊢-,` requires its codomain to be a type, as in Agda: without
 that premise `(λz. Unit , tt) : ∃[x⦂ ∀ (z : Level) → Setω 0 ] (x · x)` is
 derivable although `x · x` is not a type, and no reducible type is
@@ -429,8 +435,9 @@ convertible to the pair's type.
 ## Consistency
 
 ```agda
-no-0≡1  : ¬ (∅ ⊢ e ⦂ zero ≡ suc zero)
-no-∀A→A : ¬ (∅ ⊢ f ⦂ ∀ (A : Set) → A)
+no-False : ¬ (∅ ⊢ e ⦂ False)
+no-0≡1   : ¬ (∅ ⊢ e ⦂ zero ≡ suc zero)
+no-∀A→A  : ¬ (∅ ⊢ f ⦂ ∀ (A : Set) → A)
 ```
 
 relative to a model of set theory (`Model/`), following con-leche (an

@@ -77,6 +77,9 @@ mutual
     val-Unit : ∀ {n}
       → Value {n = n} `Unit
 
+    val-False : ∀ {n}
+      → Value {n = n} `False
+
     val-zero : ∀ {n}
       → Value {n = n} `zero
 
@@ -113,3 +116,7 @@ mutual
     neu-natrec : ∀ {n} {P z s t : Term n}
       → Value P → Value z → Value s → Neutral t
       → Neutral (`natrec P z s t)
+
+    neu-absurd : ∀ {n} {P e : Term n}
+      → Value P → Neutral e
+      → Neutral (`absurd P e)

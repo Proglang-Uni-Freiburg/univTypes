@@ -47,6 +47,10 @@ data Tm where
   `Unit   : ∀ {n : ℕ} → Term n
   `tt     : ∀ {n : ℕ} → Term n
 
+  -- The empty type, and ex falso: `absurd P e : P for e : `False.
+  `False  : ∀ {n : ℕ} → Term n
+  `absurd : ∀ {n : ℕ} (P e : Term n) → Term n
+
   `ℕ      : ∀ {n : ℕ} → Term n
   `zero   : ∀ {n : ℕ} → Term n
   `suc_   : ∀ {n : ℕ} (k : Term n) → Term n
@@ -77,3 +81,10 @@ data Tm where
 
 `Set : ∀ {n} → Term n
 `Set = `Setn (`lzero)
+
+-- True is the unit type, with its one member.
+`True : ∀ {n} → Term n
+`True = `Unit
+
+`trivial : ∀ {n} → Term n
+`trivial = `tt

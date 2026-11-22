@@ -153,6 +153,8 @@ mutual
   sound `refl            = ~-refl
   sound `Unit            = ~-refl
   sound `tt              = ~-refl
+  sound `False           = ~-refl
+  sound (`absurd P e)    = ~-absurd (sound P) (sound e)
   sound `ℕ               = ~-refl
   sound `zero            = ~-refl
   sound (`suc k)         = ~-suc (sound k)

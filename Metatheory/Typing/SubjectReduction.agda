@@ -117,6 +117,9 @@ subject-reduction (⊢-Set<Setω ⊢A) A↪A' = ⊢-Set<Setω (subject-reduction
 subject-reduction (⊢-suc ⊢k) (ξ-suc r) = ⊢-suc (subject-reduction ⊢k r)
 subject-reduction (⊢-natrec ⊢P ⊢z ⊢s ⊢t) r = sr-natrec ⊢-natrec ⊢P ⊢z ⊢s ⊢t r
 subject-reduction (⊢-natrecω ⊢P ⊢z ⊢s ⊢t) r = sr-natrec ⊢-natrecω ⊢P ⊢z ⊢s ⊢t r
+subject-reduction (⊢-absurd ⊢P ⊢e) (ξ-absurd₁ r) =
+  ⊢-≈ (≈-sym (↪→≈ r)) (⊢-absurd (subject-reduction ⊢P r) ⊢e)
+subject-reduction (⊢-absurd ⊢P ⊢e) (ξ-absurd₂ r) = ⊢-absurd ⊢P (subject-reduction ⊢e r)
 
 sr-natrec rule ⊢P ⊢z ⊢s ⊢t β-natrec-zero = ⊢z
 sr-natrec rule ⊢P ⊢z ⊢s ⊢t β-natrec-suc =
