@@ -448,7 +448,9 @@ con-leche's `SetTheory` class (extensionality, empty set, pairing, union,
 power set, replacement as a scheme, regularity, infinity) with Grothendieck
 universes along the strata `fin k` (`Set k`) and `ω+ m` (`Setω m`), i.e.
 ω·2 inaccessible cardinals (con-leche's chain is indexed by ℕ; `Setω 0`
-needs a universe above every `Set k`). Classical logic is a field (`em`),
+needs a universe above every `Set k`). As in con-leche, each universe is
+a member of the next; since `Setω 0` has no predecessor, one more axiom puts
+every `Set k` in it. Classical logic is a field (`em`),
 since Agda is constructive; con-leche inherits it from Lean. The interface
 is a record passed as an argument, not a postulate, so the result
 (`ConsistencyZF.agda`) is consistency relative to classical ZF with ω·2

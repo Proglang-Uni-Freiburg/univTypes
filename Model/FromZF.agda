@@ -370,13 +370,34 @@ Sig-Uᶻ {β} {A} {F} A∈ F∈ =
 Pi-Uᶻ : ∀ {β A F} → A ∈ univ β → (∀ {x} → x ∈ A → F x ∈ univ β) → Piᶻ A F ∈ univ β
 Pi-Uᶻ {β} A∈ F∈ = sub-U β (univ-𝒫 β (Sig-Uᶻ A∈ F∈)) (λ w w∈ → proj₁ (sep-in w∈))
 
+-- Each universe is a member of every later one: consecutive steps
+-- (univ-fin-suc, univ-ω-suc), the limit step (univ-lim), and transitivity.
+fin-up : ∀ j k → j < k → univ (fin j) ∈ univ (fin k)
+fin-up j (suc k) (s≤s j≤k) with m≤n⇒m<n∨m≡n j≤k
+... | inj₁ j<k  = univ-trans (fin (suc k)) (univ-fin-suc k) (fin-up j k j<k)
+... | inj₂ refl = univ-fin-suc k
+
+ω-up : ∀ m m' → m < m' → univ (ω+ m) ∈ univ (ω+ m')
+ω-up m (suc m') (s≤s m≤m') with m≤n⇒m<n∨m≡n m≤m'
+... | inj₁ m<m' = univ-trans (ω+ (suc m')) (univ-ω-suc m') (ω-up m m' m<m')
+... | inj₂ refl = univ-ω-suc m'
+
+lim-up : ∀ j m → univ (fin j) ∈ univ (ω+ m)
+lim-up j zero    = univ-lim j
+lim-up j (suc m) = univ-trans (ω+ (suc m)) (univ-ω-suc m) (lim-up j m)
+
+univ-∈ᶻ : ∀ {β β'} → β <ˢ β' → univ β ∈ univ β'
+univ-∈ᶻ (fin< {j} {k} j<k)  = fin-up j k j<k
+univ-∈ᶻ (finω {j} {m})      = lim-up j m
+univ-∈ᶻ (ω< {m} {m'} m<m')  = ω-up m m' m<m'
+
 U-⊆ᶻ : ∀ {β β' x} → β ≤ˢ β' → x ∈ univ β → x ∈ univ β'
 U-⊆ᶻ (fin≤ {k = k} j≤k) x∈ with m≤n⇒m<n∨m≡n j≤k
-... | inj₁ j<k  = univ-trans (fin k) (univ-∈ (fin< j<k)) x∈
+... | inj₁ j<k  = univ-trans (fin k) (univ-∈ᶻ (fin< j<k)) x∈
 ... | inj₂ refl = x∈
-U-⊆ᶻ (finω {m = m}) x∈ = univ-trans (ω+ m) (univ-∈ finω) x∈
+U-⊆ᶻ (finω {m = m}) x∈ = univ-trans (ω+ m) (univ-∈ᶻ finω) x∈
 U-⊆ᶻ (ω≤ {m' = m'} m≤m') x∈ with m≤n⇒m<n∨m≡n m≤m'
-... | inj₁ m<m' = univ-trans (ω+ m') (univ-∈ (ω< m<m')) x∈
+... | inj₁ m<m' = univ-trans (ω+ m') (univ-∈ᶻ (ω< m<m')) x∈
 ... | inj₂ refl = x∈
 
 -- The instance ----------------------------------------------------------------------------------------
@@ -394,7 +415,7 @@ fromZF = record
   ; fst-pair = fst-pairᶻ ; snd-pair = snd-pairᶻ ; pair-∈ = Sig-intro
   ; fst-∈ = fst-∈ᶻ ; snd-∈ = snd-∈ᶻ ; Sig-ext = Sig-extᶻ
   ; ω = ω ; fromℕ = num ; toℕ = toℕᶻ ; fromℕ-∈ = λ {k} → num-∈ {k} ; toℕ-fromℕ = toℕ-numᶻ ; ω-elim = ω-elimᶻ
-  ; U = univ ; U-∈ = univ-∈ ; U-⊆ = U-⊆ᶻ
+  ; U = univ ; U-∈ = univ-∈ᶻ ; U-⊆ = U-⊆ᶻ
   ; ⊤-U = sng-U (fin 0) (∅-Uᶻ (fin 0)) ; ∅-U = ∅-Uᶻ (fin 0) ; ω-U = univ-ω (fin 0)
   ; Id-U = sub-U (fin 0) (sng-U (fin 0) (∅-Uᶻ (fin 0))) (λ w w∈ → proj₁ (sep-in w∈))
   ; Pi-U = Pi-Uᶻ ; Sig-U = Sig-Uᶻ

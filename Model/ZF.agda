@@ -6,7 +6,9 @@ open import Data.Sum using (_⊎_)
 open import Relation.Binary.PropositionalEquality using (_≡_)
 open import Relation.Nullary using (¬_)
 
-open import univTypes.Model.SetTheory using (Stratum; _<ˢ_)
+open import Data.Nat using (ℕ; suc)
+
+open import univTypes.Model.SetTheory using (Stratum; fin; ω+)
 
 -- Zermelo–Fraenkel set theory with a chain of Grothendieck universes, as
 -- an interface, following con-leche's `SetTheory` class: the ZF axioms
@@ -17,7 +19,9 @@ open import univTypes.Model.SetTheory using (Stratum; _<ˢ_)
 -- Two differences to con-leche:
 --   * the universes are indexed by our strata (order type ω·2: Set k and
 --     Setω m), not by the natural numbers, since Setω 0 must contain every
---     Set k;
+--     Set k. As in con-leche, each universe is a member of the next
+--     (univ-fin-suc, univ-ω-suc); Setω 0 has no predecessor, so one more
+--     axiom (univ-lim) places every Set k in it;
 --   * the meta-logic is constructive Agda, so classical logic is a field
 --     (em) — an assumption of the theorem, like the set theory itself, not
 --     a postulate. Con-leche gets it from Lean's classical logic.
@@ -75,8 +79,8 @@ record ZF : Set₁ where
            → ∀ x → x ∈ ω → P x
 
     -- Grothendieck universes: transitive, closed under the set-forming
-    -- operations (replacement over its members), containing ω, and
-    -- increasing along the strata.
+    -- operations (replacement over its members), containing ω, and each a
+    -- member of the next.
     univ        : Stratum → V
     univ-trans  : ∀ β {x y} → x ∈ univ β → y ∈ x → y ∈ univ β
     univ-upair  : ∀ β {a b} → a ∈ univ β → b ∈ univ β → upair a b ∈ univ β
@@ -84,4 +88,6 @@ record ZF : Set₁ where
     univ-𝒫      : ∀ β {x} → x ∈ univ β → 𝒫 x ∈ univ β
     univ-image  : ∀ β {f x} → x ∈ univ β → (∀ w → w ∈ x → f w ∈ univ β) → image f x ∈ univ β
     univ-ω      : ∀ β → ω ∈ univ β
-    univ-∈      : ∀ {β β'} → β <ˢ β' → univ β ∈ univ β'
+    univ-fin-suc : ∀ k → univ (fin k) ∈ univ (fin (suc k))
+    univ-ω-suc   : ∀ m → univ (ω+ m) ∈ univ (ω+ (suc m))
+    univ-lim     : ∀ k → univ (fin k) ∈ univ (ω+ 0)
