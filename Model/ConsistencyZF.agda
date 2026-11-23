@@ -7,6 +7,8 @@ open import univTypes.Specification
 open import univTypes.Model.ZF using (ZF)
 open import univTypes.Model.FromZF using (fromZF)
 import univTypes.Model.Consistency as C
+open import univTypes.Model.Grothendieck using (ZFCU)
+import univTypes.Model.FromGrothendieck as FG
 
 -- Consistency relative to ZF set theory: classical ZF with a chain of
 -- Grothendieck universes along the strata (ω·2 inaccessible cardinals),
@@ -22,3 +24,15 @@ no-0≡1 Z = C.no-0≡1 (fromZF Z)
 
 no-∀A→A : ZF → ∀ {f : Term 0} → ¬ (∅ ⊢ f ⦂ ∀[x⦂ `Set ] ` zero)
 no-∀A→A Z = C.no-∀A→A (fromZF Z)
+
+-- The same relative to ZFC with Grothendieck's universe axiom (SGA 4), via
+-- its derivation of the ZF record (Model/FromGrothendieck).
+
+no-False-UA : ZFCU → ∀ {e : Term 0} → ¬ (∅ ⊢ e ⦂ `False)
+no-False-UA G = no-False (FG.toZF G)
+
+no-0≡1-UA : ZFCU → ∀ {e : Term 0} → ¬ (∅ ⊢ e ⦂ `zero `≡ `suc `zero)
+no-0≡1-UA G = no-0≡1 (FG.toZF G)
+
+no-∀A→A-UA : ZFCU → ∀ {f : Term 0} → ¬ (∅ ⊢ f ⦂ ∀[x⦂ `Set ] ` zero)
+no-∀A→A-UA G = no-∀A→A (FG.toZF G)

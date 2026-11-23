@@ -34,7 +34,9 @@ import univTypes.Metatheory.Typing.Substitution
 import univTypes.Model.Consistency
 import univTypes.Model.ConsistencyZF
 import univTypes.Model.Conversion
+import univTypes.Model.FromGrothendieck
 import univTypes.Model.FromZF
+import univTypes.Model.Grothendieck
 import univTypes.Model.Interpretation
 import univTypes.Model.SetTheory
 import univTypes.Model.Soundness
