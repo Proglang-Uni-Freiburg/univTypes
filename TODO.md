@@ -149,5 +149,9 @@ uninhabited. Relative to ZFC with ω·2 inaccessibles.
       well-typed terms preserves meaning.
 - [x] **Soundness**, up to conversion: `Γ ⊢ e ⦂ T` gives a well-denoted
       witness `W ≈ T` with `⟦e⟧ ρ ∈ ⟦W⟧ ρ` (`Model/Soundness.agda`).
+- [x] **ZF axioms**: the set theory is con-leche's (ZF with Grothendieck
+      universes, here along the ω·2 strata, and classical logic as `em`);
+      the model's operations are derived from it (`Model/ZF.agda`,
+      `Model/FromZF.agda`, `Model/ConsistencyZF.agda`).
 - [x] **Consistency**: no closed term of `False`, of `zero ≡ suc zero` or of
       `∀ (A : Set) → A` (`Model/Consistency.agda`).

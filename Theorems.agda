@@ -34,3 +34,8 @@ open import univTypes.Decidability.Canonicity public
 open import univTypes.Model.SetTheory public using (SetTheory)
 import univTypes.Model.Consistency
 module Consistency (S : SetTheory) = univTypes.Model.Consistency S
+
+-- The same, from the ZF axioms (con-leche style) with ω·2 universes.
+open import univTypes.Model.ZF public using (ZF)
+open import univTypes.Model.ConsistencyZF public
+  renaming (no-False to no-False-ZF; no-0≡1 to no-0≡1-ZF; no-∀A→A to no-∀A→A-ZF)

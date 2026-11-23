@@ -32,10 +32,13 @@ import univTypes.Metatheory.Typing.Progress
 import univTypes.Metatheory.Typing.SubjectReduction
 import univTypes.Metatheory.Typing.Substitution
 import univTypes.Model.Consistency
+import univTypes.Model.ConsistencyZF
 import univTypes.Model.Conversion
+import univTypes.Model.FromZF
 import univTypes.Model.Interpretation
 import univTypes.Model.SetTheory
 import univTypes.Model.Soundness
+import univTypes.Model.ZF
 import univTypes.Specification
 import univTypes.Specification.Axioms
 import univTypes.Specification.Conversion

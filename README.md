@@ -62,8 +62,8 @@ Decidability/          decidability of conversion (see below)
 └── LogRel/            Core (the logical relation), Lift, LevelValue,
                        Universes
 Model/                 consistency via a set-theoretic model (see below):
-                       SetTheory, Interpretation, Conversion, Soundness,
-                       Consistency
+                       ZF, FromZF, SetTheory, Interpretation, Conversion,
+                       Soundness, Consistency, ConsistencyZF
 Examples/              hand-written examples (for presentations)
 Tests/                 generated regression tests
 Util/
@@ -443,11 +443,22 @@ no-∀A→A  : ¬ (∅ ⊢ f ⦂ ∀ (A : Set) → A)
 relative to a model of set theory (`Model/`), following con-leche (an
 external Lean checker with a set-theoretic consistency proof).
 
-**Set theory** (`SetTheory.agda`): an interface passed as a module
-parameter (no postulate) with dependent function and pair sets, equality
-as a subset of a singleton, `ω`, and cumulative universes `U β` for the
-strata `fin k` (`Set k`) and `ω+ m` (`Setω m`). ZFC with ω·2 inaccessible
-cardinals has an instance, so the result is consistency relative to it.
+**Set theory** (`ZF.agda`): the ZF axioms as an interface in the style of
+con-leche's `SetTheory` class (extensionality, empty set, pairing, union,
+power set, replacement as a scheme, regularity, infinity) with Grothendieck
+universes along the strata `fin k` (`Set k`) and `ω+ m` (`Setω m`), i.e.
+ω·2 inaccessible cardinals (con-leche's chain is indexed by ℕ; `Setω 0`
+needs a universe above every `Set k`). Classical logic is a field (`em`),
+since Agda is constructive; con-leche inherits it from Lean. The interface
+is a record passed as an argument, not a postulate, so the result
+(`ConsistencyZF.agda`) is consistency relative to classical ZF with ω·2
+inaccessibles.
+
+`FromZF.agda` constructs from these axioms the operations the model uses
+(`SetTheory.agda`): separation (from replacement and `em`), Kuratowski
+pairs with their projections, Σ-sets, function graphs with application and
+domain, von Neumann numerals (injective by regularity), and the closure of
+the universes under all of them.
 
 **Interpretation** (`Interpretation.agda`): total and type-free, as in
 con-leche. Terms denote sets, levels natural numbers (`⊔ ↦ max`, an atom
