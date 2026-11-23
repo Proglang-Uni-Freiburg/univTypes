@@ -12,9 +12,11 @@ open import univTypes.Model.SetTheory using (Stratum; fin; ω+)
 
 -- Zermelo–Fraenkel set theory with a chain of Grothendieck universes, as
 -- an interface, following con-leche's `SetTheory` class: the ZF axioms
--- (extensionality, empty set, pairing, union, power set, replacement as a
--- scheme over meta-level functions, regularity, infinity) and universes
--- that are transitive and closed under the set-forming operations.
+-- (extensionality, pairing, union, power set, replacement as a scheme over
+-- meta-level functions, regularity, infinity) and universes that are
+-- transitive and closed under the set-forming operations. As in con-leche,
+-- the empty set is not an axiom: it follows from regularity, applied to a
+-- nonempty transitive universe (Model/FromZF).
 --
 -- Two differences to con-leche:
 --   * the universes are indexed by our strata (order type ω·2: Set k and
@@ -42,10 +44,6 @@ record ZF : Set₁ where
     -- Extensionality: sets with the same members are equal.
     ext : ∀ {x y} → (∀ z → z ∈ x → z ∈ y) → (∀ z → z ∈ y → z ∈ x) → x ≡ y
 
-    -- The empty set.
-    ∅      : V
-    ∉∅     : ∀ {z} → z ∈ ∅ → ⊥
-
     -- Pairing: the unordered pair.
     upair     : V → V → V
     upair-in  : ∀ {z a b} → z ∈ upair a b → z ≡ a ⊎ z ≡ b
@@ -70,24 +68,26 @@ record ZF : Set₁ where
     -- Regularity: every nonempty set has an ∈-minimal member.
     regularity : ∀ x → Σ V (λ y → y ∈ x) → Σ V λ y → y ∈ x × (∀ z → z ∈ y → z ∈ x → ⊥)
 
-    -- Infinity: ω is the least set containing ∅ and closed under
-    -- x ↦ x ∪ {x}.
+    -- Infinity: ω is the least set containing the empty set and closed
+    -- under x ↦ x ∪ {x}. (Stated for any empty set e, since there is no
+    -- empty-set constant; by extensionality there is only one.)
     ω     : V
-    ω-zero : ∅ ∈ ω
+    ω-zero : ∀ {e} → (∀ z → z ∈ e → ⊥) → e ∈ ω
     ω-suc  : ∀ {x} → x ∈ ω → ⋃ (upair x (upair x x)) ∈ ω
-    ω-ind  : (P : V → Set) → P ∅ → (∀ x → x ∈ ω → P x → P (⋃ (upair x (upair x x))))
+    ω-ind  : (P : V → Set) → (∀ e → (∀ z → z ∈ e → ⊥) → P e)
+           → (∀ x → x ∈ ω → P x → P (⋃ (upair x (upair x x))))
            → ∀ x → x ∈ ω → P x
 
     -- Grothendieck universes: transitive, closed under the set-forming
-    -- operations (replacement over its members), containing ω, and each a
-    -- member of the next.
+    -- operations (replacement over its members), and each a member of the
+    -- next; the first contains ω (so all do).
     univ        : Stratum → V
     univ-trans  : ∀ β {x y} → x ∈ univ β → y ∈ x → y ∈ univ β
     univ-upair  : ∀ β {a b} → a ∈ univ β → b ∈ univ β → upair a b ∈ univ β
     univ-⋃      : ∀ β {x} → x ∈ univ β → ⋃ x ∈ univ β
     univ-𝒫      : ∀ β {x} → x ∈ univ β → 𝒫 x ∈ univ β
     univ-image  : ∀ β {f x} → x ∈ univ β → (∀ w → w ∈ x → f w ∈ univ β) → image f x ∈ univ β
-    univ-ω      : ∀ β → ω ∈ univ β
+    univ-ω      : ω ∈ univ (fin 0)
     univ-fin-suc : ∀ k → univ (fin k) ∈ univ (fin (suc k))
     univ-ω-suc   : ∀ m → univ (ω+ m) ∈ univ (ω+ (suc m))
     univ-lim     : ∀ k → univ (fin k) ∈ univ (ω+ 0)

@@ -34,6 +34,23 @@ sng-intro = upair-l
 ∈-≡ : ∀ {z z' x} → z ≡ z' → z ∈ x → z' ∈ x
 ∈-≡ refl p = p
 
+-- The empty set, from regularity (as in con-leche): univ (fin 1) is
+-- nonempty, so it has an ∈-minimal member y; by transitivity every member
+-- of y would be a member of univ (fin 1) as well, so y has none.
+private
+  minimal : Σ V λ y → y ∈ univ (fin 1) × (∀ z → z ∈ y → z ∈ univ (fin 1) → ⊥)
+  minimal = regularity (univ (fin 1)) ⟨ univ (fin 0) , univ-fin-suc 0 ⟩
+
+∅ : V
+∅ = proj₁ minimal
+
+∉∅ : ∀ {z} → z ∈ ∅ → ⊥
+∉∅ {z} z∈ = proj₂ (proj₂ minimal) z z∈ (univ-trans (fin 1) (proj₁ (proj₂ minimal)) z∈)
+
+-- Empty sets are equal to ∅ (extensionality).
+empty-∅ : ∀ {e} → (∀ z → z ∈ e → ⊥) → e ≡ ∅
+empty-∅ e∅ = ext (λ z z∈ → ⊥-elim (e∅ z z∈)) (λ z z∈ → ⊥-elim (∉∅ z∈))
+
 -- The union of a singleton.
 ⋃-sng : ∀ a → ⋃ (sng a) ≡ a
 ⋃-sng a = ext to from
@@ -303,7 +320,7 @@ num zero    = ∅
 num (suc k) = succᶻ (num k)
 
 num-∈ : ∀ {k} → num k ∈ ω
-num-∈ {zero}  = ω-zero
+num-∈ {zero}  = ω-zero (λ z → ∉∅)
 num-∈ {suc k} = ω-suc (num-∈ {k})
 
 succ-self : ∀ {x} → x ∈ succᶻ x
@@ -342,15 +359,13 @@ toℕ-numᶻ k with em (Σ ℕ λ j → num j ≡ num k)
 ω-elimᶻ : ∀ {x} → x ∈ ω → num (toℕᶻ x) ≡ x
 ω-elimᶻ {x} x∈ with em (Σ ℕ λ k → num k ≡ x)
 ... | inj₁ ⟨ k , e ⟩ = e
-... | inj₂ ¬p        = ⊥-elim (¬p (ω-ind (λ x → Σ ℕ λ k → num k ≡ x) ⟨ 0 , refl ⟩ step x x∈))
+... | inj₂ ¬p        =
+  ⊥-elim (¬p (ω-ind (λ x → Σ ℕ λ k → num k ≡ x) (λ e e∅ → ⟨ 0 , sym (empty-∅ e∅) ⟩) step x x∈))
   where
   step : ∀ x → x ∈ ω → Σ ℕ (λ k → num k ≡ x) → Σ ℕ λ k → num k ≡ succᶻ x
   step x _ ⟨ k , e ⟩ = ⟨ suc k , cong succᶻ e ⟩
 
 -- Universes -----------------------------------------------------------------------------------------
-
-∅-Uᶻ : ∀ β → ∅ ∈ univ β
-∅-Uᶻ β = univ-trans β (univ-ω β) ω-zero
 
 sng-U : ∀ β {a} → a ∈ univ β → sng a ∈ univ β
 sng-U β a∈ = univ-upair β a∈ a∈
@@ -400,6 +415,14 @@ U-⊆ᶻ (ω≤ {m' = m'} m≤m') x∈ with m≤n⇒m<n∨m≡n m≤m'
 ... | inj₁ m<m' = univ-trans (ω+ m') (univ-∈ᶻ (ω< m<m')) x∈
 ... | inj₂ refl = x∈
 
+-- ω, and hence ∅, are in every universe.
+ω-Uᶻ : ∀ β → ω ∈ univ β
+ω-Uᶻ (fin k) = U-⊆ᶻ (fin≤ z≤n) univ-ω
+ω-Uᶻ (ω+ m)  = U-⊆ᶻ finω univ-ω
+
+∅-Uᶻ : ∀ β → ∅ ∈ univ β
+∅-Uᶻ β = univ-trans β (ω-Uᶻ β) (ω-zero (λ z → ∉∅))
+
 -- The instance ----------------------------------------------------------------------------------------
 
 fromZF : SetTheory
@@ -416,7 +439,7 @@ fromZF = record
   ; fst-∈ = fst-∈ᶻ ; snd-∈ = snd-∈ᶻ ; Sig-ext = Sig-extᶻ
   ; ω = ω ; fromℕ = num ; toℕ = toℕᶻ ; fromℕ-∈ = λ {k} → num-∈ {k} ; toℕ-fromℕ = toℕ-numᶻ ; ω-elim = ω-elimᶻ
   ; U = univ ; U-∈ = univ-∈ᶻ ; U-⊆ = U-⊆ᶻ
-  ; ⊤-U = sng-U (fin 0) (∅-Uᶻ (fin 0)) ; ∅-U = ∅-Uᶻ (fin 0) ; ω-U = univ-ω (fin 0)
+  ; ⊤-U = sng-U (fin 0) (∅-Uᶻ (fin 0)) ; ∅-U = ∅-Uᶻ (fin 0) ; ω-U = univ-ω
   ; Id-U = sub-U (fin 0) (sng-U (fin 0) (∅-Uᶻ (fin 0))) (λ w w∈ → proj₁ (sep-in w∈))
   ; Pi-U = Pi-Uᶻ ; Sig-U = Sig-Uᶻ
   }

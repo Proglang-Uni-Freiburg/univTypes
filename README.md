@@ -444,7 +444,7 @@ relative to a model of set theory (`Model/`), following con-leche (an
 external Lean checker with a set-theoretic consistency proof).
 
 **Set theory** (`ZF.agda`): the ZF axioms as an interface in the style of
-con-leche's `SetTheory` class (extensionality, empty set, pairing, union,
+con-leche's `SetTheory` class (extensionality, pairing, union,
 power set, replacement as a scheme, regularity, infinity) with Grothendieck
 universes along the strata `fin k` (`Set k`) and `ω+ m` (`Setω m`), i.e.
 ω·2 inaccessible cardinals (con-leche's chain is indexed by ℕ; `Setω 0`
@@ -457,7 +457,8 @@ is a record passed as an argument, not a postulate, so the result
 inaccessibles.
 
 `FromZF.agda` constructs from these axioms the operations the model uses
-(`SetTheory.agda`): separation (from replacement and `em`), Kuratowski
+(`SetTheory.agda`): the empty set (from regularity on a nonempty transitive
+universe, as in con-leche), separation (from replacement and `em`), Kuratowski
 pairs with their projections, Σ-sets, function graphs with application and
 domain, von Neumann numerals (injective by regularity), and the closure of
 the universes under all of them.
