@@ -62,8 +62,10 @@ Decidability/          decidability of conversion (see below)
 └── LogRel/            Core (the logical relation), Lift, LevelValue,
                        Universes
 Model/                 consistency via a set-theoretic model (see below):
-                       ZF, FromZF, SetTheory, Interpretation, Conversion,
-                       Soundness, Consistency, ConsistencyZF
+                       ZF, FromZF, Grothendieck, FromGrothendieck,
+                       TarskiGrothendieck, FromTarski, SetTheory,
+                       Interpretation, Conversion, Soundness, Consistency,
+                       ConsistencyZF
 Examples/              hand-written examples (for presentations)
 Tests/                 generated regression tests
 Util/
@@ -462,6 +464,30 @@ universe, as in con-leche), separation (from replacement and `em`), Kuratowski
 pairs with their projections, Σ-sets, function graphs with application and
 domain, von Neumann numerals (injective by regularity), and the closure of
 the universes under all of them.
+
+**Published set theories.** The consistency theorems also hold relative to
+two published axiomatisations, each transcribed as a record and shown to
+yield the ZF record above (`ConsistencyZF.agda`: `no-False-UA`, `no-False-TG`,
+…):
+
+- ZFC with **Grothendieck's universe axiom** (SGA 4, Exp. I, appendix by
+  Bourbaki, 1972; `Grothendieck.agda`): every set is a member of a
+  universe (transitive, closed under pairing, power set and unions of
+  families). `FromGrothendieck.agda` builds the chain by iterating the
+  axiom from ω, and the limit `Setω 0` as a universe containing all `Set k`
+  (replacement over ω).
+- **Tarski–Grothendieck** set theory (Tarski's Axiom A, 1938; the
+  foundation of Mizar; `TarskiGrothendieck.agda`): every set is a member of
+  a Tarski universe (transitive as in con-leche, closed under subsets, with
+  a member containing all subsets of each member, and every subset a member
+  or equinumerous with it). `FromTarski.agda` shows that Tarski universes
+  are Grothendieck universes without choice: replacement by Cantor's
+  theorem (an image as big as the universe would map a member onto its
+  power set), unions by regularity (otherwise the images of the members
+  form a member Y with Y ∈ y ∈ Y), pairs as an image of 𝒫 (𝒫 ∅).
+
+Schemes quantify over Agda functions and predicates, and classical logic is
+a field, in every record.
 
 **Interpretation** (`Interpretation.agda`): total and type-free, as in
 con-leche. Terms denote sets, levels natural numbers (`⊔ ↦ max`, an atom

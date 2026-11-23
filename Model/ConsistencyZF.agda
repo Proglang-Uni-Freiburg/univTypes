@@ -9,6 +9,8 @@ open import univTypes.Model.FromZF using (fromZF)
 import univTypes.Model.Consistency as C
 open import univTypes.Model.Grothendieck using (ZFCU)
 import univTypes.Model.FromGrothendieck as FG
+open import univTypes.Model.TarskiGrothendieck using (TG)
+import univTypes.Model.FromTarski as FT
 
 -- Consistency relative to ZF set theory: classical ZF with a chain of
 -- Grothendieck universes along the strata (ω·2 inaccessible cardinals),
@@ -36,3 +38,15 @@ no-0≡1-UA G = no-0≡1 (FG.toZF G)
 
 no-∀A→A-UA : ZFCU → ∀ {f : Term 0} → ¬ (∅ ⊢ f ⦂ ∀[x⦂ `Set ] ` zero)
 no-∀A→A-UA G = no-∀A→A (FG.toZF G)
+
+-- The same relative to Tarski–Grothendieck set theory (Tarski's Axiom A;
+-- the foundation of Mizar), via Grothendieck's axiom (Model/FromTarski).
+
+no-False-TG : TG → ∀ {e : Term 0} → ¬ (∅ ⊢ e ⦂ `False)
+no-False-TG T = no-False-UA (FT.toZFCU T)
+
+no-0≡1-TG : TG → ∀ {e : Term 0} → ¬ (∅ ⊢ e ⦂ `zero `≡ `suc `zero)
+no-0≡1-TG T = no-0≡1-UA (FT.toZFCU T)
+
+no-∀A→A-TG : TG → ∀ {f : Term 0} → ¬ (∅ ⊢ f ⦂ ∀[x⦂ `Set ] ` zero)
+no-∀A→A-TG T = no-∀A→A-UA (FT.toZFCU T)

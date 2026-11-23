@@ -153,5 +153,10 @@ uninhabited. Relative to ZFC with ω·2 inaccessibles.
       universes, here along the ω·2 strata, and classical logic as `em`);
       the model's operations are derived from it (`Model/ZF.agda`,
       `Model/FromZF.agda`, `Model/ConsistencyZF.agda`).
+- [x] **Published set theories**: ZFC with Grothendieck's universe axiom
+      (`Model/Grothendieck.agda`) and Tarski–Grothendieck set theory
+      (`Model/TarskiGrothendieck.agda`), each deriving the ZF record;
+      Tarski universes are shown to be Grothendieck universes without
+      choice (`Model/FromTarski.agda`).
 - [x] **Consistency**: no closed term of `False`, of `zero ≡ suc zero` or of
       `∀ (A : Set) → A` (`Model/Consistency.agda`).
