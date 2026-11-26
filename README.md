@@ -63,7 +63,8 @@ Decidability/          decidability of conversion (see below)
                        Universes
 Model/                 consistency via a set-theoretic model (see below):
                        ZF, FromZF, Grothendieck, FromGrothendieck,
-                       TarskiGrothendieck, FromTarski, SetTheory,
+                       TarskiGrothendieck, FromTarski, Mathlib,
+                       FromMathlib, SetTheory,
                        Interpretation, Conversion, Soundness, Consistency,
                        ConsistencyZF
 Examples/              hand-written examples (for presentations)
@@ -466,7 +467,7 @@ domain, von Neumann numerals (injective by regularity), and the closure of
 the universes under all of them.
 
 **Published set theories.** The consistency theorems also hold relative to
-two published axiomatisations, each transcribed as a record and shown to
+published axiomatisations, each transcribed as a record and shown to
 yield the ZF record above (`ConsistencyZF.agda`: `no-False-UA`, `no-False-TG`,
 …):
 
@@ -485,6 +486,15 @@ yield the ZF record above (`ConsistencyZF.agda`: `no-False-UA`, `no-False-TG`,
   theorem (an image as big as the universe would map a member onto its
   power set), unions by regularity (otherwise the images of the members
   form a member Y with Y ∈ y ∈ Y), pairs as an image of 𝒫 (𝒫 ∅).
+
+- The rules of **Mathlib's `ZFSet`** (`Mathlib/SetTheory/ZFC/Basic.lean`;
+  `Mathlib.agda`): one field per Mathlib lemma (`ext`, `notMem-empty`,
+  `mem-insert-iff`, `mem-sep`, `mem-powerset`, `mem-sUnion`, `mem-image`,
+  `omega-zero`, `omega-succ`, `regularity`, `inductionOn`), with Lean names
+  and statements in Agda syntax. `FromMathlib.agda` derives the base axioms
+  (ω as the least inductive subset of Mathlib's `omega`); since `ZFSet` has
+  no universes, Grothendieck's universe axiom is added on top
+  (`no-False-Mathlib`, …).
 
 Schemes quantify over Agda functions and predicates, and classical logic is
 a field, in every record.

@@ -11,6 +11,9 @@ open import univTypes.Model.Grothendieck using (ZFCU)
 import univTypes.Model.FromGrothendieck as FG
 open import univTypes.Model.TarskiGrothendieck using (TG)
 import univTypes.Model.FromTarski as FT
+open import univTypes.Model.Grothendieck using (UniverseAxiom)
+open import univTypes.Model.Mathlib using (Mathlib)
+import univTypes.Model.FromMathlib as FM
 
 -- Consistency relative to ZF set theory: classical ZF with a chain of
 -- Grothendieck universes along the strata (ω·2 inaccessible cardinals),
@@ -50,3 +53,15 @@ no-0≡1-TG T = no-0≡1-UA (FT.toZFCU T)
 
 no-∀A→A-TG : TG → ∀ {f : Term 0} → ¬ (∅ ⊢ f ⦂ ∀[x⦂ `Set ] ` zero)
 no-∀A→A-TG T = no-∀A→A-UA (FT.toZFCU T)
+
+-- The same relative to the rules of Mathlib's ZFSet (Model/Mathlib) with
+-- Grothendieck's universe axiom on top (Mathlib's ZFSet has no universes).
+
+no-False-Mathlib : (M : Mathlib) → UniverseAxiom (FM.toBase M) → ∀ {e : Term 0} → ¬ (∅ ⊢ e ⦂ `False)
+no-False-Mathlib M ua = no-False-UA (record { base = FM.toBase M ; ua = ua })
+
+no-0≡1-Mathlib : (M : Mathlib) → UniverseAxiom (FM.toBase M) → ∀ {e : Term 0} → ¬ (∅ ⊢ e ⦂ `zero `≡ `suc `zero)
+no-0≡1-Mathlib M ua = no-0≡1-UA (record { base = FM.toBase M ; ua = ua })
+
+no-∀A→A-Mathlib : (M : Mathlib) → UniverseAxiom (FM.toBase M) → ∀ {f : Term 0} → ¬ (∅ ⊢ f ⦂ ∀[x⦂ `Set ] ` zero)
+no-∀A→A-Mathlib M ua = no-∀A→A-UA (record { base = FM.toBase M ; ua = ua })

@@ -157,6 +157,7 @@ uninhabited. Relative to ZFC with ω·2 inaccessibles.
       (`Model/Grothendieck.agda`) and Tarski–Grothendieck set theory
       (`Model/TarskiGrothendieck.agda`), each deriving the ZF record;
       Tarski universes are shown to be Grothendieck universes without
-      choice (`Model/FromTarski.agda`).
+      choice (`Model/FromTarski.agda`); the rules of Mathlib's `ZFSet`
+      (`Model/Mathlib.agda`) plus Grothendieck's universe axiom.
 - [x] **Consistency**: no closed term of `False`, of `zero ≡ suc zero` or of
       `∀ (A : Set) → A` (`Model/Consistency.agda`).
