@@ -8,6 +8,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 
 open import univTypes.Specification
 open import univTypes.Foundations.Postulates using (fun-ext)
+open import Agda.Builtin.Equality.Erase using (primEraseEquality)
 open import univTypes.Metatheory.Syntax.Substitution
   using (swap-0↦-extᵣ-fusion; fusion-∘ₛᵣ; _∘ₛᵣ_; sub-id; idₛ)
 open import univTypes.Metatheory.Confluence.Conversion using (↪*→≈)
@@ -167,8 +168,9 @@ ren-id = ren-id' idᵣ (λ _ → refl)
 -- ren (extᵣ wk) e [ ` zero ] ≡ e: weaken under the binder, then put the
 -- fresh variable back.
 ext-wk-0 : ∀ {s n} (e : Tm s (suc n)) → ren (extᵣ wk) e [ ` zero ] ≡ e
-ext-wk-0 e = trans (fusion-∘ₛᵣ (0↦ (` zero)) (extᵣ wk) e)
-                   (trans (cong (λ σ → sub σ e) eq) (sub-id e))
+ext-wk-0 e = primEraseEquality
+  (trans (fusion-∘ₛᵣ (0↦ (` zero)) (extᵣ wk) e)
+         (trans (cong (λ σ → sub σ e) eq) (sub-id e)))
   where
   eq : (0↦ (` zero)) ∘ₛᵣ extᵣ wk ≡ idₛ
   eq = fun-ext λ { zero → refl ; (suc x) → refl }

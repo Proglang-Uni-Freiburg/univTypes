@@ -9,6 +9,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 
 open import univTypes.Specification
 open import univTypes.Foundations.Postulates using (fun-ext)
+open import Agda.Builtin.Equality.Erase using (primEraseEquality)
 open import univTypes.Metatheory.Syntax.Substitution
   using (_∘ᵣₛ_; _∘ₛₛ_; fusion-∘ᵣₛ; fusion-∘ₛᵣ; fusion-∘ₛₛ; ext-dist-∘ᵣₛ; swap-0↦-extₛ-fusion;
          wk-0↦-fusion; idₛ; sub-id)
@@ -47,16 +48,16 @@ _▸_ : ∀ {n m} → Sub n m → Term m → Sub (suc n) m
 ▸-wk σ u t = fusion-∘ₛᵣ (σ ▸ u) wk t
 
 ext-[] : ∀ {s n m} (τ : Sub n m) (b : Tm s (suc n)) (u : Term m) → sub (extₛ τ) b [ u ] ≡ sub (τ ▸ u) b
-ext-[] τ b u =
-  trans (fusion-∘ₛₛ (0↦ u) (extₛ τ) b)
-        (cong (λ σ → sub σ b) (fun-ext λ { zero → refl ; (suc x) → wk-0↦-fusion u (τ x) }))
+ext-[] τ b u = primEraseEquality
+  (trans (fusion-∘ₛₛ (0↦ u) (extₛ τ) b)
+         (cong (λ σ → sub σ b) (fun-ext λ { zero → refl ; (suc x) → wk-0↦-fusion u (τ x) })))
 
 ren-ext-[] : ∀ {s n m k} (ρ : Ren m k) (σ : Sub n m) (b : Tm s (suc n)) (u : Term k)
   → ren (extᵣ ρ) (sub (extₛ σ) b) [ u ] ≡ sub ((ρ ∘ᵣₛ σ) ▸ u) b
-ren-ext-[] ρ σ b u =
-  trans (cong (_[ u ]) (trans (fusion-∘ᵣₛ (extᵣ ρ) (extₛ σ) b)
-                              (cong (λ τ → sub τ b) (sym (ext-dist-∘ᵣₛ ρ σ)))))
-        (ext-[] (ρ ∘ᵣₛ σ) b u)
+ren-ext-[] ρ σ b u = primEraseEquality
+  (trans (cong (_[ u ]) (trans (fusion-∘ᵣₛ (extᵣ ρ) (extₛ σ) b)
+                               (cong (λ τ → sub τ b) (sym (ext-dist-∘ᵣₛ ρ σ)))))
+         (ext-[] (ρ ∘ᵣₛ σ) b u))
 
 ext≡ : ∀ {n m} (σ : Sub n m) → extₛ σ ≡ (wk ∘ᵣₛ σ) ▸ ` zero
 ext≡ σ = fun-ext λ { zero → refl ; (suc x) → refl }

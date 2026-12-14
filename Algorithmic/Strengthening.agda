@@ -10,6 +10,7 @@ open import Relation.Nullary using (yes; no)
 
 open import univTypes.Specification
 open import univTypes.Foundations.Postulates using (fun-ext)
+open import Agda.Builtin.Equality.Erase using (primEraseEquality)
 
 -- Syntactic strengthening: remove the variable i if it does not occur.
 -- Used by the checker to decide whether a codomain level depends on the
@@ -17,7 +18,7 @@ open import univTypes.Foundations.Postulates using (fun-ext)
 -- that mentions the variable only inside a redex counts as dependent.
 
 ren-ext : ∀ {s m n} {ρ ρ' : Ren m n} → (∀ x → ρ x ≡ ρ' x) → (e : Tm s m) → ren ρ e ≡ ren ρ' e
-ren-ext h e = cong (λ r → ren r e) (fun-ext h)
+ren-ext h e = primEraseEquality (cong (λ r → ren r e) (fun-ext h))
 
 private
   ext-punch : ∀ {n} (i : Fin (suc n)) → ∀ x → extᵣ (punchIn i) x ≡ punchIn (suc i) x

@@ -10,6 +10,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 
 open import univTypes.Specification
 open import univTypes.Metatheory.Syntax.Substitution using (_∘ᵣᵣ_; fusion-∘ᵣᵣ; ext-dist-∘ᵣᵣ; swap-0↦-extᵣ-fusion)
+open import Agda.Builtin.Equality.Erase using (primEraseEquality)
 open import univTypes.Metatheory.Confluence.Conversion
   using (≈-refl; ≈-sym; ≈-trans; ↪→≈; ≡→≈; ≈-ren; ≈-sub; ≈σ-sub₁)
 open import univTypes.Metatheory.Typing.Inversion using (invert-≈-∀; invert-≈-∃; invert-≈-≡)
@@ -376,9 +377,9 @@ module LogRel (K : Kit) where
     private
       ext-fusion : ∀ {k m n} (ρ' : Ren m n) (ρ : Ren k m) (C : Term (suc k)) (u : Term n)
         → ren (extᵣ (ρ' ∘ᵣᵣ ρ)) C [ u ] ≡ ren (extᵣ ρ') (ren (extᵣ ρ) C) [ u ]
-      ext-fusion ρ' ρ C u =
-        cong (_[ u ]) (trans (cong (λ x → ren x C) (ext-dist-∘ᵣᵣ ρ' ρ))
-                             (sym (fusion-∘ᵣᵣ (extᵣ ρ') (extᵣ ρ) C)))
+      ext-fusion ρ' ρ C u = primEraseEquality
+        (cong (_[ u ]) (trans (cong (λ x → ren x C) (ext-dist-∘ᵣᵣ ρ' ρ))
+                              (sym (fusion-∘ᵣᵣ (extᵣ ρ') (extᵣ ρ) C))))
 
       ren-id-[] : ∀ {k} (C : Term (suc k)) (a : Term k) → ren (extᵣ idᵣ) C [ a ] ≡ C [ a ]
       ren-id-[] C a = cong (_[ a ]) (ren-id' (extᵣ idᵣ) (λ { zero → refl ; (suc x) → refl }) C)
