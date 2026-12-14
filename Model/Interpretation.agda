@@ -10,6 +10,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 
 open import univTypes.Specification
 open import univTypes.Foundations.Postulates using (fun-ext)
+open import Agda.Builtin.Equality.Erase using (primEraseEquality)
 open import univTypes.Model.SetTheory.Interface using (Stratum; fin; ω+)
 open SetTheory S
 
@@ -119,36 +120,40 @@ ext≗ᵣ : ∀ {m n} {ρ : Ren m n} {γ : Env n} {δ : Env m} {x : V}
 ext≗ᵣ h zero    = refl
 ext≗ᵣ h (suc i) = h i
 
+ren-⟦⟧-proof : ∀ {s m n} (ρ : Ren m n) {γ : Env n} {δ : Env m}
+  → δ ≗ᵣ γ ∘ ρ → (e : Tm s m) → ⟦ ren ρ e ⟧ γ ≡ ⟦ e ⟧ δ
+ren-⟦⟧-proof ρ h (` x)            = h x
+ren-⟦⟧-proof ρ h (`λ[x⦂ A ] b)    = cong₂ lam (ren-⟦⟧-proof ρ h A) (fun-ext λ x → ren-⟦⟧-proof (extᵣ ρ) (ext≗ᵣ h) b)
+ren-⟦⟧-proof ρ h (f · a)          = cong₂ app (ren-⟦⟧-proof ρ h f) (ren-⟦⟧-proof ρ h a)
+ren-⟦⟧-proof ρ h (∀[x⦂ A ] B)     = cong₂ Pi (ren-⟦⟧-proof ρ h A) (fun-ext λ x → ren-⟦⟧-proof (extᵣ ρ) (ext≗ᵣ h) B)
+ren-⟦⟧-proof ρ h (`Setω k)        = refl
+ren-⟦⟧-proof ρ h (`Setn l)        = cong (λ k → U (fin k)) (ren-⟦⟧-proof ρ h l)
+ren-⟦⟧-proof ρ h `Level           = refl
+ren-⟦⟧-proof ρ h (`lvl l)         = cong fromℕ (ren-⟦⟧-proof ρ h l)
+ren-⟦⟧-proof ρ h (`latom e)       = cong toℕ (ren-⟦⟧-proof ρ h e)
+ren-⟦⟧-proof ρ h `lzero           = refl
+ren-⟦⟧-proof ρ h (`lsuc l)        = cong suc (ren-⟦⟧-proof ρ h l)
+ren-⟦⟧-proof ρ h (l₁ `⊔ l₂)       = cong₂ _⊔_ (ren-⟦⟧-proof ρ h l₁) (ren-⟦⟧-proof ρ h l₂)
+ren-⟦⟧-proof ρ h (∃[x⦂ A ] B)     = cong₂ Sig (ren-⟦⟧-proof ρ h A) (fun-ext λ x → ren-⟦⟧-proof (extᵣ ρ) (ext≗ᵣ h) B)
+ren-⟦⟧-proof ρ h (a `, b)         = cong₂ pair (ren-⟦⟧-proof ρ h a) (ren-⟦⟧-proof ρ h b)
+ren-⟦⟧-proof ρ h (`proj₁ p)       = cong fst (ren-⟦⟧-proof ρ h p)
+ren-⟦⟧-proof ρ h (`proj₂ p)       = cong snd (ren-⟦⟧-proof ρ h p)
+ren-⟦⟧-proof ρ h (a `≡ b)         = cong₂ Id (ren-⟦⟧-proof ρ h a) (ren-⟦⟧-proof ρ h b)
+ren-⟦⟧-proof ρ h `refl            = refl
+ren-⟦⟧-proof ρ h (`subst t e₁ e₂) = ren-⟦⟧-proof ρ h e₂
+ren-⟦⟧-proof ρ h `Unit            = refl
+ren-⟦⟧-proof ρ h `tt              = refl
+ren-⟦⟧-proof ρ h `False           = refl
+ren-⟦⟧-proof ρ h (`absurd P e)    = refl
+ren-⟦⟧-proof ρ h `ℕ               = refl
+ren-⟦⟧-proof ρ h `zero            = refl
+ren-⟦⟧-proof ρ h (`suc k)         = cong (λ v → fromℕ (suc (toℕ v))) (ren-⟦⟧-proof ρ h k)
+ren-⟦⟧-proof ρ h (`natrec P z s t) =
+  natrecᵛ-cong (ren-⟦⟧-proof ρ h z) (ren-⟦⟧-proof ρ h s) (cong toℕ (ren-⟦⟧-proof ρ h t))
+
 ren-⟦⟧ : ∀ {s m n} (ρ : Ren m n) {γ : Env n} {δ : Env m}
   → δ ≗ᵣ γ ∘ ρ → (e : Tm s m) → ⟦ ren ρ e ⟧ γ ≡ ⟦ e ⟧ δ
-ren-⟦⟧ ρ h (` x)            = h x
-ren-⟦⟧ ρ h (`λ[x⦂ A ] b)    = cong₂ lam (ren-⟦⟧ ρ h A) (fun-ext λ x → ren-⟦⟧ (extᵣ ρ) (ext≗ᵣ h) b)
-ren-⟦⟧ ρ h (f · a)          = cong₂ app (ren-⟦⟧ ρ h f) (ren-⟦⟧ ρ h a)
-ren-⟦⟧ ρ h (∀[x⦂ A ] B)     = cong₂ Pi (ren-⟦⟧ ρ h A) (fun-ext λ x → ren-⟦⟧ (extᵣ ρ) (ext≗ᵣ h) B)
-ren-⟦⟧ ρ h (`Setω k)        = refl
-ren-⟦⟧ ρ h (`Setn l)        = cong (λ k → U (fin k)) (ren-⟦⟧ ρ h l)
-ren-⟦⟧ ρ h `Level           = refl
-ren-⟦⟧ ρ h (`lvl l)         = cong fromℕ (ren-⟦⟧ ρ h l)
-ren-⟦⟧ ρ h (`latom e)       = cong toℕ (ren-⟦⟧ ρ h e)
-ren-⟦⟧ ρ h `lzero           = refl
-ren-⟦⟧ ρ h (`lsuc l)        = cong suc (ren-⟦⟧ ρ h l)
-ren-⟦⟧ ρ h (l₁ `⊔ l₂)       = cong₂ _⊔_ (ren-⟦⟧ ρ h l₁) (ren-⟦⟧ ρ h l₂)
-ren-⟦⟧ ρ h (∃[x⦂ A ] B)     = cong₂ Sig (ren-⟦⟧ ρ h A) (fun-ext λ x → ren-⟦⟧ (extᵣ ρ) (ext≗ᵣ h) B)
-ren-⟦⟧ ρ h (a `, b)         = cong₂ pair (ren-⟦⟧ ρ h a) (ren-⟦⟧ ρ h b)
-ren-⟦⟧ ρ h (`proj₁ p)       = cong fst (ren-⟦⟧ ρ h p)
-ren-⟦⟧ ρ h (`proj₂ p)       = cong snd (ren-⟦⟧ ρ h p)
-ren-⟦⟧ ρ h (a `≡ b)         = cong₂ Id (ren-⟦⟧ ρ h a) (ren-⟦⟧ ρ h b)
-ren-⟦⟧ ρ h `refl            = refl
-ren-⟦⟧ ρ h (`subst t e₁ e₂) = ren-⟦⟧ ρ h e₂
-ren-⟦⟧ ρ h `Unit            = refl
-ren-⟦⟧ ρ h `tt              = refl
-ren-⟦⟧ ρ h `False           = refl
-ren-⟦⟧ ρ h (`absurd P e)    = refl
-ren-⟦⟧ ρ h `ℕ               = refl
-ren-⟦⟧ ρ h `zero            = refl
-ren-⟦⟧ ρ h (`suc k)         = cong (λ v → fromℕ (suc (toℕ v))) (ren-⟦⟧ ρ h k)
-ren-⟦⟧ ρ h (`natrec P z s t) =
-  natrecᵛ-cong (ren-⟦⟧ ρ h z) (ren-⟦⟧ ρ h s) (cong toℕ (ren-⟦⟧ ρ h t))
+ren-⟦⟧ ρ h e = primEraseEquality (ren-⟦⟧-proof ρ h e)
 
 -- Weakening: the new variable is not read.
 wk-⟦⟧ : ∀ {s n} (e : Tm s n) (ρ : Env n) (x : V) → ⟦ ren wk e ⟧ (ρ ▹ x) ≡ ⟦ e ⟧ ρ
@@ -221,36 +226,40 @@ ext-val : ∀ {m n} {σ : Sub m n} {γ : Env n} {δ : Env m} {x : V}
 ext-val h zero = refl
 ext-val {σ = σ} {γ} {x = x} h (suc i) = trans (wk-⟦⟧ (σ i) γ x) (h i)
 
+sub-⟦⟧-proof : ∀ {s m n} (σ : Sub m n) {γ : Env n} {δ : Env m}
+  → (∀ i → ⟦ σ i ⟧ γ ≡ δ i) → (e : Tm s m) → ⟦ sub σ e ⟧ γ ≡ ⟦ e ⟧ δ
+sub-⟦⟧-proof σ h (` x)            = h x
+sub-⟦⟧-proof σ h (`λ[x⦂ A ] b)    = cong₂ lam (sub-⟦⟧-proof σ h A) (fun-ext λ x → sub-⟦⟧-proof (extₛ σ) (ext-val h) b)
+sub-⟦⟧-proof σ h (f · a)          = cong₂ app (sub-⟦⟧-proof σ h f) (sub-⟦⟧-proof σ h a)
+sub-⟦⟧-proof σ h (∀[x⦂ A ] B)     = cong₂ Pi (sub-⟦⟧-proof σ h A) (fun-ext λ x → sub-⟦⟧-proof (extₛ σ) (ext-val h) B)
+sub-⟦⟧-proof σ h (`Setω k)        = refl
+sub-⟦⟧-proof σ h (`Setn l)        = cong (λ k → U (fin k)) (sub-⟦⟧-proof σ h l)
+sub-⟦⟧-proof σ h `Level           = refl
+sub-⟦⟧-proof σ h (`lvl l)         = cong fromℕ (sub-⟦⟧-proof σ h l)
+sub-⟦⟧-proof σ h (`latom e)       = cong toℕ (sub-⟦⟧-proof σ h e)
+sub-⟦⟧-proof σ h `lzero           = refl
+sub-⟦⟧-proof σ h (`lsuc l)        = cong suc (sub-⟦⟧-proof σ h l)
+sub-⟦⟧-proof σ h (l₁ `⊔ l₂)       = cong₂ _⊔_ (sub-⟦⟧-proof σ h l₁) (sub-⟦⟧-proof σ h l₂)
+sub-⟦⟧-proof σ h (∃[x⦂ A ] B)     = cong₂ Sig (sub-⟦⟧-proof σ h A) (fun-ext λ x → sub-⟦⟧-proof (extₛ σ) (ext-val h) B)
+sub-⟦⟧-proof σ h (a `, b)         = cong₂ pair (sub-⟦⟧-proof σ h a) (sub-⟦⟧-proof σ h b)
+sub-⟦⟧-proof σ h (`proj₁ p)       = cong fst (sub-⟦⟧-proof σ h p)
+sub-⟦⟧-proof σ h (`proj₂ p)       = cong snd (sub-⟦⟧-proof σ h p)
+sub-⟦⟧-proof σ h (a `≡ b)         = cong₂ Id (sub-⟦⟧-proof σ h a) (sub-⟦⟧-proof σ h b)
+sub-⟦⟧-proof σ h `refl            = refl
+sub-⟦⟧-proof σ h (`subst t e₁ e₂) = sub-⟦⟧-proof σ h e₂
+sub-⟦⟧-proof σ h `Unit            = refl
+sub-⟦⟧-proof σ h `tt              = refl
+sub-⟦⟧-proof σ h `False           = refl
+sub-⟦⟧-proof σ h (`absurd P e)    = refl
+sub-⟦⟧-proof σ h `ℕ               = refl
+sub-⟦⟧-proof σ h `zero            = refl
+sub-⟦⟧-proof σ h (`suc k)         = cong (λ v → fromℕ (suc (toℕ v))) (sub-⟦⟧-proof σ h k)
+sub-⟦⟧-proof σ h (`natrec P z s t) =
+  natrecᵛ-cong (sub-⟦⟧-proof σ h z) (sub-⟦⟧-proof σ h s) (cong toℕ (sub-⟦⟧-proof σ h t))
+
 sub-⟦⟧ : ∀ {s m n} (σ : Sub m n) {γ : Env n} {δ : Env m}
   → (∀ i → ⟦ σ i ⟧ γ ≡ δ i) → (e : Tm s m) → ⟦ sub σ e ⟧ γ ≡ ⟦ e ⟧ δ
-sub-⟦⟧ σ h (` x)            = h x
-sub-⟦⟧ σ h (`λ[x⦂ A ] b)    = cong₂ lam (sub-⟦⟧ σ h A) (fun-ext λ x → sub-⟦⟧ (extₛ σ) (ext-val h) b)
-sub-⟦⟧ σ h (f · a)          = cong₂ app (sub-⟦⟧ σ h f) (sub-⟦⟧ σ h a)
-sub-⟦⟧ σ h (∀[x⦂ A ] B)     = cong₂ Pi (sub-⟦⟧ σ h A) (fun-ext λ x → sub-⟦⟧ (extₛ σ) (ext-val h) B)
-sub-⟦⟧ σ h (`Setω k)        = refl
-sub-⟦⟧ σ h (`Setn l)        = cong (λ k → U (fin k)) (sub-⟦⟧ σ h l)
-sub-⟦⟧ σ h `Level           = refl
-sub-⟦⟧ σ h (`lvl l)         = cong fromℕ (sub-⟦⟧ σ h l)
-sub-⟦⟧ σ h (`latom e)       = cong toℕ (sub-⟦⟧ σ h e)
-sub-⟦⟧ σ h `lzero           = refl
-sub-⟦⟧ σ h (`lsuc l)        = cong suc (sub-⟦⟧ σ h l)
-sub-⟦⟧ σ h (l₁ `⊔ l₂)       = cong₂ _⊔_ (sub-⟦⟧ σ h l₁) (sub-⟦⟧ σ h l₂)
-sub-⟦⟧ σ h (∃[x⦂ A ] B)     = cong₂ Sig (sub-⟦⟧ σ h A) (fun-ext λ x → sub-⟦⟧ (extₛ σ) (ext-val h) B)
-sub-⟦⟧ σ h (a `, b)         = cong₂ pair (sub-⟦⟧ σ h a) (sub-⟦⟧ σ h b)
-sub-⟦⟧ σ h (`proj₁ p)       = cong fst (sub-⟦⟧ σ h p)
-sub-⟦⟧ σ h (`proj₂ p)       = cong snd (sub-⟦⟧ σ h p)
-sub-⟦⟧ σ h (a `≡ b)         = cong₂ Id (sub-⟦⟧ σ h a) (sub-⟦⟧ σ h b)
-sub-⟦⟧ σ h `refl            = refl
-sub-⟦⟧ σ h (`subst t e₁ e₂) = sub-⟦⟧ σ h e₂
-sub-⟦⟧ σ h `Unit            = refl
-sub-⟦⟧ σ h `tt              = refl
-sub-⟦⟧ σ h `False           = refl
-sub-⟦⟧ σ h (`absurd P e)    = refl
-sub-⟦⟧ σ h `ℕ               = refl
-sub-⟦⟧ σ h `zero            = refl
-sub-⟦⟧ σ h (`suc k)         = cong (λ v → fromℕ (suc (toℕ v))) (sub-⟦⟧ σ h k)
-sub-⟦⟧ σ h (`natrec P z s t) =
-  natrecᵛ-cong (sub-⟦⟧ σ h z) (sub-⟦⟧ σ h s) (cong toℕ (sub-⟦⟧ σ h t))
+sub-⟦⟧ σ h e = primEraseEquality (sub-⟦⟧-proof σ h e)
 
 ∈-sub : ∀ {m n} {σ : Sub m n} {γ : Env n} {δ : Env m} (h : ∀ i → ⟦ σ i ⟧ γ ≡ δ i) (A : Term m) {x : V}
   → x ∈ ⟦ sub σ A ⟧ γ → x ∈ ⟦ A ⟧ δ

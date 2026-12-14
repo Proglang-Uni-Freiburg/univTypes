@@ -10,6 +10,7 @@ open import Data.Empty using (⊥; ⊥-elim)
 
 open import univTypes.Specification
 open import univTypes.Foundations.Postulates using (fun-ext)
+open import Agda.Builtin.Equality.Erase using (primEraseEquality)
 open import Data.Fin using (Fin; zero; suc)
 
 --------------------------------------------------------------------------------
@@ -21,7 +22,7 @@ _∘ᵣᵣ_ : ∀ {n₁ n₂ n₃} → Ren n₂ n₃ → Ren n₁ n₂ → Ren n
 
 ext-dist-∘ᵣᵣ : ∀ {n₁ n₂ n₃} (ρ₁ : Ren n₂ n₃) (ρ₂ : Ren n₁ n₂)
   → extᵣ (ρ₁ ∘ᵣᵣ ρ₂) ≡ (extᵣ ρ₁) ∘ᵣᵣ (extᵣ ρ₂)
-ext-dist-∘ᵣᵣ ρ₁ ρ₂ = fun-ext eq
+ext-dist-∘ᵣᵣ ρ₁ ρ₂ = primEraseEquality (fun-ext eq)
   where
     eq : ∀ {n₁ n₂ n₃} {ρ₁ : Ren n₂ n₃} {ρ₂ : Ren n₁ n₂}
       → (x : Fin (suc n₁)) → extᵣ (ρ₁ ∘ᵣᵣ ρ₂) x ≡ (extᵣ ρ₁ ∘ᵣᵣ extᵣ ρ₂) x
@@ -80,7 +81,7 @@ _∘ₛᵣ_ : ∀ {n₁ n₂ n₃} → Sub n₂ n₃ → Ren n₁ n₂ → Sub n
 
 ext-dist-∘ₛᵣ : ∀ {n₁ n₂ n₃} (σ₁ : Sub n₂ n₃) (ρ₂ : Ren n₁ n₂)
   → extₛ (σ₁ ∘ₛᵣ ρ₂) ≡ (extₛ σ₁) ∘ₛᵣ (extᵣ ρ₂)
-ext-dist-∘ₛᵣ _ _ = fun-ext λ{zero → refl; (suc x) → refl }
+ext-dist-∘ₛᵣ _ _ = primEraseEquality (fun-ext λ{zero → refl; (suc x) → refl })
 
 fusion-∘ₛᵣ-proof : ∀ {s n₁ n₂ n₃} (σ₁ : Sub n₂ n₃) (ρ₂ : Ren n₁ n₂) (e : Tm s n₁)
   → sub σ₁ (ren ρ₂ e) ≡ sub (σ₁ ∘ₛᵣ ρ₂) e
@@ -148,7 +149,7 @@ fun-ext-aux₁ ρ σ (suc x) =
 
 ext-dist-∘ᵣₛ : ∀ {n₁ n₂ n₃} (ρ₁ : Ren n₂ n₃) (σ₂ : Sub n₁ n₂)
   → extₛ (ρ₁ ∘ᵣₛ σ₂) ≡ (extᵣ ρ₁) ∘ᵣₛ (extₛ σ₂)
-ext-dist-∘ᵣₛ ρ σ = fun-ext (fun-ext-aux₁ ρ σ) 
+ext-dist-∘ᵣₛ ρ σ = primEraseEquality (fun-ext (fun-ext-aux₁ ρ σ))
 
 fusion-∘ᵣₛ-proof : ∀ {s n₁ n₂ n₃} (ρ₁ : Ren n₂ n₃) (σ₂ : Sub n₁ n₂) (e : Tm s n₁)
   → ren ρ₁ (sub σ₂ e) ≡ sub (ρ₁ ∘ᵣₛ σ₂) e
@@ -222,7 +223,7 @@ fun-ext-aux₂ σ₁ σ₂ (suc x) =
 
 ext-dist-∘ₛₛ : ∀ {n₁ n₂ n₃} (σ₁ : Sub n₂ n₃) (σ₂ : Sub n₁ n₂)
   → extₛ (σ₁ ∘ₛₛ σ₂) ≡ (extₛ σ₁) ∘ₛₛ (extₛ σ₂)
-ext-dist-∘ₛₛ σ₁ σ₂ = fun-ext  (fun-ext-aux₂ σ₁ σ₂)
+ext-dist-∘ₛₛ σ₁ σ₂ = primEraseEquality (fun-ext  (fun-ext-aux₂ σ₁ σ₂))
 
 fusion-∘ₛₛ-proof : ∀ {s n₁ n₂ n₃} (σ₁ : Sub n₂ n₃) (σ₂ : Sub n₁ n₂) (e : Tm s n₁)
   → sub σ₁ (sub σ₂ e) ≡ sub (σ₁ ∘ₛₛ σ₂) e
@@ -266,7 +267,7 @@ idₛ x = ` x
 
 extₛ-idₛ : ∀ {n} →
   extₛ (idₛ {n}) ≡ idₛ {suc n}
-extₛ-idₛ {n} = fun-ext λ{zero → refl; (suc x) → refl}
+extₛ-idₛ {n} = primEraseEquality (fun-ext λ{zero → refl; (suc x) → refl})
 
 sub-id-proof : ∀ {s n} (e : Tm s n)
   → sub idₛ e ≡ e
@@ -317,7 +318,7 @@ wk-0↦-fusion-proof e e' = trans (fusion-∘ₛᵣ-proof (0↦ e) wk e') (trans
 
 swap-0↦-extᵣ : ∀ {m n} (ρ : Ren m n) (e : Term m)
   → (0↦ (ren ρ e)) ∘ₛᵣ (extᵣ ρ)  ≡ ρ ∘ᵣₛ (0↦ e)
-swap-0↦-extᵣ ρ e = fun-ext λ{zero → refl; (suc x) → refl}
+swap-0↦-extᵣ ρ e = primEraseEquality (fun-ext λ{zero → refl; (suc x) → refl})
 
 swap-0↦-extᵣ-fusion-proof : ∀ {s m n} (ρ : Ren m n) (e : Term m) (e' : Tm s (suc m))
   → sub (0↦ (ren ρ e)) (ren (extᵣ ρ) e') ≡ ren ρ (sub (0↦ e) e')
@@ -348,7 +349,7 @@ fun-ext-aux₃ σ e (suc x) =
 
 swap-0↦-extₛ : ∀ {m n} (σ : Sub m n) (e : Term m)
   → (0↦ (sub σ e)) ∘ₛₛ (extₛ σ)  ≡ σ ∘ₛₛ (0↦ e)
-swap-0↦-extₛ σ e = fun-ext (fun-ext-aux₃ σ e)
+swap-0↦-extₛ σ e = primEraseEquality (fun-ext (fun-ext-aux₃ σ e))
 
 swap-0↦-extₛ-fusion-proof : ∀ {s m n} (σ : Sub m n) (e : Term m) (e' : Tm s (suc m))
   → sub (0↦ (sub σ e)) (sub (extₛ σ) e') ≡ sub σ (sub (0↦ e) e')
@@ -368,7 +369,6 @@ swap-0↦-extₛ-fusion-proof σ e e' =
 -- postulate and does not compute; without this, transporting along them (as
 -- subject reduction does) gets stuck, and closed derivations do not evaluate.
 
-open import Agda.Builtin.Equality.Erase using (primEraseEquality)
 
 fusion-∘ᵣᵣ : ∀ {s n₁ n₂ n₃} (ρ₁ : Ren n₂ n₃) (ρ₂ : Ren n₁ n₂) (e : Tm s n₁)
   → ren ρ₁ (ren ρ₂ e) ≡ ren (ρ₁ ∘ᵣᵣ ρ₂) e

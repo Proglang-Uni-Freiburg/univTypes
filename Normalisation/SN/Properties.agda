@@ -173,7 +173,7 @@ ext-wk-0 e = primEraseEquality
          (trans (cong (λ σ → sub σ e) eq) (sub-id e)))
   where
   eq : (0↦ (` zero)) ∘ₛᵣ extᵣ wk ≡ idₛ
-  eq = fun-ext λ { zero → refl ; (suc x) → refl }
+  eq = primEraseEquality (fun-ext λ { zero → refl ; (suc x) → refl })
 
 -- Neutral shapes ------------------------------------------------------------------
 

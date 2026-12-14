@@ -60,7 +60,7 @@ ren-ext-[] ρ σ b u = primEraseEquality
          (ext-[] (ρ ∘ᵣₛ σ) b u))
 
 ext≡ : ∀ {n m} (σ : Sub n m) → extₛ σ ≡ (wk ∘ᵣₛ σ) ▸ ` zero
-ext≡ σ = fun-ext λ { zero → refl ; (suc x) → refl }
+ext≡ σ = primEraseEquality (fun-ext λ { zero → refl ; (suc x) → refl })
 
 sub-[] : ∀ {s n m} (σ : Sub n m) (t : Tm s (suc n)) (e : Term n) → sub σ (t [ e ]) ≡ sub (extₛ σ) t [ sub σ e ]
 sub-[] σ t e = sym (swap-0↦-extₛ-fusion σ e t)

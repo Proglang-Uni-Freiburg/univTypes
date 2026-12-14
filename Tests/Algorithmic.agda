@@ -2,8 +2,9 @@ module univTypes.Tests.Algorithmic where
 
 -- Computational tests for the parts of the algorithm that run inside Agda.
 -- Weak head reduction and conversion consume SN derivations from the
--- fundamental theorem, whose transports use fun-ext and do not compute, so
--- only the checker's syntactic parts are tested here.
+-- fundamental theorem. The equalities those derivations transport along go
+-- through fun-ext, but are erased (primEraseEquality), so they compute on
+-- closed terms (see Examples/Issue for infer-closed run end to end).
 
 open import Data.Fin using (zero; suc)
 open import Data.Maybe using (just; nothing) renaming (map to mapᴹ)

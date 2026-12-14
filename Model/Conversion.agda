@@ -12,6 +12,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 
 open import univTypes.Specification
 open import univTypes.Foundations.Postulates using (fun-ext)
+open import Agda.Builtin.Equality.Erase using (primEraseEquality)
 open import univTypes.Metatheory.Levels.Equality using (~→≋; _≋_)
 open _≋_
 open import univTypes.Model.SetTheory.Interface using (Stratum; fin; ω+)
@@ -119,33 +120,36 @@ lsuc-⊔ℕ : ∀ a b → suc (a ⊔ b) ≡ suc a ⊔ suc b
 lsuc-⊔ℕ a b = refl
 
 -- Meanings are equal for every environment; under binders by fun-ext.
+~-⟦⟧-proof : ∀ {s n} {e e' : Tm s n} → e ~ e' → ∀ (ρ : Env n) → ⟦ e ⟧ ρ ≡ ⟦ e' ⟧ ρ
+~-⟦⟧-proof ~-refl ρ = refl
+~-⟦⟧-proof (~-sym p) ρ = sym (~-⟦⟧-proof p ρ)
+~-⟦⟧-proof (~-trans p q) ρ = trans (~-⟦⟧-proof p ρ) (~-⟦⟧-proof q ρ)
+~-⟦⟧-proof (⊔-assoc {l₁ = a} {b} {c}) ρ = ⊔ℕ-assoc (⟦ a ⟧ ρ) (⟦ b ⟧ ρ) (⟦ c ⟧ ρ)
+~-⟦⟧-proof (⊔-comm {l₁ = a} {b}) ρ = ⊔ℕ-comm (⟦ a ⟧ ρ) (⟦ b ⟧ ρ)
+~-⟦⟧-proof (⊔-idem {l = a}) ρ = ⊔ℕ-idem (⟦ a ⟧ ρ)
+~-⟦⟧-proof (⊔-lzero {l = a}) ρ = ⊔ℕ-identityʳ (⟦ a ⟧ ρ)
+~-⟦⟧-proof (lsuc-⊔ {l₁ = a} {b}) ρ = lsuc-⊔ℕ (⟦ a ⟧ ρ) (⟦ b ⟧ ρ)
+~-⟦⟧-proof (⊔-lsuc {l = a}) ρ = ⊔-lsucℕ (⟦ a ⟧ ρ)
+~-⟦⟧-proof (~-λ q p) ρ = cong₂ lam (~-⟦⟧-proof q ρ) (fun-ext λ x → ~-⟦⟧-proof p (ρ ▹ x))
+~-⟦⟧-proof (~-· p q) ρ = cong₂ app (~-⟦⟧-proof p ρ) (~-⟦⟧-proof q ρ)
+~-⟦⟧-proof (~-∀ p q) ρ = cong₂ Pi (~-⟦⟧-proof p ρ) (fun-ext λ x → ~-⟦⟧-proof q (ρ ▹ x))
+~-⟦⟧-proof (~-Setn p) ρ = cong (λ k → U (fin k)) (~-⟦⟧-proof p ρ)
+~-⟦⟧-proof (~-lvl p) ρ = cong fromℕ (~-⟦⟧-proof p ρ)
+~-⟦⟧-proof (~-latom p) ρ = cong toℕ (~-⟦⟧-proof p ρ)
+~-⟦⟧-proof (~-lsuc p) ρ = cong suc (~-⟦⟧-proof p ρ)
+~-⟦⟧-proof (~-⊔ p q) ρ = cong₂ _⊔_ (~-⟦⟧-proof p ρ) (~-⟦⟧-proof q ρ)
+~-⟦⟧-proof (~-∃ p q) ρ = cong₂ Sig (~-⟦⟧-proof p ρ) (fun-ext λ x → ~-⟦⟧-proof q (ρ ▹ x))
+~-⟦⟧-proof (~-, p q) ρ = cong₂ pair (~-⟦⟧-proof p ρ) (~-⟦⟧-proof q ρ)
+~-⟦⟧-proof (~-proj₁ p) ρ = cong fst (~-⟦⟧-proof p ρ)
+~-⟦⟧-proof (~-proj₂ p) ρ = cong snd (~-⟦⟧-proof p ρ)
+~-⟦⟧-proof (~-≡ p q) ρ = cong₂ Id (~-⟦⟧-proof p ρ) (~-⟦⟧-proof q ρ)
+~-⟦⟧-proof (~-subst p q r) ρ = ~-⟦⟧-proof r ρ
+~-⟦⟧-proof (~-suc p) ρ = cong (λ v → fromℕ (suc (toℕ v))) (~-⟦⟧-proof p ρ)
+~-⟦⟧-proof (~-absurd p q) ρ = refl
+~-⟦⟧-proof (~-natrec a b c d) ρ = natrecᵛ-cong (~-⟦⟧-proof b ρ) (~-⟦⟧-proof c ρ) (cong toℕ (~-⟦⟧-proof d ρ))
+
 ~-⟦⟧ : ∀ {s n} {e e' : Tm s n} → e ~ e' → ∀ (ρ : Env n) → ⟦ e ⟧ ρ ≡ ⟦ e' ⟧ ρ
-~-⟦⟧ ~-refl ρ = refl
-~-⟦⟧ (~-sym p) ρ = sym (~-⟦⟧ p ρ)
-~-⟦⟧ (~-trans p q) ρ = trans (~-⟦⟧ p ρ) (~-⟦⟧ q ρ)
-~-⟦⟧ (⊔-assoc {l₁ = a} {b} {c}) ρ = ⊔ℕ-assoc (⟦ a ⟧ ρ) (⟦ b ⟧ ρ) (⟦ c ⟧ ρ)
-~-⟦⟧ (⊔-comm {l₁ = a} {b}) ρ = ⊔ℕ-comm (⟦ a ⟧ ρ) (⟦ b ⟧ ρ)
-~-⟦⟧ (⊔-idem {l = a}) ρ = ⊔ℕ-idem (⟦ a ⟧ ρ)
-~-⟦⟧ (⊔-lzero {l = a}) ρ = ⊔ℕ-identityʳ (⟦ a ⟧ ρ)
-~-⟦⟧ (lsuc-⊔ {l₁ = a} {b}) ρ = lsuc-⊔ℕ (⟦ a ⟧ ρ) (⟦ b ⟧ ρ)
-~-⟦⟧ (⊔-lsuc {l = a}) ρ = ⊔-lsucℕ (⟦ a ⟧ ρ)
-~-⟦⟧ (~-λ q p) ρ = cong₂ lam (~-⟦⟧ q ρ) (fun-ext λ x → ~-⟦⟧ p (ρ ▹ x))
-~-⟦⟧ (~-· p q) ρ = cong₂ app (~-⟦⟧ p ρ) (~-⟦⟧ q ρ)
-~-⟦⟧ (~-∀ p q) ρ = cong₂ Pi (~-⟦⟧ p ρ) (fun-ext λ x → ~-⟦⟧ q (ρ ▹ x))
-~-⟦⟧ (~-Setn p) ρ = cong (λ k → U (fin k)) (~-⟦⟧ p ρ)
-~-⟦⟧ (~-lvl p) ρ = cong fromℕ (~-⟦⟧ p ρ)
-~-⟦⟧ (~-latom p) ρ = cong toℕ (~-⟦⟧ p ρ)
-~-⟦⟧ (~-lsuc p) ρ = cong suc (~-⟦⟧ p ρ)
-~-⟦⟧ (~-⊔ p q) ρ = cong₂ _⊔_ (~-⟦⟧ p ρ) (~-⟦⟧ q ρ)
-~-⟦⟧ (~-∃ p q) ρ = cong₂ Sig (~-⟦⟧ p ρ) (fun-ext λ x → ~-⟦⟧ q (ρ ▹ x))
-~-⟦⟧ (~-, p q) ρ = cong₂ pair (~-⟦⟧ p ρ) (~-⟦⟧ q ρ)
-~-⟦⟧ (~-proj₁ p) ρ = cong fst (~-⟦⟧ p ρ)
-~-⟦⟧ (~-proj₂ p) ρ = cong snd (~-⟦⟧ p ρ)
-~-⟦⟧ (~-≡ p q) ρ = cong₂ Id (~-⟦⟧ p ρ) (~-⟦⟧ q ρ)
-~-⟦⟧ (~-subst p q r) ρ = ~-⟦⟧ r ρ
-~-⟦⟧ (~-suc p) ρ = cong (λ v → fromℕ (suc (toℕ v))) (~-⟦⟧ p ρ)
-~-⟦⟧ (~-absurd p q) ρ = refl
-~-⟦⟧ (~-natrec a b c d) ρ = natrecᵛ-cong (~-⟦⟧ b ρ) (~-⟦⟧ c ρ) (cong toℕ (~-⟦⟧ d ρ))
+~-⟦⟧ p ρ = primEraseEquality (~-⟦⟧-proof p ρ)
 
 -- Well-denotedness is invariant, in both directions at once (~-sym).
 infix 4 _⇔_

@@ -12,6 +12,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 
 open import univTypes.Specification
 open import univTypes.Foundations.Postulates using (fun-ext)
+open import Agda.Builtin.Equality.Erase using (primEraseEquality)
 open import univTypes.Metatheory.Confluence.Conversion
   using (≈-refl; ≈-sym; ≈-trans; ≈-∀; ≈-∃; ≈-sub; ≈-ext; _≈ᶜ_; ≈-Setn; ≈-⊔)
 open import univTypes.Metatheory.Typing.Inversion
@@ -192,9 +193,9 @@ module _ {n} (P : Term n) (ρ : Env n) (wP : WD P ρ) (domP : dom (⟦ P ⟧ ρ)
           , ⟨ ⟨ tt , x∈ ⟩ , subst (fromℕ (suc (toℕ x)) ∈_) (sym (trans (cong dom (wk²-⟦⟧ x y)) domP)) fromℕ-∈ ⟩ ⟩) ⟩) ⟩
 
   Step-⟦⟧ : ⟦ Step P ⟧ ρ ≡ Pi ω (λ x → Pi (app (⟦ P ⟧ ρ) x) (λ _ → app (⟦ P ⟧ ρ) (fromℕ (suc (toℕ x)))))
-  Step-⟦⟧ = cong (Pi ω) (fun-ext λ x →
+  Step-⟦⟧ = primEraseEquality (cong (Pi ω) (fun-ext λ x →
     cong₂ Pi (cong (λ v → app v x) (wk-⟦⟧ P ρ x))
-             (fun-ext λ y → cong (λ v → app v (fromℕ (suc (toℕ x)))) (wk²-⟦⟧ x y)))
+             (fun-ext λ y → cong (λ v → app v (fromℕ (suc (toℕ x)))) (wk²-⟦⟧ x y))))
 
   -- The recursion, at every stage.
   natrec-∈ : ∀ {z s : V}
