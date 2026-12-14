@@ -30,6 +30,10 @@ open import univTypes.Normalisation.SN.Strong public
 open import univTypes.Normalisation.Canonicity public
   using (canonicity; canonicity-ℕ; ⌜_⌝)
 
+-- Algorithmic typing: lazy conversion and a sound, terminating checker.
+open import univTypes.Algorithmic.Conversion public using (conv)
+open import univTypes.Algorithmic.Checker public using (infer-closed; check-closed)
+
 -- Consistency relative to a model of set theory: Consistency S has
 -- no-False, no-0≡1 and no-∀A→A for every instance S of the set-theory interface.
 open import univTypes.Model.SetTheory.Interface public using (SetTheory)

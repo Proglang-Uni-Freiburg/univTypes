@@ -3,6 +3,10 @@ module univTypes.Everything where
 -- Imports every module of the project, so that typechecking this file
 -- typechecks everything. CI checks that this list is complete.
 
+import univTypes.Algorithmic.Checker
+import univTypes.Algorithmic.Conversion
+import univTypes.Algorithmic.Sorts
+import univTypes.Algorithmic.Strengthening
 import univTypes.Examples.Issue
 import univTypes.Foundations.Equality
 import univTypes.Foundations.Postulates
@@ -56,6 +60,7 @@ import univTypes.Specification.Substitution
 import univTypes.Specification.Syntax
 import univTypes.Specification.Typing
 import univTypes.Specification.Values
+import univTypes.Tests.Algorithmic
 import univTypes.Tests.LevelEquality
 import univTypes.Tests.LevelNormalForm
 import univTypes.Tests.Nat

@@ -161,3 +161,18 @@ uninhabited. Relative to ZFC with ω·2 inaccessibles.
       (`Model/SetTheory/Mathlib.agda`) plus Grothendieck's universe axiom.
 - [x] **Consistency**: no closed term of `False`, of `zero ≡ suc zero` or of
       `∀ (A : Set) → A` (`Model/Consistency.agda`).
+
+## Algorithmic typing (branch `algorithmic`)
+
+- [x] **Lazy conversion**: `conv : SN a → SN b → Dec (a ≈ b)`, weak head
+      reduction plus head comparison, levels by the normaliser
+      (`Algorithmic/Conversion.agda`).
+- [x] **Bidirectional checker**: sound by construction, terminating, weak
+      head reduction of types only (`Algorithmic/Checker.agda`).
+- [ ] **Completeness** of the checker against declarative typing (needs
+      uniqueness of types up to conversion and cumulativity, and a decision
+      on lifting `Setω k` to `Setω (k+1)`).
+- [ ] **Running the checker** inside Agda: make the transports in the
+      fundamental theorem computational (pointwise lemmas instead of
+      `fun-ext`), so that the SN derivations reduce.
+
