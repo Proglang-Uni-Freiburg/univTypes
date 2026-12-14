@@ -51,11 +51,11 @@ jobs:
           sed -n 's/^import //p' Everything.agda | LC_ALL=C sort > actual
           diff -u expected actual || { echo "Everything.agda is out of date"; exit 1; }
 
-      - name: Check that Axioms.agda contains the only postulates
+      - name: Check that Foundations/Postulates.agda contains the only postulates
         working-directory: univTypes
         run: |
           bad=$(grep -rlE '^\s*postulate|TERMINATING|NO_POSITIVITY_CHECK|NO_UNIVERSE_CHECK|trustMe' \
-                  --include='*.agda' . | grep -v 'Specification/Axioms\.agda$' || true)
+                  --include='*.agda' . | grep -v 'Foundations/Postulates\.agda$' || true)
           if [ -n "$bad" ]; then echo "Unsafe constructs found in:"; echo "$bad"; exit 1; fi
 
       # Run from the parent directory: Agda resolves `univTypes.…` relative to it.

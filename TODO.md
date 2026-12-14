@@ -151,13 +151,13 @@ uninhabited. Relative to ZFC with ω·2 inaccessibles.
       witness `W ≈ T` with `⟦e⟧ ρ ∈ ⟦W⟧ ρ` (`Model/Soundness.agda`).
 - [x] **ZF axioms**: the set theory is con-leche's (ZF with Grothendieck
       universes, here along the ω·2 strata, and classical logic as `em`);
-      the model's operations are derived from it (`Model/ZF.agda`,
-      `Model/FromZF.agda`, `Model/ConsistencyZF.agda`).
+      the model's operations are derived from it (`Model/SetTheory/ZF.agda`,
+      `Model/SetTheory/Instances/FromZF.agda`, `Model/Consistency/Instances.agda`).
 - [x] **Published set theories**: ZFC with Grothendieck's universe axiom
-      (`Model/Grothendieck.agda`) and Tarski–Grothendieck set theory
-      (`Model/TarskiGrothendieck.agda`), each deriving the ZF record;
+      (`Model/SetTheory/ZFCU.agda`) and Tarski–Grothendieck set theory
+      (`Model/SetTheory/TG.agda`), each deriving the ZF record;
       Tarski universes are shown to be Grothendieck universes without
-      choice (`Model/FromTarski.agda`); the rules of Mathlib's `ZFSet`
-      (`Model/Mathlib.agda`) plus Grothendieck's universe axiom.
+      choice (`Model/SetTheory/Instances/FromTarski.agda`); the rules of Mathlib's `ZFSet`
+      (`Model/SetTheory/Mathlib.agda`) plus Grothendieck's universe axiom.
 - [x] **Consistency**: no closed term of `False`, of `zero ≡ suc zero` or of
       `∀ (A : Set) → A` (`Model/Consistency.agda`).

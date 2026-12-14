@@ -1,4 +1,4 @@
-module univTypes.Decidability.LogRel.LevelValue where
+module univTypes.Normalisation.LogRel.LevelValue where
 
 open import Data.Nat using (ℕ; zero; suc; _⊔_)
 open import Data.Nat.Properties using (m≤n⇒m⊔n≡n; n≤1+n)
@@ -8,13 +8,13 @@ open import Data.Product using (Σ; _×_; ∃-syntax) renaming (_,_ to ⟨_,_⟩
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; cong₂; subst)
 
 open import univTypes.Specification
-open import univTypes.Metatheory.Substitution using (wk-extᵣ-fusion; fusion-∘ᵣᵣ; _∘ᵣᵣ_)
+open import univTypes.Metatheory.Syntax.Substitution using (wk-extᵣ-fusion; fusion-∘ᵣᵣ; _∘ᵣᵣ_)
 open import univTypes.Metatheory.Confluence.Conversion using (↪~*-map; ↪-ren; ≈-ren)
 open import univTypes.Metatheory.Confluence.Modulo using (confluence-modulo; ↪*→↪~*)
 open import univTypes.Metatheory.Levels.Equality using (~-ren)
-open import univTypes.Decidability.NormalForms using (~-Value; Value-↪~*)
-open import univTypes.Decidability.SN.Inductive using (SN; nf)
-open import univTypes.Decidability.SN.Properties using (SN-ren; ren-id')
+open import univTypes.Normalisation.NormalForms using (~-Value; Value-↪~*)
+open import univTypes.Normalisation.SN.Inductive using (SN; nf)
+open import univTypes.Normalisation.SN.Properties using (SN-ren; ren-id')
 
 -- Semantic values of level expressions, for the strata of universes.
 --

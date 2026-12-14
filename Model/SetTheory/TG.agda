@@ -1,10 +1,10 @@
-module univTypes.Model.TarskiGrothendieck where
+module univTypes.Model.SetTheory.TG where
 
 open import Data.Product using (Σ; _×_)
 open import Data.Sum using (_⊎_)
 open import Relation.Binary.PropositionalEquality using (_≡_)
 
-open import univTypes.Model.Grothendieck using (ZFBase)
+open import univTypes.Model.SetTheory.ZFCU using (ZFBase)
 
 -- Tarski–Grothendieck set theory: ZF plus Tarski's Axiom A (A. Tarski,
 -- Über unerreichbare Kardinalzahlen, Fund. Math. 30, 1938), the foundation
@@ -15,8 +15,8 @@ open import univTypes.Model.Grothendieck using (ZFBase)
 --   * for every member, U has a member containing all its subsets,
 --   * every subset of U is a member of U or equinumerous with U.
 -- Equinumerosity is witnessed by an Agda-level function, as in con-leche
--- (it keeps ordered pairs out of the axioms). Model/FromTarski derives
--- Grothendieck's universe axiom (Model/Grothendieck) from this.
+-- (it keeps ordered pairs out of the axioms). Model/SetTheory/Instances/FromTarski derives
+-- Grothendieck's universe axiom (Model/SetTheory/ZFCU) from this.
 
 module _ (B : ZFBase) where
   open ZFBase B

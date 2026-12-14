@@ -1,11 +1,11 @@
-module univTypes.Decidability.LogRel.Lift where
+module univTypes.Normalisation.LogRel.Lift where
 
 open import Data.Product using (Σ; _×_) renaming (_,_ to ⟨_,_⟩)
 
 open import univTypes.Specification
 open import univTypes.Metatheory.Confluence.Conversion using (≈-sym; ≈-trans)
-open import univTypes.Decidability.SN.Properties using (idᵣ)
-open import univTypes.Decidability.LogRel.Core
+open import univTypes.Normalisation.SN.Properties using (idᵣ)
+open import univTypes.Normalisation.LogRel.Core
 
 -- Cumulativity of the relation: an embedding of the universes of one kit
 -- into another (with the same members) lifts every reducible type, with the

@@ -1,4 +1,4 @@
-module univTypes.Decidability.SN.Properties where
+module univTypes.Normalisation.SN.Properties where
 
 open import Data.Empty using (⊥)
 open import Data.Maybe using (just; nothing)
@@ -7,13 +7,14 @@ open import Data.Fin using (Fin; zero; suc)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; cong₂; subst)
 
 open import univTypes.Specification
-open import univTypes.Metatheory.Substitution
+open import univTypes.Foundations.Postulates using (fun-ext)
+open import univTypes.Metatheory.Syntax.Substitution
   using (swap-0↦-extᵣ-fusion; fusion-∘ₛᵣ; _∘ₛᵣ_; sub-id; idₛ)
 open import univTypes.Metatheory.Confluence.Conversion using (↪*→≈)
 open import univTypes.Metatheory.Levels.Equality using (~-ren; ~→≋; _≋_)
 open _≋_
 open import univTypes.Metatheory.Typing.Progress using (head; ↪~*-head)
-open import univTypes.Decidability.SN.Inductive
+open import univTypes.Normalisation.SN.Inductive
 
 -- Weak head reduction sequences ---------------------------------------------------
 

@@ -1,6 +1,6 @@
-open import univTypes.Model.ZF using (ZF)
+open import univTypes.Model.SetTheory.ZF using (ZF)
 
-module univTypes.Model.FromZF (Z : ZF) where
+module univTypes.Model.SetTheory.Instances.FromZF (Z : ZF) where
 
 open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Nat using (ℕ; zero; suc; _<_; _≤_; s≤s; z≤n)
@@ -11,10 +11,10 @@ open import Relation.Binary using (tri<; tri≈; tri>)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂)
 open import Relation.Nullary using (¬_)
 
-open import univTypes.Model.SetTheory using (SetTheory; Stratum; fin; ω+; _≤ˢ_; _<ˢ_; fin≤; finω; ω≤; fin<; ω<)
+open import univTypes.Model.SetTheory.Interface using (SetTheory; Stratum; fin; ω+; _≤ˢ_; _<ˢ_; fin≤; finω; ω≤; fin<; ω<)
 open ZF Z
 
--- The operations of Model/SetTheory, built from the ZF axioms (classically,
+-- The operations of Model/SetTheory/Interface, built from the ZF axioms (classically,
 -- via em). Functions are sets of Kuratowski pairs, numbers von Neumann
 -- numerals, and the universes are the given Grothendieck universes.
 

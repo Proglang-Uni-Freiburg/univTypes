@@ -1,17 +1,17 @@
-open import univTypes.Model.Mathlib using (Mathlib)
+open import univTypes.Model.SetTheory.Mathlib using (Mathlib)
 
-module univTypes.Model.FromMathlib (M : Mathlib) where
+module univTypes.Model.SetTheory.Instances.FromMathlib (M : Mathlib) where
 
 open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Product using (Σ; _×_; proj₁; proj₂) renaming (_,_ to ⟨_,_⟩)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; subst)
 
-open import univTypes.Model.Grothendieck using (ZFBase)
+open import univTypes.Model.SetTheory.ZFCU using (ZFBase)
 
 open Mathlib M
 
--- The base ZF axioms (Model/Grothendieck) from Mathlib's ZFSet rules:
+-- The base ZF axioms (Model/SetTheory/ZFCU) from Mathlib's ZFSet rules:
 -- pairs are `insert a {b}` as in Mathlib, and ω is the least inductive
 -- subset of Mathlib's omega (Mathlib states only that omega is
 -- inductive; our induction principle is carved out by separation).

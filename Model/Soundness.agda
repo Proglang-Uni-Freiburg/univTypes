@@ -1,4 +1,4 @@
-open import univTypes.Model.SetTheory using (SetTheory)
+open import univTypes.Model.SetTheory.Interface using (SetTheory)
 
 module univTypes.Model.Soundness (S : SetTheory) where
 
@@ -11,19 +11,20 @@ open import Data.Unit using (⊤; tt)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂)
 
 open import univTypes.Specification
+open import univTypes.Foundations.Postulates using (fun-ext)
 open import univTypes.Metatheory.Confluence.Conversion
   using (≈-refl; ≈-sym; ≈-trans; ≈-∀; ≈-∃; ≈-sub; ≈-ext; _≈ᶜ_; ≈-Setn; ≈-⊔)
 open import univTypes.Metatheory.Typing.Inversion
   using (↪~*-∀-shape; ↪~*-∃-shape; ↪~*-≡-shape; ↪~*-Setn-shape; ↪~*-Setω-shape)
 open import univTypes.Metatheory.Levels.Equality using (~→≋; _≋_)
 open _≋_
-open import univTypes.Model.SetTheory using (Stratum; fin; ω+; fin≤; finω; ω≤; fin<; ω<)
+open import univTypes.Model.SetTheory.Interface using (Stratum; fin; ω+; fin≤; finω; ω≤; fin<; ω<)
 open SetTheory S
 open import univTypes.Model.Interpretation S
 open import univTypes.Model.Conversion S
 
 -- Soundness of typing for the set-theoretic model, up to conversion (as
--- the fundamental theorem of Decidability/): a well-typed term is
+-- the fundamental theorem of Normalisation/): a well-typed term is
 -- well-denoted and its meaning is a member of the meaning of some
 -- well-denoted witness W ≈ T. The witness is syntactic, so it does not
 -- depend on the environment. Typing does not make types well-denoted

@@ -1,4 +1,4 @@
-module univTypes.Decidability.Statement where
+module univTypes.Normalisation.Statement where
 
 open import Data.Nat using (ℕ)
 open import Data.Product using (∃-syntax; _×_)

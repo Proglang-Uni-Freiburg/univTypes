@@ -1,4 +1,4 @@
-module univTypes.Decidability.Fundamental where
+module univTypes.Normalisation.Fundamental where
 
 open import Data.Nat using (ℕ; zero; suc; _⊔_)
 open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m)
@@ -8,7 +8,8 @@ open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; subst)
 
 open import univTypes.Specification
-open import univTypes.Metatheory.Substitution
+open import univTypes.Foundations.Postulates using (fun-ext)
+open import univTypes.Metatheory.Syntax.Substitution
   using (_∘ᵣₛ_; _∘ₛₛ_; fusion-∘ᵣₛ; fusion-∘ₛᵣ; fusion-∘ₛₛ; ext-dist-∘ᵣₛ; swap-0↦-extₛ-fusion;
          wk-0↦-fusion; idₛ; sub-id)
 open import univTypes.Metatheory.Confluence.Conversion
@@ -16,13 +17,13 @@ open import univTypes.Metatheory.Confluence.Conversion
 open import univTypes.Metatheory.Typing.Inversion using (invert-≈-∀; invert-≈-∃; invert-≈-≡)
 open import univTypes.Metatheory.Typing.Substitution using (natrec-step; natrec-step-sub)
 open import univTypes.Metatheory.Typing.SubjectReduction using (natrec-suc-type)
-open import univTypes.Decidability.Statement using (⊢_; ⊢∅; ⊢,; Normalisation; Normalisationₗ; Decidable-≈; Decidable-≈ₗ)
-open import univTypes.Decidability.SN.Inductive
-open import univTypes.Decidability.SN.Properties
-open import univTypes.Decidability.LogRel.LevelValue
-open import univTypes.Decidability.LogRel.Core
-open import univTypes.Decidability.LogRel.Universes
-open import univTypes.Decidability.Decision
+open import univTypes.Normalisation.Statement using (⊢_; ⊢∅; ⊢,; Normalisation; Normalisationₗ; Decidable-≈; Decidable-≈ₗ)
+open import univTypes.Normalisation.SN.Inductive
+open import univTypes.Normalisation.SN.Properties
+open import univTypes.Normalisation.LogRel.LevelValue
+open import univTypes.Normalisation.LogRel.Core
+open import univTypes.Normalisation.LogRel.Universes
+open import univTypes.Normalisation.Decision
   using (SNᵢ→Normalisation; SNᵢₗ→Normalisationₗ; SNᵢ→Decidable-≈; SNᵢₗ→Decidable-≈ₗ)
 
 open R∞

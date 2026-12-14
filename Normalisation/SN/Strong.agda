@@ -1,4 +1,4 @@
-module univTypes.Decidability.SN.Strong where
+module univTypes.Normalisation.SN.Strong where
 
 open import Data.Empty using (⊥-elim)
 open import Data.Nat using (ℕ; suc)
@@ -8,11 +8,11 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import univTypes.Specification
 open import univTypes.Metatheory.Confluence.Conversion using (↪-sub)
 open import univTypes.Metatheory.Confluence.Parallel using (↪ₚ→↪*; ↪ₚσ-[]; ↪ₚ-refl; ↪→↪ₚ)
-open import univTypes.Decidability.Statement
+open import univTypes.Normalisation.Statement
   using (StrongNormalisation; StrongNormalisationₗ) renaming (SN to SNᵃ; sn to accᵃ)
-import univTypes.Decidability.SN.Inductive as I
-open import univTypes.Decidability.SN.Properties using (Spine; ↪-Spine; SNe→Spine)
-open import univTypes.Decidability.Fundamental using (sn-wt; sn-wtₗ)
+import univTypes.Normalisation.SN.Inductive as I
+open import univTypes.Normalisation.SN.Properties using (Spine; ↪-Spine; SNe→Spine)
+open import univTypes.Normalisation.Fundamental using (sn-wt; sn-wtₗ)
 
 -- Strong normalisation in the classical sense: every reduction sequence from
 -- a well-typed term (or well-formed level) is finite. The inductive SN of

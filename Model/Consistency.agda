@@ -1,4 +1,4 @@
-open import univTypes.Model.SetTheory using (SetTheory)
+open import univTypes.Model.SetTheory.Interface using (SetTheory)
 
 module univTypes.Model.Consistency (S : SetTheory) where
 
@@ -12,7 +12,7 @@ open import Relation.Nullary using (¬_)
 
 open import univTypes.Specification
 open import univTypes.Metatheory.Confluence.Conversion using (≈-sym)
-open import univTypes.Model.SetTheory using (fin)
+open import univTypes.Model.SetTheory.Interface using (fin)
 open SetTheory S
 open import univTypes.Model.Interpretation S
 open import univTypes.Model.Conversion S

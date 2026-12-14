@@ -1,4 +1,4 @@
-module univTypes.Specification.Axioms where
+module univTypes.Foundations.Postulates where
 
 open import Relation.Binary.PropositionalEquality using (_≡_)
 

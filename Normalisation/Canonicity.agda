@@ -1,4 +1,4 @@
-module univTypes.Decidability.Canonicity where
+module univTypes.Normalisation.Canonicity where
 
 open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Maybe using (just)
@@ -12,8 +12,8 @@ open import univTypes.Metatheory.Typing.Inversion using (invert-⊢suc)
 open import univTypes.Metatheory.Typing.SubjectReduction using (subject-reduction)
 open import univTypes.Metatheory.Typing.Progress using (Head; head; Canonical; canonical)
 open Canonical
-open import univTypes.Decidability.Statement using (⊢∅)
-open import univTypes.Decidability.Fundamental using (normalisation)
+open import univTypes.Normalisation.Statement using (⊢∅)
+open import univTypes.Normalisation.Fundamental using (normalisation)
 
 -- Canonicity: a closed well-typed term reduces to an introduction form of
 -- its type. It follows from normalisation and subject reduction, since a

@@ -1,4 +1,4 @@
-module univTypes.Util.Equality where
+module univTypes.Foundations.Equality where
 
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 

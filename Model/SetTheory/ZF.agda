@@ -1,4 +1,4 @@
-module univTypes.Model.ZF where
+module univTypes.Model.SetTheory.ZF where
 
 open import Data.Empty using (⊥)
 open import Data.Product using (Σ; _×_)
@@ -8,7 +8,7 @@ open import Relation.Nullary using (¬_)
 
 open import Data.Nat using (ℕ; suc)
 
-open import univTypes.Model.SetTheory using (Stratum; fin; ω+)
+open import univTypes.Model.SetTheory.Interface using (Stratum; fin; ω+)
 
 -- Zermelo–Fraenkel set theory with a chain of Grothendieck universes, as
 -- an interface, following con-leche's `SetTheory` class: the ZF axioms
@@ -16,7 +16,7 @@ open import univTypes.Model.SetTheory using (Stratum; fin; ω+)
 -- meta-level functions, regularity, infinity) and universes that are
 -- transitive and closed under the set-forming operations. As in con-leche,
 -- the empty set is not an axiom: it follows from regularity, applied to a
--- nonempty transitive universe (Model/FromZF).
+-- nonempty transitive universe (Model/SetTheory/Instances/FromZF).
 --
 -- Two differences to con-leche:
 --   * the universes are indexed by our strata (order type ω·2: Set k and
@@ -30,7 +30,7 @@ open import univTypes.Model.SetTheory using (Stratum; fin; ω+)
 --
 -- The intended model: V the sets of ZFC with ω·2 inaccessible cardinals
 -- κ₀ < κ₁ < … < κ_ω < …, univ (fin k) = V_{κ_k}, univ (ω+ m) = V_{κ_{ω+m}}.
--- Model/FromZF derives the operations of Model/SetTheory from these axioms.
+-- Model/SetTheory/Instances/FromZF derives the operations of Model/SetTheory/Interface from these axioms.
 
 record ZF : Set₁ where
   infix 4 _∈_

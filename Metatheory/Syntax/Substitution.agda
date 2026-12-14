@@ -1,4 +1,4 @@
-module univTypes.Metatheory.Substitution where
+module univTypes.Metatheory.Syntax.Substitution where
 
 open import Data.Product
 open import Data.Sum
@@ -9,6 +9,7 @@ open import Relation.Nullary using (¬_)
 open import Data.Empty using (⊥; ⊥-elim)
 
 open import univTypes.Specification
+open import univTypes.Foundations.Postulates using (fun-ext)
 open import Data.Fin using (Fin; zero; suc)
 
 --------------------------------------------------------------------------------

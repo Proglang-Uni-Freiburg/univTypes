@@ -1,4 +1,4 @@
-module univTypes.Model.Mathlib where
+module univTypes.Model.SetTheory.Mathlib where
 
 open import Data.Product using (Σ; _×_)
 open import Data.Sum using (_⊎_)
@@ -20,7 +20,7 @@ open import Relation.Nullary using (¬_)
 --     a Set ranging over Sets, and `range id` would be Russell's set.
 --
 -- Mathlib's ZFSet.{u} has no universes inside it (con-leche adds them by
--- assuming inaccessibles); Model/FromMathlib derives the base axioms, and
+-- assuming inaccessibles); Model/SetTheory/Instances/FromMathlib derives the base axioms, and
 -- the chain comes from Grothendieck's universe axiom on top.
 
 infix 3 _↔_

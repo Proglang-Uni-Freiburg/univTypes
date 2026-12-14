@@ -9,7 +9,7 @@ open import Relation.Nullary using (¬_)
 open import Data.Empty using (⊥; ⊥-elim)
 
 open import univTypes.Specification
-open import univTypes.Metatheory.Substitution using (swap-0↦-extᵣ-fusion; swap-0↦-extₛ-fusion)
+open import univTypes.Metatheory.Syntax.Substitution using (swap-0↦-extᵣ-fusion; swap-0↦-extₛ-fusion)
 open import Data.Fin using (Fin; zero; suc)
 
 --------------------------------------------------------------------------------

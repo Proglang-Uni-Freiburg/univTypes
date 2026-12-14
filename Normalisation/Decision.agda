@@ -1,4 +1,4 @@
-module univTypes.Decidability.Decision where
+module univTypes.Normalisation.Decision where
 
 open import Data.Product using (∃-syntax; _×_) renaming (_,_ to ⟨_,_⟩)
 open import Data.Sum using (inj₁; inj₂)
@@ -10,9 +10,9 @@ open import univTypes.Metatheory.Confluence.Modulo using (↪*→↪~*; ~→↪~
 open import univTypes.Metatheory.Typing.Progress using (progress; progressₗ)
 open import univTypes.Metatheory.Typing.SubjectReduction using (subject-reduction; subject-reductionₗ)
 open import univTypes.Metatheory.Levels.Decision using (_~?_)
-open import univTypes.Decidability.Statement
-open import univTypes.Decidability.NormalForms using (≈-Value)
-import univTypes.Decidability.SN.Inductive as I
+open import univTypes.Normalisation.Statement
+open import univTypes.Normalisation.NormalForms using (≈-Value)
+import univTypes.Normalisation.SN.Inductive as I
 
 -- The reductions of the proof, independent of how normalisation is proven:
 --   strong normalisation → normalisation → normalisation up to ~

@@ -10,7 +10,7 @@ open import Data.Empty using (⊥; ⊥-elim)
 
 open import univTypes.Specification
 open import univTypes.Metatheory.Confluence.Conversion using (≈-ren; ≈-sub; ≡→≈)
-open import univTypes.Metatheory.Substitution using (wk-extᵣ-fusion; swap-0↦-extᵣ-fusion; wk-extₛ-fusion; swap-0↦-extₛ-fusion; wk-0↦-fusion)
+open import univTypes.Metatheory.Syntax.Substitution using (wk-extᵣ-fusion; swap-0↦-extᵣ-fusion; wk-extₛ-fusion; swap-0↦-extₛ-fusion; wk-0↦-fusion)
 
 open import Data.Fin using (Fin; zero; suc)
 

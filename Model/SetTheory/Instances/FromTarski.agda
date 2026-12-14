@@ -1,6 +1,6 @@
-open import univTypes.Model.TarskiGrothendieck using (TG; TarskiAxiom; IsTarski; Equinumerous)
+open import univTypes.Model.SetTheory.TG using (TG; TarskiAxiom; IsTarski; Equinumerous)
 
-module univTypes.Model.FromTarski (T : TG) where
+module univTypes.Model.SetTheory.Instances.FromTarski (T : TG) where
 
 open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Product using (Σ; _×_; proj₁; proj₂) renaming (_,_ to ⟨_,_⟩)
@@ -8,7 +8,7 @@ open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; cong; subst) renaming (trans to ≡-trans)
 open import Relation.Nullary using (¬_)
 
-open import univTypes.Model.Grothendieck using (ZFCU; ZFBase; UniverseAxiom; IsUniverse)
+open import univTypes.Model.SetTheory.ZFCU using (ZFCU; ZFBase; UniverseAxiom; IsUniverse)
 
 open TG T
 open ZFBase base
@@ -22,7 +22,7 @@ open TarskiAxiom ta
 --     form a member Y of U with ⋃ Y = U, so Y ∈ y ∈ Y (regularity);
 --   * pairs: an image of the two-element set 𝒫 (𝒫 ∅).
 -- Hence Tarski–Grothendieck set theory gives Grothendieck's universe
--- axiom (Model/Grothendieck), and with it our ZF record.
+-- axiom (Model/SetTheory/ZFCU), and with it our ZF record.
 
 private
   sng : V → V

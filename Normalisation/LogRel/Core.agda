@@ -1,4 +1,4 @@
-module univTypes.Decidability.LogRel.Core where
+module univTypes.Normalisation.LogRel.Core where
 
 open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Maybe using (Maybe; just; nothing)
@@ -9,14 +9,14 @@ open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; subst)
 
 open import univTypes.Specification
-open import univTypes.Metatheory.Substitution using (_∘ᵣᵣ_; fusion-∘ᵣᵣ; ext-dist-∘ᵣᵣ; swap-0↦-extᵣ-fusion)
+open import univTypes.Metatheory.Syntax.Substitution using (_∘ᵣᵣ_; fusion-∘ᵣᵣ; ext-dist-∘ᵣᵣ; swap-0↦-extᵣ-fusion)
 open import univTypes.Metatheory.Confluence.Conversion
   using (≈-refl; ≈-sym; ≈-trans; ↪→≈; ≡→≈; ≈-ren; ≈-sub; ≈σ-sub₁)
 open import univTypes.Metatheory.Typing.Inversion using (invert-≈-∀; invert-≈-∃; invert-≈-≡)
 open import univTypes.Metatheory.Typing.Progress
   using (Head; h∀; h∃; h≡; hSet; hLevel; hUnit; hℕ; hFalse; head; ≈-head)
-open import univTypes.Decidability.SN.Inductive
-open import univTypes.Decidability.SN.Properties
+open import univTypes.Normalisation.SN.Inductive
+open import univTypes.Normalisation.SN.Properties
 
 -- The logical relation (reducibility), unary and untyped, adapted from
 -- Abel, Öhman, Vezzosi (POPL 2018).
@@ -36,7 +36,7 @@ open import univTypes.Decidability.SN.Properties
 -- Universes are supplied by a kit, so that the core relation does not
 -- depend on levels: the kit says which whnfs are universes and which terms
 -- are their members (the reducible types of a lower stratum). The kit is
--- instantiated by recursion on strata (Decidability/Universes).
+-- instantiated by recursion on strata (Normalisation/LogRel/Universes).
 
 -- Natural numbers: members of ℕ weak-head reduce to zero, to suc of a
 -- member, or to a neutral term. Defined before (and independently of) the

@@ -7,7 +7,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym)
 open import univTypes.Specification
 open import univTypes.Metatheory.Confluence.Modulo using (confluence-modulo; ↪*→↪~*; ~→↪~*)
 open import univTypes.Metatheory.Levels.Equality using (~-ren; ~-sub)
-open import univTypes.Metatheory.Substitution using (swap-0↦-extᵣ-fusion; swap-0↦-extₛ-fusion)
+open import univTypes.Metatheory.Syntax.Substitution using (swap-0↦-extᵣ-fusion; swap-0↦-extₛ-fusion)
 open import Data.Fin using (Fin; zero; suc)
 
 --------------------------------------------------------------------------------

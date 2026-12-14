@@ -1,4 +1,4 @@
-module univTypes.Model.Grothendieck where
+module univTypes.Model.SetTheory.ZFCU where
 
 open import Data.Empty using (⊥)
 open import Data.Product using (Σ; _×_)
@@ -15,8 +15,8 @@ open import Relation.Nullary using (¬_)
 --   (iv)  closed under unions of families: I ∈ U, x_i ∈ U for i ∈ I
 --                                          ⇒  ⋃_{i ∈ I} x_i ∈ U.
 -- Schemes (replacement, induction over ω) quantify over Agda functions and
--- predicates, and classical logic is a field, as in Model/ZF. Choice is
--- not needed. Model/FromGrothendieck derives our ZF record from this.
+-- predicates, and classical logic is a field, as in Model/SetTheory/ZF. Choice is
+-- not needed. Model/SetTheory/Instances/FromGrothendieck derives our ZF record from this.
 
 -- The ZF axioms (without universes).
 record ZFBase : Set₁ where

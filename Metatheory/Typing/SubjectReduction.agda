@@ -13,7 +13,7 @@ open import univTypes.Specification
 open import univTypes.Metatheory.Typing.Inversion using (invert-⊢λ; invert-⊢,; invert-⊢refl; invert-⊢lvl; invert-⊢suc)
 open import univTypes.Metatheory.Typing.Substitution using (⊢sub; ⊢sub₁; natrec-step)
 open import univTypes.Metatheory.Confluence.Conversion using (≈-sym; ≈σ-sub; ≈σ-sub₁; ≈→≈σ; ↪→≈; ≈-Γ-⊢₁; ≈-trans; ≈-sub; ≈-ren; ≈-refl; ≈-∀; ≈-·; ≡→≈)
-open import univTypes.Metatheory.Substitution using (wk-extₛ-fusion; wk-0↦-fusion)
+open import univTypes.Metatheory.Syntax.Substitution using (wk-extₛ-fusion; wk-0↦-fusion)
 
 -- Subject Reduction
 

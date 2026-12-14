@@ -1,4 +1,4 @@
-module univTypes.Decidability.SN.Inductive where
+module univTypes.Normalisation.SN.Inductive where
 
 open import Data.Nat using (suc)
 open import Data.Fin using (Fin)

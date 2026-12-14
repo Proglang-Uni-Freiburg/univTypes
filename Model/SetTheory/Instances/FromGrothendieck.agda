@@ -1,6 +1,6 @@
-open import univTypes.Model.Grothendieck using (ZFCU; ZFBase; UniverseAxiom; IsUniverse)
+open import univTypes.Model.SetTheory.ZFCU using (ZFCU; ZFBase; UniverseAxiom; IsUniverse)
 
-module univTypes.Model.FromGrothendieck (G : ZFCU) where
+module univTypes.Model.SetTheory.Instances.FromGrothendieck (G : ZFCU) where
 
 open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Nat using (ℕ; zero; suc; _<_; s≤s)
@@ -10,15 +10,15 @@ open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary using (tri<; tri≈; tri>)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; subst)
 
-open import univTypes.Model.SetTheory using (Stratum; fin; ω+)
-open import univTypes.Model.ZF using (ZF)
+open import univTypes.Model.SetTheory.Interface using (Stratum; fin; ω+)
+open import univTypes.Model.SetTheory.ZF using (ZF)
 
 open ZFCU G
 open ZFBase base
 open UniverseAxiom ua
 module U (x : V) = IsUniverse (𝕌-is x)
 
--- Our ZF record (Model/ZF), from ZFC with Grothendieck's universe axiom:
+-- Our ZF record (Model/SetTheory/ZF), from ZFC with Grothendieck's universe axiom:
 -- the chain of universes is obtained by iterating the universe axiom,
 -- with replacement over ω for the limit Setω 0.
 

@@ -1,4 +1,4 @@
-module univTypes.Decidability.NormalForms where
+module univTypes.Normalisation.NormalForms where
 
 open import Data.Empty using (⊥-elim)
 

@@ -49,31 +49,38 @@ Theorems.agda          the main results, re-exported in one place
 Specification.agda     re-exports Specification/
 Specification/         definitions only: syntax, substitution, values,
                        reduction, level equality, conversion, typing
+Foundations/           Equality (cong₃ …), Postulates (fun-ext, the only
+                       postulate; CI checks this)
 Metatheory/            proofs about the specification
-├── Substitution       fusion lemmas for renaming and substitution
+├── Syntax/            Substitution: fusion lemmas for renaming and
+│                      substitution (their proofs erased, so they compute)
 ├── Levels/            level equality: structure (Equality), the level
 │                      normaliser (NormalForm, NormalForm/), Decision (_~?_)
 ├── Confluence/        Parallel (Takahashi), Modulo (Church–Rosser modulo
 │                      level equality), Conversion (≈ is a congruence, …)
-└── Typing/            Inversion, Substitution, SubjectReduction, Progress
-Decidability/          decidability of conversion (see below)
-├── Statement, Decision, NormalForms, Fundamental, Canonicity
+├── Typing/            Inversion, Substitution, SubjectReduction, Progress
+└── Evaluation         car: an evaluator for closed well-typed terms
+Normalisation/         normalisation, and decidability of conversion
+├── Statement          the results, stated as types
+├── Decision, NormalForms, Fundamental, Canonicity
 ├── SN/                Inductive (inductive SN), Properties, Strong
 └── LogRel/            Core (the logical relation), Lift, LevelValue,
                        Universes
-Model/                 consistency via a set-theoretic model (see below):
-                       ZF, FromZF, Grothendieck, FromGrothendieck,
-                       TarskiGrothendieck, FromTarski, Mathlib,
-                       FromMathlib, SetTheory,
-                       Interpretation, Conversion, Soundness, Consistency,
-                       ConsistencyZF
+Model/                 consistency via a set-theoretic model (see below)
+├── SetTheory/         set theory only, independent of the type theory
+│   ├── Interface      what the interpretation needs
+│   ├── ZF, ZFCU, TG, Mathlib   axiom systems
+│   └── Instances/     FromZF, FromGrothendieck, FromTarski, FromMathlib
+├── Interpretation, Conversion, Soundness
+├── Consistency        relative to any Interface
+└── Consistency/       Instances: relative to ZF, ZFCU, TG, Mathlib
 Examples/              hand-written examples (for presentations)
 Tests/                 generated regression tests
-Util/
 ```
 
-Imports go one way: `Specification` (which uses only `Util`), then
-`Metatheory`, then `Decidability` and `Model`. Subject reduction does not depend on the
+Imports go one way: `Specification` (which uses only `Foundations/Equality`),
+then `Metatheory`, then `Normalisation` and `Model`. `Model/SetTheory/` does
+not import the type theory at all. Subject reduction does not depend on the
 level normaliser. `Examples/` and `Tests/` both typecheck as part of
 `Everything.agda`; a test passes if its file typechecks.
 
@@ -456,11 +463,11 @@ a member of the next; since `Setω 0` has no predecessor, one more axiom puts
 every `Set k` in it. Classical logic is a field (`em`),
 since Agda is constructive; con-leche inherits it from Lean. The interface
 is a record passed as an argument, not a postulate, so the result
-(`ConsistencyZF.agda`) is consistency relative to classical ZF with ω·2
+(`Consistency/Instances.agda`) is consistency relative to classical ZF with ω·2
 inaccessibles.
 
-`FromZF.agda` constructs from these axioms the operations the model uses
-(`SetTheory.agda`): the empty set (from regularity on a nonempty transitive
+`SetTheory/Instances/FromZF.agda` constructs from these axioms the operations the model uses
+(`SetTheory/Interface.agda`): the empty set (from regularity on a nonempty transitive
 universe, as in con-leche), separation (from replacement and `em`), Kuratowski
 pairs with their projections, Σ-sets, function graphs with application and
 domain, von Neumann numerals (injective by regularity), and the closure of
@@ -468,30 +475,30 @@ the universes under all of them.
 
 **Published set theories.** The consistency theorems also hold relative to
 published axiomatisations, each transcribed as a record and shown to
-yield the ZF record above (`ConsistencyZF.agda`: `no-False-UA`, `no-False-TG`,
+yield the ZF record above (`Consistency/Instances.agda`: `no-False-UA`, `no-False-TG`,
 …):
 
 - ZFC with **Grothendieck's universe axiom** (SGA 4, Exp. I, appendix by
-  Bourbaki, 1972; `Grothendieck.agda`): every set is a member of a
+  Bourbaki, 1972; `SetTheory/ZFCU.agda`): every set is a member of a
   universe (transitive, closed under pairing, power set and unions of
-  families). `FromGrothendieck.agda` builds the chain by iterating the
+  families). `SetTheory/Instances/FromGrothendieck.agda` builds the chain by iterating the
   axiom from ω, and the limit `Setω 0` as a universe containing all `Set k`
   (replacement over ω).
 - **Tarski–Grothendieck** set theory (Tarski's Axiom A, 1938; the
-  foundation of Mizar; `TarskiGrothendieck.agda`): every set is a member of
+  foundation of Mizar; `SetTheory/TG.agda`): every set is a member of
   a Tarski universe (transitive as in con-leche, closed under subsets, with
   a member containing all subsets of each member, and every subset a member
-  or equinumerous with it). `FromTarski.agda` shows that Tarski universes
+  or equinumerous with it). `SetTheory/Instances/FromTarski.agda` shows that Tarski universes
   are Grothendieck universes without choice: replacement by Cantor's
   theorem (an image as big as the universe would map a member onto its
   power set), unions by regularity (otherwise the images of the members
   form a member Y with Y ∈ y ∈ Y), pairs as an image of 𝒫 (𝒫 ∅).
 
 - The rules of **Mathlib's `ZFSet`** (`Mathlib/SetTheory/ZFC/Basic.lean`;
-  `Mathlib.agda`): one field per Mathlib lemma (`ext`, `notMem-empty`,
+  `SetTheory/Mathlib.agda`): one field per Mathlib lemma (`ext`, `notMem-empty`,
   `mem-insert-iff`, `mem-sep`, `mem-powerset`, `mem-sUnion`, `mem-image`,
   `omega-zero`, `omega-succ`, `regularity`, `inductionOn`), with Lean names
-  and statements in Agda syntax. `FromMathlib.agda` derives the base axioms
+  and statements in Agda syntax. `SetTheory/Instances/FromMathlib.agda` derives the base axioms
   (ω as the least inductive subset of Mathlib's `omega`); since `ZFSet` has
   no universes, Grothendieck's universe axiom is added on top
   (`no-False-Mathlib`, …).

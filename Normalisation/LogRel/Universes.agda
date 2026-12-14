@@ -1,4 +1,4 @@
-module univTypes.Decidability.LogRel.Universes where
+module univTypes.Normalisation.LogRel.Universes where
 
 open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Maybe using (just)
@@ -13,11 +13,11 @@ open import univTypes.Metatheory.Confluence.Conversion using (≈-sym; ≈-trans
 open import univTypes.Metatheory.Typing.Inversion
   using (invert-≈-Setn; invert-≈-Setω; ↪~*-Setn-shape; ↪~*-Setω-shape)
 open import univTypes.Metatheory.Typing.Progress using (hSet; head)
-open import univTypes.Decidability.SN.Inductive
-open import univTypes.Decidability.SN.Properties
-open import univTypes.Decidability.LogRel.LevelValue
-open import univTypes.Decidability.LogRel.Core
-open import univTypes.Decidability.LogRel.Lift
+open import univTypes.Normalisation.SN.Inductive
+open import univTypes.Normalisation.SN.Properties
+open import univTypes.Normalisation.LogRel.LevelValue
+open import univTypes.Normalisation.LogRel.Core
+open import univTypes.Normalisation.LogRel.Lift
 
 -- The universe hierarchy of the logical relation.
 --

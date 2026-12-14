@@ -1,4 +1,4 @@
-module univTypes.Model.SetTheory where
+module univTypes.Model.SetTheory.Interface where
 
 open import Data.Empty using (⊥)
 open import Data.Nat using (ℕ; zero; suc; _≤_; _<_)

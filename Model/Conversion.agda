@@ -1,4 +1,4 @@
-open import univTypes.Model.SetTheory using (SetTheory)
+open import univTypes.Model.SetTheory.Interface using (SetTheory)
 
 module univTypes.Model.Conversion (S : SetTheory) where
 
@@ -11,9 +11,10 @@ open import Data.Unit using (⊤; tt)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂)
 
 open import univTypes.Specification
+open import univTypes.Foundations.Postulates using (fun-ext)
 open import univTypes.Metatheory.Levels.Equality using (~→≋; _≋_)
 open _≋_
-open import univTypes.Model.SetTheory using (Stratum; fin; ω+)
+open import univTypes.Model.SetTheory.Interface using (Stratum; fin; ω+)
 open SetTheory S
 open import univTypes.Model.Interpretation S
 
