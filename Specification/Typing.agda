@@ -148,7 +148,6 @@ data _⊢_⦂_ where
   ⊢-Level : ∀ {n} {Γ : Context n}
     → Γ ⊢ `Level ⦂ `Set
 
--- Cumulativity
   ⊢-Set<Setω : ∀ {n} {Γ : Context n} {A : Term n} {l : Lvl n}
     → Γ ⊢ A ⦂ `Setn l
       -------------------

@@ -61,6 +61,7 @@ import univTypes.Specification.Syntax
 import univTypes.Specification.Typing
 import univTypes.Specification.Values
 import univTypes.Tests.Algorithmic
+import univTypes.Tests.CheckerGaps
 import univTypes.Tests.LevelEquality
 import univTypes.Tests.LevelNormalForm
 import univTypes.Tests.Nat

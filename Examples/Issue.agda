@@ -76,7 +76,7 @@ myCoolReduction =
   where open ↪*-Reasoning
 
 open import univTypes.Metatheory.Evaluation using (car)
-open import Data.Maybe using (just)
+open import Data.Maybe using (Maybe; just) renaming (map to mapᴹ)
 
 -- Running the evaluator on the obfuscated term from the issue yields the
 -- basic term: car agrees with myCoolReduction.
@@ -84,4 +84,19 @@ brrt : car 1000 myObfuscatedTyping ≡ just myBasicTerm
 brrt = refl
 
 
+-- Precision loss in algorithmic 
+-- Because of overlap
 
+open import univTypes.Algorithmic.Checker using (infer-closed)
+open import Data.Product using (proj₁)
+
+infer-type : Term 0 → Maybe (Term 0)
+infer-type x = mapᴹ proj₁ (infer-closed x)
+
+-- Set 1 
+infer-basic : infer-type myBasicTerm ≡ just (`Setn l0 `⊔ l1)
+infer-basic = refl
+
+-- Setω
+infer-obfuscated : infer-type myObfuscatedTerm ≡ just (`Setω 0)
+infer-obfuscated = refl
