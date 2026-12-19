@@ -1,17 +1,16 @@
 # univTypes
 
-[![Typecheck](https://git.narl.io/minze/univTypes/actions/workflows/typecheck.yml/badge.svg?branch=main)](https://git.narl.io/minze/univTypes/actions)
+Extended dependently typed lambda calculus with subtyping for `Set l < Setω l'`.
 
-Extended dependantly typed Lambda Calculus with subtyping for Set l < Setω l'.
 ## Includes
 - Confluence (Church–Rosser), also modulo level equality
 - Decidability of level equality
 - Subject reduction
 - Progress
 - Strong normalisation
-- Consistency relative to set theory 
-     - Multiple SetTheories included - LLM Translated - Could be faulty
-- Algorithmic Type Cecker
+- Consistency relative to set theory
+  - Multiple set theories included (LLM-translated, could be faulty)
+- Algorithmic type checker
 
 Lab Course - Julius Fischer
 
@@ -187,8 +186,6 @@ rule each:
 with `natrec P z s zero ↪ z` and `natrec P z s (suc k) ↪ s · k · natrec P
 z s k`. `Tests/Nat.agda` defines addition, multiplication and the
 factorial with it.
-An alternative formulation with an explicit `Bad` predicate is described in
-`IDEAS.md`.
 
 ## Design: level equality
 
@@ -331,8 +328,6 @@ takes part in the level equations, so this does not follow from the
 one-layer structure of `~`; instead `nf (lsuc l) = readback (shift
 (flatten l))`, `readback` is injective on well-formed normal forms and
 `shift` is injective.
-
-Alternatives considered are described in `IDEAS.md`.
 
 ## Progress
 
