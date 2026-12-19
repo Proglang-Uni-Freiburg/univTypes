@@ -1,8 +1,19 @@
-# UniverseLevelTypes
+# univTypes
 
 [![Typecheck](https://git.narl.io/minze/univTypes/actions/workflows/typecheck.yml/badge.svg?branch=main)](https://git.narl.io/minze/univTypes/actions)
 
-Master Project
+Extended dependantly typed Lambda Calculus with subtyping for Set l < Setω l'.
+## Includes
+- Confluence (Church–Rosser), also modulo level equality
+- Decidability of level equality
+- Subject reduction
+- Progress
+- Strong normalisation
+- Consistency relative to set theory 
+     - Multiple SetTheories included - LLM Translated - Could be faulty
+- Algorithmic Type Cecker
+
+Lab Course - Julius Fischer
 
 ## Motivation
 
