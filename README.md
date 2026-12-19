@@ -1,5 +1,7 @@
 # univTypes
 
+[![Typecheck](https://github.com/JK-F/univTypes/actions/workflows/typecheck.yml/badge.svg?branch=main)](https://github.com/JK-F/univTypes/actions/workflows/typecheck.yml)
+
 Extended dependently typed lambda calculus with subtyping for `Set l < Setω l'`.
 
 ## Includes
